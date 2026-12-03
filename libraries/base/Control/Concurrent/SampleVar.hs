@@ -16,7 +16,7 @@ module Control.Concurrent.SampleVar
        (
 	 -- * Sample Variables
          SampleVar,         -- :: type _ =
- 
+
 	 newEmptySampleVar, -- :: IO (SampleVar a)
          newSampleVar,      -- :: a -> IO (SampleVar a)
 	 emptySampleVar,    -- :: SampleVar a -> IO ()

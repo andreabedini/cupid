@@ -44,21 +44,9 @@ module Foreign.Marshal.Pool (
    pooledNewArray0      -- :: Storable a => Pool -> a -> [a]     -> IO (Ptr a)
 ) where
 
-
-
-
-
-
-
-
-
 import Data.IORef            ( IORef, newIORef, readIORef, writeIORef )
 
-
-
 import Control.Exception     ( bracket )
-
-
 
 import Control.Monad         ( liftM )
 import Data.List             ( delete )
@@ -95,17 +83,7 @@ freePool (Pool pool) = readIORef pool >>= freeAll
 
 withPool :: (Pool -> IO b) -> IO b
 
-
-
-
-
-
-
-
-
-
 withPool = bracket newPool freePool
-
 
 --------------------------------------------------------------------------------
 

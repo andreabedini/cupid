@@ -22,14 +22,7 @@ module Control.Concurrent (
 
         ThreadId,
 
-
-
-
 	forkIO,
-
-
-
-
 
 	-- * Scheduling
 
@@ -37,15 +30,8 @@ module Control.Concurrent (
 	yield,         		-- :: IO ()
 
 	-- ** Blocking
-	
+
 	-- $blocking
-
-
-
-
-
-
-
 
 	-- * Communication abstractions
 
@@ -57,26 +43,13 @@ module Control.Concurrent (
 
 	-- * Merging of streams
 
-
-
-
 	-- $merge
-
-
-
-
-
-
-
-
-
-
 
 	-- * GHC's implementation of concurrency
 
 	-- |This section describes features specific to GHC's
 	-- implementation of Concurrent Haskell.
-	
+
 	-- ** Haskell threads and Operating System threads
 
 	-- $osthreads
@@ -94,24 +67,7 @@ import Prelude
 
 import Control.Exception as Exception
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Cupid.ConcBase
-
 
 import Control.Concurrent.MVar
 import Control.Concurrent.Chan
@@ -119,9 +75,7 @@ import Control.Concurrent.QSem
 import Control.Concurrent.QSemN
 import Control.Concurrent.SampleVar
 
-
 type ThreadId = ()
-
 
 {- $conc_intro
 
@@ -154,7 +108,6 @@ In GHC, threads may also communicate via exceptions.
     primitives defined in this module.  This means that programs such
     as:
 
-
 >   main = forkIO (write 'a') >> write 'b'
 >     where write c = putChar c >> write c
 
@@ -172,234 +125,6 @@ supports it).  GHC's I\/O system uses non-blocking I\/O internally to
 implement thread-friendly I\/O, so calling standard Haskell I\/O
 functions blocks only the thread making the call.
 -}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- More docs

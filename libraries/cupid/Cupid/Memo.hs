@@ -64,7 +64,6 @@ type HashSize      = Int
 type HashFunc a    = a -> ST Mem Int
 type Mem           = ()
 
-
 ----------------------------------------------------------------
 -- Foundation functions
 ----------------------------------------------------------------
@@ -77,13 +76,11 @@ memoize new access f = unsafeRunST $ do
   t <- new
   return (\x -> unsafeRunST $ access t x (f x))
 
-
 mkMemo  :: TaintedEq a -> HashFunc a -> Int -> (a -> c) -> (a -> c)
 mkCache :: TaintedEq a -> HashFunc a -> Int -> (a -> c) -> (a -> c)
 
 mkCache e h sz = memoize (newCache sz) (accessCache e h sz)
 mkMemo  e h sz = memoize (newHash sz)  (accessHash e  h sz)
-
 
 ----------------------------------------------------------------
 -- Hash and Cache Tables
@@ -109,7 +106,6 @@ accessHash equal h sz table x v = do
 
 newHash :: Int -> ST Mem (HashTable a b)
 newHash n = newSTArray (0,n) []
-
 
 accessCache  :: TaintedEq a ->
                 HashFunc a ->

@@ -227,7 +227,6 @@ class (Num a) => Fractional a where
     fromDouble    = fromRational . fromDouble
     x / y         = x * recip y
 
-
 class (Fractional a) => Floating a where
     pi                  :: a
     exp, log, sqrt      :: a -> a
@@ -2028,7 +2027,6 @@ readSigned readPos = readParen False read'
 						(x,t)   <- read'' s]
 			   read'' r = [(n,s)  | (str,s) <- lex r,
 						(n,"")  <- readPos str]
-
 
 -- This floating point reader uses a less restrictive syntax for floating
 -- point than the Haskell lexer.  The `.' is optional.

@@ -5,11 +5,11 @@
 module Cupid.IO (
     Handle,          -- instances: Eq, Show.
     HandlePosn,      -- instances: Eq, Show.
-    
+
     IOMode(ReadMode,WriteMode,AppendMode,ReadWriteMode),
     BufferMode(NoBuffering,LineBuffering,BlockBuffering),
     SeekMode(AbsoluteSeek,RelativeSeek,SeekFromEnd),
-    
+
     stdin, stdout, stderr,  -- :: Handle
     openFile,		    -- :: FilePath -> IOMode -> IO Handle
     hClose, 		    -- :: Handle -> IO ()
@@ -125,7 +125,7 @@ hSeek h sMode int
    ioError (userError ("IO.hSeek: seek offset out of supported range"))
  | otherwise = 
    hSeekPrim h (fromEnum sMode) ((fromIntegral int)::Int)
-  
+
 primitive hSeekPrim :: Handle -> Int -> Int -> IO () 
 
 primitive hWaitForInput :: Handle -> Int -> IO Bool

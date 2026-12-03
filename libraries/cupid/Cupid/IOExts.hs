@@ -14,7 +14,7 @@ module Cupid.IOExts
 	, unsafePtrEq
 	, unsafePtrToInt
 	, unsafeCoerce
-	
+
 	  -- backward compatibility with IOExtensions
 	, readBinaryFile        -- :: FilePath -> IO String
 	, writeBinaryFile       -- :: FilePath -> String -> IO ()

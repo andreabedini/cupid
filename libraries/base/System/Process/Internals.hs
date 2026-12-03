@@ -37,24 +37,6 @@ import Foreign
 
 {-# CFILES cbits/execvpe.c  #-}
 
- 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
- 
-
- 
-
- 
-
 -- ----------------------------------------------------------------------------
 
 -- this function disables the itimer, which would otherwise cause confusing

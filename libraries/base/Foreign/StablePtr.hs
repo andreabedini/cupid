@@ -14,7 +14,6 @@
 --
 -----------------------------------------------------------------------------
 
-
 module Foreign.StablePtr
         ( -- * Stable references to Haskell values
 	  StablePtr          -- abstract
@@ -28,25 +27,7 @@ module Foreign.StablePtr
 	  -- $cinterface
         ) where
 
-
-
-
-
-
-
 import Cupid.StablePtr
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- $cinterface
 --

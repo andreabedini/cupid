@@ -47,7 +47,7 @@ module Numeric (
 	readHex,          -- :: (Integral a) => ReadS a
 
 	readFloat,        -- :: (RealFloat a) => ReadS a
-	
+
 	lexDigits,        -- :: ReadS String
 
 	-- * Miscellaneous
@@ -56,140 +56,10 @@ module Numeric (
 
 	) where
 
-
-
-
-
-
-
-
-
-
-
-
 import Data.Char
-
-
 
 import Cupid.Prelude
 import Cupid.Numeric
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- Integer printing functions

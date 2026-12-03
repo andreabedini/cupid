@@ -35,64 +35,6 @@ import Prelude
 
 import Control.Monad.Fix
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Data.Typeable
 import Cupid.ST
 import qualified Cupid.LazyST as LazyST
@@ -106,13 +48,6 @@ fixST f = LazyST.lazyToStrictST (LazyST.fixST (LazyST.strictToLazyST . f))
 unsafeInterleaveST :: ST s a -> ST s a
 unsafeInterleaveST =
     LazyST.lazyToStrictST . LazyST.unsafeInterleaveST . LazyST.strictToLazyST
-
-
-
-
-
-
-
 
 instance MonadFix (ST s) where
 	mfix = fixST

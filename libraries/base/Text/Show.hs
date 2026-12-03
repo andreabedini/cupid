@@ -28,15 +28,10 @@ module Text.Show (
    showListWith,	-- :: (a -> ShowS) -> [a] -> ShowS 
  ) where
 
-
-
-
-
 -- | Show a list (using square brackets and commas), given a function
 -- for showing elements.
 showListWith :: (a -> ShowS) -> [a] -> ShowS 
 showListWith = showList__
-
 
 showList__ :: (a -> ShowS) ->  [a] -> ShowS
 showList__ _     []     s = "[]" ++ s

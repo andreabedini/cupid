@@ -35,17 +35,8 @@ module Prelude (
     -- *** Tuples
     fst, snd, curry, uncurry,
 
-
-
-
-
-
-
-
-
     (:),		-- Not legal Haskell 98
 
-    
     -- ** Basic type classes
     Eq((==), (/=)),
     Ord(compare, (<), (<=), (>=), (>), max, min),
@@ -125,7 +116,7 @@ module Prelude (
     ReadS,
     Read(readsPrec, readList),
     reads, readParen, read, lex, 
-    
+
     -- * Basic Input and output
     IO,
     -- ** Simple I\/O operations
@@ -148,52 +139,5 @@ module Prelude (
 
   ) where
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Cupid.Prelude
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

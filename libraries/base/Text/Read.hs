@@ -30,7 +30,6 @@ module Text.Read (
    readParen, 		-- :: Bool -> ReadS a -> ReadS a
    lex,			-- :: ReadS String
 
-
    -- * New parsing functions
    module Text.ParserCombinators.ReadPrec,
    L.Lexeme(..),	
@@ -39,21 +38,10 @@ module Text.Read (
    readMaybe,		-- :: Read a => String -> Maybe a
    readEither,		-- :: Read a => String -> Either String a
 
-
-
-
-
-
  ) where
-
-
-
-
 
 import Text.ParserCombinators.ReadPrec
 import qualified Text.Read.Lex as L
-
-
 
 -- copied from GHC.Read
 

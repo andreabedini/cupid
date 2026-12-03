@@ -54,12 +54,6 @@ import System.IO.Unsafe         (unsafePerformIO)
 -- Useful macros, until we have bang patterns
 --
 
-
-
-
-
-
-
 infixl 2 :*:
 
 -- |Strict pair
@@ -91,9 +85,6 @@ fuseEFL f g (acc1 :*: acc2) e1 =
             case g acc2 e2 of
                 acc2' :*: res -> (acc1' :*: acc2') :*: res
 
-
-
-
 -- | Special forms of loop arguments
 --
 -- * These are common special cases for the three function arguments of gen
@@ -112,89 +103,47 @@ fuseEFL f g (acc1 :*: acc2) e1 =
 mapEFL :: (Word8 -> Word8) -> AccEFL NoAcc
 mapEFL f = \_ e -> (NoAcc :*: (JustS $ f e))
 
-
-
-
-
-
-
-
 -- | Element function implementing a filter function only
 
 filterEFL :: (Word8 -> Bool) -> AccEFL NoAcc
 filterEFL p = \_ e -> if p e then (NoAcc :*: JustS e) else (NoAcc :*: NothingS)
 
-
-
-
-
-
-
-
-
 -- |Element function expressing a reduction only
 foldEFL :: (acc -> Word8 -> acc) -> AccEFL acc
 foldEFL f = \a e -> (f a e :*: NothingS)
 
-
-
-
 -- | A strict foldEFL.
 foldEFL' :: (acc -> Word8 -> acc) -> AccEFL acc
 foldEFL' f = \a e -> let a' = f a e in a' `seq` (a' :*: NothingS)
-
-
-
 
 -- | Element function expressing a prefix reduction only
 --
 scanEFL :: (Word8 -> Word8 -> Word8) -> AccEFL Word8
 scanEFL f = \a e -> (f a e :*: JustS a)
 
-
-
-
 -- | Element function implementing a map and fold
 --
 mapAccumEFL :: (acc -> Word8 -> (acc, Word8)) -> AccEFL acc
 mapAccumEFL f = \a e -> case f a e of (a', e') -> (a' :*: JustS e')
-
-
-
 
 -- | Element function implementing a map with index
 --
 mapIndexEFL :: (Int -> Word8 -> Word8) -> AccEFL Int
 mapIndexEFL f = \i e -> let i' = i+1 in i' `seq` (i' :*: JustS (f i e))
 
-
-
-
 -- | Projection functions that are fusion friendly (as in, we determine when
 -- they are inlined)
 loopArr :: (PairS acc arr) -> arr
 loopArr (_ :*: arr) = arr
 
-
-
-
 loopAcc :: (PairS acc arr) -> acc
 loopAcc (acc :*: _) = acc
-
-
-
 
 loopSndAcc :: (PairS (PairS acc1 acc2) arr) -> (PairS acc2 arr)
 loopSndAcc ((_ :*: acc) :*: arr) = (acc :*: arr)
 
-
-
-
 unSP :: (PairS acc arr) -> (acc, arr)
 unSP (acc :*: arr) = (acc, arr)
-
-
-
 
 ------------------------------------------------------------------------
 --
@@ -228,10 +177,6 @@ loopU f start (PS z s i) = unsafePerformIO $ withForeignPtr z $ \a -> do
                                        return $ ma_off + 1
                     trans (a_off+1) ma_off' acc'
 
-
-
-
-
 {-# RULES
 
 "FPS loop/loop fusion!" forall em1 em2 start1 start2 arr.
@@ -255,10 +200,6 @@ loopL f = loop
           where (s'  :*: y@(PS _ _ l)) = loopU f s x -- avoid circular dep on P.null
                 (s'' :*: ys)           = loop s' xs
 
-
-
-
-
 {-# RULES
 
 "FPS lazy loop/loop fusion!" forall em1 em2 start1 start2 arr.
@@ -266,7 +207,6 @@ loopL f = loop
     loopSndAcc (loopL (em1 `fuseEFL` em2) (start1 :*: start2) arr)
 
   #-}
-
 
 {-
 
@@ -398,36 +338,6 @@ sequenceLoops loop1 loop2 src dest len0 = do
 
   -- TODO: prove that this is associative! (I think it is)
   -- since we can't be sure how the RULES will combine loops.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 {-# RULES
 

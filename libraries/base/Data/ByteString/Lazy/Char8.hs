@@ -207,12 +207,6 @@ import Prelude hiding
 import System.IO            (hClose,openFile,IOMode(..))
 import Control.Exception    (bracket)
 
-
-
-
-
-
-
 ------------------------------------------------------------------------
 
 -- | /O(1)/ Convert a 'Char' into a 'ByteString'
@@ -678,7 +672,6 @@ readInt (LPS (x:xs)) =
                                    ps' | B.null ps =    pss
                                        | otherwise = ps:pss
                                 in n' `seq` ps' `seq` Just $! (n', LPS ps')
-
 
 -- | readInteger reads an Integer from the beginning of the ByteString.  If
 -- there is no integer at the beginning of the string, it returns Nothing,

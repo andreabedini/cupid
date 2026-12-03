@@ -39,107 +39,13 @@ import Control.Monad.Fix
 import Control.Monad.ST (RealWorld)
 import qualified Control.Monad.ST as ST
 
-
-
-
-
-
-
-
 import Cupid.LazyST
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 instance MonadFix (ST s) where
 	mfix = fixST
 
 -- ---------------------------------------------------------------------------
 -- Strict <--> Lazy
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 unsafeIOToST :: IO a -> ST s a
 unsafeIOToST = strictToLazyST . ST.unsafeIOToST

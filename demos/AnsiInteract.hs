@@ -42,7 +42,6 @@ clearScreen        = writeStr cls
 writeAt (x,y) s    = writeStr (goto x y ++ s)
 moveTo  (x,y)      = writeStr (goto x y)
 
-
 readAt pt l use    = writeAt pt (replicate l '_') (moveTo pt (loop 0 ""))
  where loop n s    = readChar (return s) (\c ->
                      case c of '\BS'         -> delete n s
@@ -53,7 +52,6 @@ readAt pt l use    = writeAt pt (replicate l '_') (moveTo pt (loop 0 ""))
        delete n s  = if n>0 then writeStr "\BS_\BS" (loop (n-1) (tail s))
                             else ringBell (loop 0 "")
        return s    = use (reverse s)
-
 
 defReadAt (x,y) l def use
                    = writeAt (x,y) (take l (def++repeat '_')) (

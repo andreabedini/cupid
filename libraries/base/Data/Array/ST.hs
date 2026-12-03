@@ -33,14 +33,8 @@ import Data.Array.MArray
 import Data.Array.Base	( STUArray, castSTUArray, UArray, unsafeFreezeSTUArray )
 import Control.Monad.ST	( ST, runST )
 
-
 import Cupid.Array	( Array )
 import Cupid.ST		( STArray, unsafeFreezeSTArray )
-
-
-
-
-
 
 -- | A safe way to create and work with a mutable array before returning an
 -- immutable array for later perusal.  This function avoids copying
@@ -62,7 +56,6 @@ runSTUArray :: (Ix i)
 	   => (forall s . ST s (STUArray s i e))
 	   -> UArray i e
 runSTUArray st = runST (st >>= unsafeFreezeSTUArray)
-
 
 -- INTERESTING... this is the type we'd like to give to runSTUArray:
 --

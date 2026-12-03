@@ -31,36 +31,6 @@ module Foreign.Storable
 import Cupid.SysConfig
 import Control.Monad		( liftM )
 
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
- 
-
- 
-
- 
-
 import Data.Int
 import Data.Word
 import Foreign.StablePtr
@@ -143,7 +113,7 @@ class Storable a where
    --         address and offset.  The following equality holds:
    --
    -- > pokeByteOff addr off x = poke (addr `plusPtr` off) x
-  
+
    peek        :: Ptr a      -> IO a
    -- ^ Read a value from the given memory location.
    --
@@ -157,7 +127,7 @@ class Storable a where
    poke        :: Ptr a -> a -> IO ()
    -- ^ Write the given value to the given memory location.  Alignment
    -- restrictions might apply; see 'peek'.
- 
+
    -- circular default instances
    peekElemOff ptr off = peekByteOff ptr (off * sizeOfPtr ptr undefined)
    pokeElemOff ptr off val = pokeByteOff ptr (off * sizeOf val) val

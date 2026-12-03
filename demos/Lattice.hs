@@ -24,12 +24,10 @@ instance (Lattice a, Lattice b) => Lattice (a,b) where
     (x,y) `meet` (u,v) = (x `meet` u, y `meet` v)
     (x,y) `join` (u,v) = (x `join` u, y `join` v)
 
-
 -- Defining the least fixed point operator:
 
 fix f          = firstRepeat (iterate f bottom)
 firstRepeat xs = head [ x | (x,y) <- zip xs (tail xs), x==y ]
-
 
 -- Maximum and minimum frontiers:
 
