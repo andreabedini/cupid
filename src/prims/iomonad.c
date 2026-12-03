@@ -174,7 +174,7 @@ PROTO_PRIM(primDerefSN);
 PROTO_PRIM(primHashSN);
 PROTO_PRIM(primEqSN);
 
-static struct primitive iomonadPrimTable[] = {
+static struct cupid_primitive iomonadPrimTable[] = {
     {"primretIO", 1 + IOArity, primReturnIO},
     {"primbindIO", 2 + IOArity, primBindIO},
     {"passIO", 2 + IOArity, primPass},
@@ -261,7 +261,7 @@ static struct primitive iomonadPrimTable[] = {
 
     {0, 0, 0}};
 
-struct primInfo iomonadPrims = {&iomonadSubsystem, iomonadPrimTable, 0};
+struct cupid_primInfo iomonadPrims = {&iomonadSubsystem, iomonadPrimTable, 0};
 
 /* --------------------------------------------------------------------------
  * The monad combinators:

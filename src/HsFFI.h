@@ -26,7 +26,6 @@ typedef int HsBool;
 typedef void *HsAddr;
 typedef void *HsPtr;
 typedef void (*HsFunPtr)(void);
-typedef void *HsForeignPtr;
 typedef void *HsStablePtr;
 
 #define HS_CHAR_MIN 0
@@ -82,35 +81,37 @@ typedef int CupidStablePtr;
 
 typedef void (*CupidPrim)(CupidStackPtr); /* primitive function          */
 
-#ifndef __PRELUDE_H__
-/* The hooks a module offers the interpreter's lifecycle; a null hook
- * means the module has nothing to do in that phase.  Mirrors Subsystem
- * in connect.h, which is what this becomes when this header is
- * #included into Cupid itself. */
-typedef struct {
+/* The hooks a module offers the interpreter's lifecycle: the stubs of a
+ * script's foreign imports, and the interpreter's own subsystems, which
+ * call this Subsystem (connect.h).  A null hook means the module has
+ * nothing to do in that phase.  The mark hook is named gcMark, not mark:
+ * storage.h's `mark(v)` macro expands any token sequence "mark(" it
+ * sees, plain struct-member access included, so a field literally called
+ * `mark` could not be called. */
+typedef struct cupid_subsystem {
     const char *name;
-    void (*install)(void);
-    void (*reset)(void);
-    void (*gcMark)(void);
-    void (*atExit)(void);
-    void (*onBreak)(void);
+    void (*install)(void); /* once, before the Prelude is read */
+    void (*reset)(void);   /* before each script load or evaluation */
+    void (*gcMark)(void);  /* garbage collection: mark structured data */
+    void (*atExit)(void);  /* before exit() */
+    void (*onBreak)(void); /* after an interrupt */
 } cupid_subsystem;
 
-struct cupid_primitive { /* table of primitives                   */
-    char *ref;           /* primitive reference string    */
-    int arity;           /* primitive function arity      */
-    CupidPrim imp;       /* primitive implementation      */
+struct cupid_primitive { /* entry in a table of primitives */
+    char *ref;           /* primitive reference string */
+    int arity;           /* primitive function arity */
+    CupidPrim imp;       /* primitive implementation */
 };
 
+/* What a module registers: its hooks, or a null pointer if it has none,
+ * and its table of primitives, which ends with an entry whose ref is
+ * null.  The interpreter keeps the registered ones in a list through
+ * nextPrimInfo. */
 struct cupid_primInfo {
     const cupid_subsystem *hooks;
     struct cupid_primitive *primFuns;
     struct cupid_primInfo *nextPrimInfo;
 };
-#else
-# define cupid_subsystem Subsystem
-# define cupid_primInfo primInfo
-#endif
 
 /* The version of the interface between the interpreter and the stubs:
  * the CupidAPI table below, the types it and a primitive pass, and
@@ -189,14 +190,11 @@ extern void hs_perform_gc(void);
 extern void hs_free_stable_ptr(HsStablePtr sp);
 extern void hs_free_fun_ptr(HsFunPtr fp);
 
-/* Copied verbatim from prelude.h */
-
-#if defined(_WIN32) /* Microsoft Windows */
-# define DLLIMPORT(rty) __declspec(dllimport) rty
+/* What a stub's exported functions are declared with */
+#if defined(_WIN32)
 # define DLLEXPORT(rty) __declspec(dllexport) rty
 #else
-# define DLLIMPORT(rty) rty
 # define DLLEXPORT(rty) rty
-#endif /* Don't need to declare DLL exports */
+#endif
 
 #endif /* __HSFFI_H__ */
