@@ -24,6 +24,7 @@
 #include <setjmp.h>
 #if USE_ISOCLINE
 # include <isocline.h>
+# include "highlight.h"
 #endif
 #include <ctype.h>
 
@@ -54,6 +55,7 @@ static void initialize(int, char *[]);
 static void clearEvalModule(void);
 #if USE_ISOCLINE
 static void completeInput(ic_completion_env_t *, const char *);
+static void highlightInput(ic_highlight_env_t *, const char *, void *);
 #endif
 
 /* --------------------------------------------------------------------------
@@ -91,6 +93,8 @@ static void initialize(int argc, char *argv[]) {
     clearEvalModule(); /* evaluate wrt last module by default */
 #if USE_ISOCLINE
     ic_set_default_completer(completeInput, NULL);
+    defineHighlightStyles();
+    ic_set_default_highlighter(highlightInput, NULL);
 #endif
     readScripts(0);
 }
@@ -640,6 +644,35 @@ static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
     case NAMES:
     case MAIN:
         ic_complete_word(cenv, prefix, completeName, isNameChar);
+        break;
+    default:
+        break;
+    }
+}
+
+/* Colour the line as it is typed: a command's name, and the Haskell in
+ * an expression or in the arguments of the commands that take names */
+static void highlightInput(ic_highlight_env_t *henv, const char *input,
+                           void *arg) {
+    long start = 0, end;
+    (void)arg;
+    while (input[start] == ' ' || input[start] == '\t')
+        start++;
+    if (input[start] != ':') {
+        highlightHaskell(henv, input, start);
+        return;
+    }
+    for (end = start; input[end] && input[end] != ' ' && input[end] != '\t';
+         end++)
+        ;
+    highlightCommand(henv, start, end - start);
+    switch (commandNamed(input + start, (size_t)(end - start))) {
+    case TYPEOF:
+    case INFO:
+    case FIND:
+    case SETMODULE:
+    case BROWSE:
+        highlightHaskell(henv, input, end);
         break;
     default:
         break;
