@@ -208,9 +208,8 @@ type checker knows that predicates exist.
 `transBinds` reduces it to a smaller language, `match` turns the
 equations into a tree of single-constructor case tests, `lift` moves
 local functions to the top level and `preComp` fixes up the numbering of
-variables; then `codeGen` in `machine.c` emits instructions.  With the
-`+D` toggle a `checks` build prints what comes out: type `:set +D` and
-then `:load Total.hs`.
+variables; then `codeGen` in `machine.c` emits instructions.  `:code`
+prints what comes out: load `Total.hs` and type `:code total`.
 
 The machine has a stack, and a listing is a program for it.  `LOAD n`
 pushes a slot of the current call, `CELL` pushes a global name, and `MKAP
@@ -271,7 +270,7 @@ print the result.
 
 `print` asks for a string, and showing an `Int` needs the `Int`, so
 `primShowsInt` eventually evaluates `total dNumInt (1 : 2 : 3 : [])`.
-The same `+D` toggle traces the reduction.  Here is the start of it for
+`:trace` shows the reduction.  Here is the start of it for
 `total [1, 2, 3 :: Int]` typed at the prompt, from `primShowsInt` on,
 filtered down to the names being entered, with invented names written
 descriptively.  The indentation shows the height of the machine's stack:
@@ -343,8 +342,8 @@ the thing.
 These are optional.  Before running any of them, write down what you
 expect.
 
-Change the signature to `total :: [Int] -> Int` and look at the `+D`
-listing.  What happens to the arity, and to the `LOAD 2`s?  The `ROOT 1`
+Change the signature to `total :: [Int] -> Int` and look at the listing
+`:code total` prints.  What happens to the arity, and to the `LOAD 2`s?  The `ROOT 1`
 goes too.  Can you see why, given what it was reusing?
 
 Delete the signature and ask `:type total` at the prompt.  Would you

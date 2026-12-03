@@ -497,6 +497,7 @@ Name newName(Text t, Cell parent) {
     nameRec(nameHw)->foreignFlags = FFI_NOSAFETY | FFI_CCONV_UNKNOWN;
     nameRec(nameHw)->primDef = 0;
     nameRec(nameHw)->code = 0;
+    nameRec(nameHw)->codeEnd = 0;
     nameRec(nameHw)->mod = currentModule;
     nameRec(nameHw)->clashes = NIL;
 
@@ -505,6 +506,11 @@ Name newName(Text t, Cell parent) {
     nameRec(nameHw)->nextNameHash = nameHash[h];
     nameHash[h] = nameHw;
     return nameHw++;
+}
+
+/* Return the next unused Name: every Name in use is below it */
+Name nameMax(void) {
+    return nameHw;
 }
 
 /* Locate name in name table */

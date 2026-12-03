@@ -548,6 +548,7 @@ struct strName {
     Cell type;
     Cell defn;
     Addr code;
+    Addr codeEnd;     /* last word of code, if codeGen made it, else 0 */
     Text extFun;      /* for foreign import/export       */
     int foreignId;    /* per module identifier           */
     int foreignFlags; /* encoding safety + calling conv  */
@@ -580,6 +581,7 @@ extern struct strName DECTABLE(tabName);
 
 extern Name newName(Text, Cell);
 extern Name findName(Text);
+extern Name nameMax(void);
 extern Name addName(Name);
 extern void removeName(Name);
 extern Name findQualName(Cell);
@@ -801,9 +803,9 @@ CUPID_inline bool isSmall(Cell c) {
  * The record behind a Module, Tycon, Name, Inst or Class.
  *
  * A handle stays a Cell in the range its table occupies.  These turn one
- * into a pointer to its record, so that a field of it is an lvalue.  Under
- * -Dchecks each one first checks that the cell really is a handle into that
- * table.  The tables are fixed arrays, so a record does not move and the
+ * into a pointer to its record, so that a field of it is an lvalue.  In a
+ * debug build each one first checks that the cell really is a handle into
+ * that table.  The tables are fixed arrays, so a record does not move and the
  * pointer stays good.
  * ------------------------------------------------------------------------*/
 

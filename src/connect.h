@@ -328,6 +328,8 @@ extern void resetMachine(void);
 extern void exitMachine(void);
 extern Addr codeGen(Name, int, Cell);
 extern void implementCfun(Name, List);
+extern bool listCode(Name);
+extern bool traceEval;
 extern void addCfunTable(Tycon);
 extern Name succCfun(Name);
 extern Name nextCfun(Name, Name);

@@ -11,15 +11,10 @@
 #include "storage.h"
 #include "connect.h"
 #include "errors.h"
-#include "opts.h" /* IWYU pragma: keep -- declares debugCode, defined here under DEBUG_CODE */
-#if DEBUG_CODE
-# include "output.h" /* printExp, for the disassembler's headings */
-#endif
 #include <setjmp.h>
 
-#if DEBUG_CODE
-bool debugCode = false; /* true => print G-code to screen  */
-#endif
+bool traceEval = false; /* :trace => print each name entered and each
+                           instruction run, while it evaluates */
 
 int evalDepth; /* depth of nested eval()'s        */
 
@@ -143,21 +138,34 @@ void tooManyOffsets(void) {
  * Data structures for machine memory (program storage):
  * ------------------------------------------------------------------------*/
 
-/* This list defines the sequence of all instructions that can be used in
- * the abstract machine code for Cupid.  The Ins() macro turns each entry into
- * its enumerator here and into its label in run()'s computed-goto table.
- */
-
-#define INSTRLIST                                                              \
-    Ins(iLOAD), Ins(iCELL), Ins(iCHAR), Ins(iINT), Ins(iDOUBLE), Ins(iSTRING), \
-        Ins(iMKAP), Ins(iUPDATE), Ins(iUPDAP), Ins(iEVAL), Ins(iRETURN),       \
-        Ins(iTEST), Ins(iGOTO), Ins(iSETSTK), Ins(iROOT), Ins(iSLIDE),         \
-        Ins(iSTAP), Ins(iTABLE), Ins(iLEVAL), Ins(iRUPDAP), Ins(iRUPDATE),     \
-        Ins(iFAIL), Ins(iALLOC)
-
-#define Ins(x) x
-typedef enum { INSTRLIST } Instr;
-#undef Ins
+/* The instructions of the abstract machine.  run() has a handler for each,
+ * in tables of NUM_INSTRS entries. */
+typedef enum {
+    iLOAD,
+    iCELL,
+    iCHAR,
+    iINT,
+    iDOUBLE,
+    iSTRING,
+    iMKAP,
+    iUPDATE,
+    iUPDAP,
+    iEVAL,
+    iRETURN,
+    iTEST,
+    iGOTO,
+    iSETSTK,
+    iROOT,
+    iSLIDE,
+    iSTAP,
+    iTABLE,
+    iLEVAL,
+    iRUPDAP,
+    iRUPDATE,
+    iFAIL,
+    iALLOC,
+    NUM_INSTRS
+} Instr;
 
 typedef int Label;
 
@@ -180,7 +188,8 @@ static Memory memory;
  * generated exclusively by the load and prompt pipelines -- codeGen and
  * implementCfun, reached from compileDefns, compileExp and checkDefns --
  * and neither can run while the evaluator is on the C stack: run() itself
- * calls only eval(), the heap constructors and evalFails(), and every route
+ * calls only eval(), the heap constructors, evalFails() and the tracer, and
+ * every route
  * from eval() to the compiler would have to pass through a primitive.
  * growMemory() checks that invariant. */
 DynTable *dynMemory = NULL;
@@ -241,18 +250,15 @@ static void asUPDATE(CodeGen *, int);
 static void asRUPDATE(CodeGen *);
 static void asGOTO(CodeGen *, Label);
 
-#if DEBUG_CODE
-static void dissassemble(Addr, Addr);
-static Addr dissInstr(Addr);
+typedef struct Listing Listing;
+static Addr instrSize(Addr);
+static const char *instrOperands(Addr, int *);
+static void collectTargets(Listing *, Addr, Addr);
+static void dissassemble(Listing *, Addr, Addr);
+static Addr dissInstr(Listing *, Addr);
 static void printCell(Cell);
-static Addr dissNone(Addr, char *);
-static Addr dissInt(Addr, char *);
-static Addr dissDouble(Addr, char *);
-static Addr dissCell(Addr, char *);
-static Addr dissText(Addr, char *);
-static Addr dissAddr(Addr, char *);
-static Addr dissCellAddr(Addr, char *);
-#endif
+static void printTarget(const Listing *, Addr);
+static void printListing(Name);
 
 static void build(CodeGen *, Cell, int);
 static void buildGuards(CodeGen *, List, int);
@@ -691,158 +697,270 @@ Name cfunByNum(Name n, int i) {
 
 /* --------------------------------------------------------------------------
  * Disassembler:
+ *
+ * A listing comes in two forms.  :trace prints each instruction at its
+ * address as it is executed.  :code prints the code of a function as the
+ * documentation quotes it: a jump target is a label, L1, L2, ..., numbered
+ * by first use, and a jump to the shared FAIL instruction (noMatch) says
+ * FAIL.
  * ------------------------------------------------------------------------*/
 
-#if DEBUG_CODE
-# define printAddr(a) Printf("0x%04X", a) /* printable representation of Addr */
+/* What operands an instruction has, after its opcode */
+enum {
+    OPS_NONE,      /* none                                  */
+    OPS_INT,       /* an Int                                */
+    OPS_DOUBLE,    /* a Double, in two words                */
+    OPS_CELL,      /* a Cell                                */
+    OPS_TEXT,      /* a Text                                */
+    OPS_ADDR,      /* a jump target                         */
+    OPS_CELL_ADDR, /* a constructor and the target to try next */
+    OPS_TABLE,     /* a count n and n constructors          */
+};
+
+struct Listing {
+    bool labelled; /* labels for addresses, as :code prints */
+    Addr *targets; /* when labelled, the jump targets in order of first use */
+    int numTargets;
+};
+
+static Listing rawListing = {false, NULL, 0}; /* for run()'s trace */
+
+/* The name of the instruction at pc, with the kind of its operands in *ops */
+static const char *instrOperands(Addr pc, int *ops) {
+    switch (instrAt(pc)) {
+    case iLOAD:
+        *ops = OPS_INT;
+        return "LOAD";
+    case iLEVAL:
+        *ops = OPS_INT;
+        return "LEVAL";
+    case iCELL:
+        *ops = OPS_CELL;
+        return "CELL";
+    case iCHAR:
+        *ops = OPS_INT;
+        return "CHAR";
+    case iINT:
+        *ops = OPS_INT;
+        return "INT";
+    case iDOUBLE:
+        *ops = OPS_DOUBLE;
+        return "DOUBLE";
+    case iSTRING:
+        *ops = OPS_TEXT;
+        return "STRING";
+    case iMKAP:
+        *ops = OPS_INT;
+        return "MKAP";
+    case iUPDATE:
+        *ops = OPS_INT;
+        return "UPDATE";
+    case iRUPDATE:
+        *ops = OPS_NONE;
+        return "RUPDATE";
+    case iUPDAP:
+        *ops = OPS_INT;
+        return "UPDAP";
+    case iRUPDAP:
+        *ops = OPS_NONE;
+        return "RUPDAP";
+    case iEVAL:
+        *ops = OPS_NONE;
+        return "EVAL";
+    case iSTAP:
+        *ops = OPS_NONE;
+        return "STAP";
+    case iRETURN:
+        *ops = OPS_NONE;
+        return "RETURN";
+    case iTEST:
+        *ops = OPS_CELL_ADDR;
+        return "TEST";
+    case iGOTO:
+        *ops = OPS_ADDR;
+        return "GOTO";
+    case iSETSTK:
+        *ops = OPS_INT;
+        return "SETSTK";
+    case iALLOC:
+        *ops = OPS_INT;
+        return "ALLOC";
+    case iSLIDE:
+        *ops = OPS_INT;
+        return "SLIDE";
+    case iROOT:
+        *ops = OPS_INT;
+        return "ROOT";
+    case iFAIL:
+        *ops = OPS_NONE;
+        return "FAIL";
+    case iTABLE:
+        *ops = OPS_TABLE;
+        return "TABLE";
+    default:
+        internal("unknown instruction");
+    }
+}
+
+/* The number of words the instruction at pc takes */
+static Addr instrSize(Addr pc) {
+    int ops;
+    instrOperands(pc, &ops);
+    switch (ops) {
+    case OPS_NONE:
+        return 1;
+    case OPS_DOUBLE:
+    case OPS_CELL_ADDR:
+        return 3;
+    case OPS_TABLE:
+        return 2 + intAt(pc + 1);
+    default:
+        return 2;
+    }
+}
+
+/* Record the jump targets of the code from pc to end, in order of first use */
+static void collectTargets(Listing *l, Addr pc, Addr end) {
+    for (; pc <= end; pc += instrSize(pc)) {
+        int ops, i;
+        Addr target;
+        instrOperands(pc, &ops);
+        if (ops == OPS_ADDR)
+            target = addrAt(pc + 1);
+        else if (ops == OPS_CELL_ADDR)
+            target = addrAt(pc + 2);
+        else
+            continue;
+        if (target == noMatch)
+            continue;
+        for (i = 0; i < l->numTargets && l->targets[i] != target; i++)
+            ;
+        if (i == l->numTargets)
+            l->targets[l->numTargets++] = target;
+    }
+}
 
 /* Print disassembly of code */
-static void dissassemble(Addr pc, Addr end) {
+static void dissassemble(Listing *l, Addr pc, Addr end) {
     while (pc <= end) {
-        printAddr(pc);
-        Printf("\t");
-        pc = dissInstr(pc);
+        if (!l->labelled)
+            Printf("0x%04X\t", pc);
+        pc = dissInstr(l, pc);
     }
 }
 
 /* Print disassembly of instruction */
-static Addr dissInstr(Addr pc) {
-    switch (instrAt(pc)) {
-    case iLOAD:
-        pc = dissInt(pc, "LOAD");
+static Addr dissInstr(Listing *l, Addr pc) {
+    int ops;
+    const char *name = instrOperands(pc, &ops);
+    bool operands = ops != OPS_NONE && ops != OPS_TABLE;
+    /* :trace separates fields with tabs; :code pads them as the docs do */
+    const char *sep = l->labelled ? "  " : "\t";
+
+    if (l->labelled) {
+        char label[16] = "";
+        int i;
+        for (i = 0; i < l->numTargets; i++)
+            if (l->targets[i] == pc)
+                snprintf(label, sizeof label, "L%d:", i + 1);
+        Printf("%-8s", label);
+        if (operands)
+            Printf("%-8s", name);
+        else
+            Printf("%s", name);
+    } else
+        Printf("%s%s", name, operands ? "\t" : "");
+
+    switch (ops) {
+    case OPS_INT:
+        Printf("%d", intAt(pc + 1));
         break;
-    case iLEVAL:
-        pc = dissInt(pc, "LEVAL");
+    case OPS_DOUBLE:
+        Printf("%s",
+               doubleToString(doubleFromParts(cellAt(pc + 1), cellAt(pc + 2))));
         break;
-    case iCELL:
-        pc = dissCell(pc, "CELL");
+    case OPS_CELL:
+        printCell(cellAt(pc + 1));
         break;
-    case iCHAR:
-        pc = dissInt(pc, "CHAR");
+    case OPS_TEXT:
+        Printf("%s", textToStr(textAt(pc + 1)));
         break;
-    case iINT:
-        pc = dissInt(pc, "INT");
+    case OPS_ADDR:
+        printTarget(l, addrAt(pc + 1));
         break;
-    case iDOUBLE:
-        pc = dissDouble(pc, "DOUBLE");
-        break;
-    case iSTRING:
-        pc = dissText(pc, "STRING");
-        break;
-    case iMKAP:
-        pc = dissInt(pc, "MKAP");
-        break;
-    case iUPDATE:
-        pc = dissInt(pc, "UPDATE");
-        break;
-    case iRUPDATE:
-        pc = dissNone(pc, "RUPDATE");
-        break;
-    case iUPDAP:
-        pc = dissInt(pc, "UPDAP");
-        break;
-    case iRUPDAP:
-        pc = dissNone(pc, "RUPDAP");
-        break;
-    case iEVAL:
-        pc = dissNone(pc, "EVAL");
-        break;
-    case iSTAP:
-        pc = dissNone(pc, "STAP");
-        break;
-    case iRETURN:
-        pc = dissNone(pc, "RETURN");
-        break;
-    case iTEST:
-        pc = dissCellAddr(pc, "TEST");
-        break;
-    case iGOTO:
-        pc = dissAddr(pc, "GOTO");
-        break;
-    case iSETSTK:
-        pc = dissInt(pc, "SETSTK");
-        break;
-    case iALLOC:
-        pc = dissInt(pc, "ALLOC");
-        break;
-    case iSLIDE:
-        pc = dissInt(pc, "SLIDE");
-        break;
-    case iROOT:
-        pc = dissInt(pc, "ROOT");
-        break;
-    case iFAIL:
-        pc = dissNone(pc, "FAIL");
-        break;
-    case iTABLE:
-        pc = dissNone(pc, "TABLE");
-        pc += intAt(pc) + 1;
+    case OPS_CELL_ADDR:
+        printCell(cellAt(pc + 1));
+        Printf("%s", sep);
+        printTarget(l, addrAt(pc + 2));
         break;
     default:
-        internal("unknown instruction");
+        break;
     }
-    return pc;
+    Putchar('\n');
+    return pc + instrSize(pc);
 }
 
-/* Printable representation of Cell */
+/* Printable representation of Cell: a name, a tuple constructor as it is
+ * written, and anything else, such as the digits of a bignum, as a number */
 static void printCell(Cell c) {
     if (isName(c))
         Printf("%s", textToStr(nameRec(c)->text));
-    else
+    else if (isTuple(c)) {
+        int i;
+        Putchar('(');
+        for (i = 1; i < tupleOf(c); i++)
+            Putchar(',');
+        Putchar(')');
+    } else
         Printf("$%d", c);
 }
 
-/* Disassemble instr no args */
-static Addr dissNone(Addr pc, char *s) {
-    Printf("%s\n", s);
-    return pc + 1;
+/* Print a jump target */
+static void printTarget(const Listing *l, Addr a) {
+    int i;
+    if (!l->labelled) {
+        Printf("0x%04X", a);
+        return;
+    }
+    if (a == noMatch) {
+        Printf("FAIL");
+        return;
+    }
+    for (i = 0; i < l->numTargets && l->targets[i] != a; i++)
+        ;
+    Printf("L%d", i + 1);
 }
 
-/* Disassemble instr with Int arg */
-static Addr dissInt(Addr pc, char *s) {
-    Printf("%s\t%d\n", s, intAt(pc + 1));
-    return pc + 2;
+/* Print the code codeGen made for n, with labels */
+static void printListing(Name n) {
+    Addr start = nameRec(n)->code;
+    Addr end = nameRec(n)->codeEnd;
+    Listing l = {true, NULL, 0};
+
+    l.targets = malloc((size_t)(end - start + 1) * sizeof *l.targets);
+    if (l.targets == NULL)
+        fatal("Cannot allocate a listing");
+    collectTargets(&l, start, end);
+    Printf("%s, arity %d\n", textToStr(nameRec(n)->text), nameRec(n)->arity);
+    dissassemble(&l, start, end);
+    free(l.targets);
 }
 
-/* Disassemble instr with Double arg */
-static Addr dissDouble(Addr pc, char *s) {
-    Printf("%s\t%s\n", s,
-           doubleToString(doubleFromParts(cellAt(pc + 1), cellAt(pc + 2))));
-    return pc + 3;
+/* Print the code of n, and then the code of each local function lifted out
+ * of it, in the order they were defined; false if n has no code of its own
+ * (a primitive, a constructor or a class method) */
+bool listCode(Name n) {
+    Name nm;
+    if (nameRec(n)->codeEnd == 0)
+        return false;
+    printListing(n);
+    for (nm = NAMEMIN; nm < nameMax(); nm++)
+        if (nm != n && nameRec(nm)->parent == n && nameRec(nm)->codeEnd != 0) {
+            Putchar('\n');
+            printListing(nm);
+        }
+    return true;
 }
-
-/* Disassemble instr with Cell arg */
-static Addr dissCell(Addr pc, char *s) {
-    Printf("%s\t", s);
-    printCell(cellAt(pc + 1));
-    Printf("\n");
-    return pc + 2;
-}
-
-/* Disassemble instr with Text arg */
-static Addr dissText(Addr pc, char *s) {
-    Printf("%s\t%s\n", s, textToStr(textAt(pc + 1)));
-    return pc + 2;
-}
-
-/* Disassemble instr with Addr arg */
-static Addr dissAddr(Addr pc, char *s) {
-    Printf("%s\t", s);
-    printAddr(addrAt(pc + 1));
-    Printf("\n");
-    return pc + 2;
-}
-
-/* Disassemble instr with Cell/Addr */
-static Addr dissCellAddr(Addr pc, char *s) {
-    Printf("%s\t", s);
-    printCell(cellAt(pc + 1));
-    Printf("\t");
-    printAddr(addrAt(pc + 2));
-    Printf("\n");
-    return pc + 3;
-}
-#endif
 
 /* --------------------------------------------------------------------------
  * Compile expression to code which will build expression without any
@@ -1240,17 +1358,6 @@ Addr codeGen(Name n, int arity, Cell e) {
     CodeGen state;
     CodeGen *cg = &state;
 
-#if DEBUG_CODE
-    if (debugCode) {
-        Printf("------------------\n");
-        if (nonNull(n))
-            Printf("name=%s\n", textToStr(nameRec(n)->text));
-        Printf("Arity   = %d\n", arity);
-        Printf("codeGen = ");
-        printExp(stdout, e);
-        Putchar('\n');
-    }
-#endif
     asSTART(cg);
     cg->definingName = n;
     cg->definingArity = arity;
@@ -1264,14 +1371,8 @@ Addr codeGen(Name n, int arity, Cell e) {
         asRETURN(cg);
     }
     asEND(cg);
-#if DEBUG_CODE
-    if (debugCode) {
-        if (nonNull(n))
-            Printf("name=%s\n", textToStr(nameRec(n)->text));
-        dissassemble(cg->startInstr, cg->lastInstr);
-        Printf("------------------\n");
-    }
-#endif
+    if (nonNull(n))
+        nameRec(n)->codeEnd = cg->lastInstr;
     return cg->startInstr;
 }
 
@@ -1300,17 +1401,7 @@ void implementCfun(Name c, List scs) {
         asRUPDATE(cg);
         asEND(cg);
         nameRec(n)->code = cg->startInstr;
-#if DEBUG_CODE
-        if (debugCode) {
-            Printf("Implement constructor ");
-            printExp(stdout, c);
-            Printf(" using ");
-            printExp(stdout, n);
-            Printf(" with code:\n");
-            dissassemble(cg->startInstr, cg->lastInstr);
-            Printf("------------------\n");
-        }
-#endif
+        nameRec(n)->codeEnd = cg->lastInstr;
     }
 }
 
@@ -1342,8 +1433,21 @@ long numReductions; /* number of reductions counted    */
 static Cell exception;         /* Exception thrown                */
 static jmp_buf *evalError = 0; /* jump buffer for eval errors     */
 
-/* Graph reduction evaluator */
-void eval(Cell n) {
+/* Whether eval() and run() print what they do, for :trace */
+static bool tracing(void) {
+    return __builtin_expect(traceEval, 0);
+}
+
+/* Print that eval() is entering or leaving n, indented by the height of the
+ * stack below it; out of line, so the untraced path stays short */
+[[gnu::cold, gnu::noinline]] static void traceName(const char *what, Name n,
+                                                   StackPtr base) {
+    Printf("%*s%s %s\n", base, "", what, textToStr(nameRec(n)->text));
+}
+
+/* Graph reduction evaluator.  It is compiled twice, from evalAs: once with
+ * trace false, for the hot path, and once with trace true, for :trace. */
+[[gnu::always_inline]] static inline void evalAs(Cell n, bool trace) {
     StackPtr base = sp;
     int ar;
 
@@ -1367,13 +1471,9 @@ unw:
     case NAME:
         allowBreak();
         {
-#if DEBUG_CODE
             Name saveName = n;
-            if (debugCode) {
-                Printf("%*sEntering name(%d): %s\n", base, "", n - NAMEMIN,
-                       textToStr(nameRec(n)->text));
-            }
-#endif
+            if (trace)
+                traceName("Entering", n, base);
             if (!isCfun(n) && (ar = nameRec(n)->arity) <= (sp - base)) {
                 if (ar > 0) { /* fn with args*/
                     StackPtr root;
@@ -1413,13 +1513,8 @@ unw:
                     if (sp > base)
                         fun(top()) = n;
                 }
-#if DEBUG_CODE
-                if (debugCode) {
-                    Printf("%*sLeaving name(%d): %s\n", base, "",
-                           saveName - NAMEMIN,
-                           textToStr(nameRec(saveName)->text));
-                }
-#endif
+                if (trace)
+                    traceName("Leaving", saveName, base);
                 goto unw;
             }
         }
@@ -1452,6 +1547,19 @@ unw:
         stack(base + ar) = arg(n);
     }
     evalDepth--;
+}
+
+/* eval() under :trace: out of line, so that it costs the hot path nothing */
+[[gnu::cold, gnu::noinline]] static void evalTraced(Cell n) {
+    evalAs(n, true);
+}
+
+/* Reduce n to weak head normal form */
+void eval(Cell n) {
+    if (tracing())
+        evalTraced(n);
+    else
+        evalAs(n, false);
 }
 
 /* Unwind spine of application; like eval except that we always treat the
@@ -1510,189 +1618,187 @@ static void evalString(Cell n) {
     drop();
 }
 
-/* Execute code beginning at given address with local stack starting at given
- * root offset */
-void run(Addr start, StackPtr root) {
-    register Memory pc = memory + start;
+/* Overwrite node t with an indirection to r, or to what r is itself an
+ * indirection to */
+static void indirect(Cell t, Cell r) {
+    while (isPair(r) && fst(r) == INDIRECT)
+        r = snd(r);
+    fst(t) = INDIRECT;
+    snd(t) = r;
+}
 
-#if !DEBUG_CODE && HAVE_LABELS_AS_VALUES
-# define Ins(x) &&l##x
-    static void *labs[] = {INSTRLIST};
-# undef Ins
-# define Case(x) l##x
-# define Continue goto *labs[(pc++)->instr]
-# define Dispatch Continue;
-# define EndDispatch
-#else
-# if DEBUG_CODE
-#  define Dispatch                                                             \
-      for (;;) {                                                               \
-          if (debugCode) {                                                     \
-              Printf("%*s0x%04X: ", root, "", pc - memory);                    \
-              dissInstr(pc - memory);                                          \
-          }                                                                    \
-          switch ((pc++)->instr) {
-# else
-#  define Dispatch                                                             \
-      for (;;) {                                                               \
-          switch ((pc++)->instr) {
-# endif
-# define Case(x) case x
-# define Continue continue
-# define EndDispatch                                                           \
- default:                                                                      \
-     internal("illegal instruction");                                          \
-     break;                                                                    \
-     }                                                                         \
-     }
-#endif
-
-    Dispatch
-
-        Case(iLOAD)
-        : push(stack(root + pc->mint)); /* load from stack*/
-    pc++;
-    Continue;
-
-    Case(iCELL) : push(pc->cell); /* load const Cell*/
-    pc++;
-    Continue;
-
-    Case(iCHAR) : push(mkChar(pc->mint)); /* load char const*/
-    pc++;
-    Continue;
-
-    Case(iINT) : push(mkInt(pc->mint)); /* load int const */
-    pc++;
-    Continue;
-
-    Case(iDOUBLE)
-        : push(mkDouble(doubleFromParts /* load dbl const */
-                        (pc->cell, (pc + 1)->cell)));
-    pc += 2;
-    Continue;
-
-    Case(iSTRING) : push(mkStr(pc->text)); /* load str const */
-    pc++;
-    Continue;
-
-    Case(iMKAP) : {
-        int i = pc->mint; /* make AP nodes  */
-        while (0 < i--) {
-            pushed(1) = ap(pushed(0), pushed(1));
-            drop();
-        }
+/* The application node n steps up the spine from t, the root of the current
+ * call, looking through indirections: what ROOT n pushes */
+static Cell spineNode(Cell t, int n) {
+    while (fst(t) == INDIRECT) {
+        allowBreak();
+        t = arg(t);
     }
-    pc++;
-    Continue;
-
-    Case(iUPDATE) : {
-        Cell t = stack(root /* update cell ...*/
-                       + pc->mint);
-        Cell r = pop();
-        while (isPair(r) && fst(r) == INDIRECT)
-            r = snd(r);
-        fst(t) = INDIRECT;
-        snd(t) = r;
-    }
-    pc++;
-    Continue;
-
-    Case(iRUPDATE) : {
-        Cell t = stack(root); /* update and ret */
-        Cell r = top();
-        while (isPair(r) && fst(r) == INDIRECT)
-            r = snd(r);
-        fst(t) = INDIRECT;
-        snd(t) = r;
-    }
-    return;
-
-    Case(iUPDAP) : {
-        Cell t = stack(root /* update AP node */
-                       + pc->mint);
-        fst(t) = pop();
-        snd(t) = pop();
-    }
-    pc++;
-    Continue;
-
-    Case(iRUPDAP) : {
-        Cell t = stack(root); /* updap and ret  */
-        fst(t) = pop();
-        snd(t) = top();
-    }
-    return;
-
-    Case(iEVAL) : eval(pop()); /* evaluate top() */
-    Continue;
-
-    Case(iLEVAL) : eval(stack(root + pc->mint)); /* eval from stack*/
-    pc++;
-    Continue;
-
-    Case(iSTAP) : eval(pushed(1)); /* strict apply   */
-    sp -= whnfArgs;
-    pushed(1) = ap(top(), pushed(1));
-    drop();
-    Continue;
-
-    Case(iRETURN) : return; /* terminate      */
-
-    Case(iTEST)
-        : if (whnfHead == pc->cell) /* test for cell  */
-          pc += 2;
-    else pc += 1 + (pc + 1)->addr;
-    Continue;
-
-    Case(iGOTO) : pc += pc->addr; /* goto label     */
-    Continue;
-
-    Case(iSETSTK) : sp = root + pc->mint; /* set stack ptr  */
-    pc++;
-    Continue;
-
-    Case(iALLOC) : {
-        int i = pc->mint; /* alloc loc vars */
-        chkStack(i);
-        while (0 < i--)
-            onto(ap(NIL, NIL));
-    }
-    pc++;
-    Continue;
-
-    Case(iROOT) : {
-        Cell t = stack(root); /* partial root   */
-        int i = pc->mint;
+    while (0 < n--) {
+        t = fun(t);
         while (fst(t) == INDIRECT) {
             allowBreak();
             t = arg(t);
         }
-        while (0 < i--) {
-            t = fun(t);
-            while (fst(t) == INDIRECT) {
-                allowBreak();
-                t = arg(t);
-            }
-        }
-        push(t);
     }
-    pc++;
-    Continue;
-    Case(iSLIDE) : pushed(pc->mint) = top(); /* remove loc vars*/
-    sp -= pc->mint;
-    pc++;
-    Continue;
+    return t;
+}
 
-    Case(iTABLE) : Case(iFAIL) : evalFails(root); /* cannot reduce  */
-    return;                                       /*NOT REACHED*/
+/* Print the instruction at pc, indented by the height of the stack at the
+ * root of its call */
+static void traceInstr(Addr pc, StackPtr root) {
+    Printf("%*s0x%04X: ", root, "", pc);
+    dissInstr(&rawListing, pc);
+}
 
-    EndDispatch
+/* Execute the code at start, for the call whose root is stack(root).
+ *
+ * Each handler reads its operands at pc[1], pc[2], ..., moves pc past
+ * them, or to a jump target, which is relative to the word that holds it,
+ * and jumps to the handler of the next instruction through `next`.  When
+ * tracing, `next` is a table that sends every instruction to `trace`
+ * first, so the untraced path pays only for the choice of table. */
+void run(Addr start, StackPtr root) {
+    static void *const plain[NUM_INSTRS] = {
+        [iLOAD] = &&load,   [iCELL] = &&cell,      [iCHAR] = &&char_,
+        [iINT] = &&int_,    [iDOUBLE] = &&double_, [iSTRING] = &&string,
+        [iMKAP] = &&mkap,   [iUPDATE] = &&update,  [iUPDAP] = &&updap,
+        [iEVAL] = &&eval_,  [iRETURN] = &&return_, [iTEST] = &&test,
+        [iGOTO] = &&goto_,  [iSETSTK] = &&setstk,  [iROOT] = &&root_,
+        [iSLIDE] = &&slide, [iSTAP] = &&stap,      [iTABLE] = &&fail,
+        [iLEVAL] = &&leval, [iRUPDAP] = &&rupdap,  [iRUPDATE] = &&rupdate,
+        [iFAIL] = &&fail,   [iALLOC] = &&alloc,
+    };
+    static void *const traced[NUM_INSTRS] = {
+        [0 ... NUM_INSTRS - 1] = &&trace,
+    };
+    void *const *next = tracing() ? traced : plain;
+    const MemCell *pc = memory + start;
+    Cell t;
 
-#undef Dispatch
-#undef Case
-#undef Continue
-#undef EndDispatch
+    goto *next[pc->instr];
+
+trace:
+    traceInstr((Addr)(pc - memory), root);
+    goto *plain[pc->instr];
+
+load:
+    push(stack(root + pc[1].mint));
+    pc += 2;
+    goto *next[pc->instr];
+
+cell:
+    push(pc[1].cell);
+    pc += 2;
+    goto *next[pc->instr];
+
+char_:
+    push(mkChar(pc[1].mint));
+    pc += 2;
+    goto *next[pc->instr];
+
+int_:
+    push(mkInt(pc[1].mint));
+    pc += 2;
+    goto *next[pc->instr];
+
+double_:
+    push(mkDouble(doubleFromParts(pc[1].cell, pc[2].cell)));
+    pc += 3;
+    goto *next[pc->instr];
+
+string:
+    push(mkStr(pc[1].text));
+    pc += 2;
+    goto *next[pc->instr];
+
+mkap:
+    for (int i = pc[1].mint; i > 0; i--) {
+        pushed(1) = ap(pushed(0), pushed(1));
+        drop();
+    }
+    pc += 2;
+    goto *next[pc->instr];
+
+update:
+    indirect(stack(root + pc[1].mint), pop());
+    pc += 2;
+    goto *next[pc->instr];
+
+updap:
+    t = stack(root + pc[1].mint);
+    fst(t) = pop();
+    snd(t) = pop();
+    pc += 2;
+    goto *next[pc->instr];
+
+rupdate:
+    indirect(stack(root), top());
+    return;
+
+rupdap:
+    t = stack(root);
+    fst(t) = pop();
+    snd(t) = top();
+    return;
+
+return_:
+    return;
+
+eval_:
+    eval(pop());
+    pc += 1;
+    goto *next[pc->instr];
+
+leval:
+    eval(stack(root + pc[1].mint));
+    pc += 2;
+    goto *next[pc->instr];
+
+stap:
+    eval(pushed(1));
+    sp -= whnfArgs;
+    pushed(1) = ap(top(), pushed(1));
+    drop();
+    pc += 1;
+    goto *next[pc->instr];
+
+test:
+    if (whnfHead == pc[1].cell)
+        pc += 3;
+    else
+        pc += 2 + pc[2].addr;
+    goto *next[pc->instr];
+
+goto_:
+    pc += 1 + pc[1].addr;
+    goto *next[pc->instr];
+
+setstk:
+    sp = root + pc[1].mint;
+    pc += 2;
+    goto *next[pc->instr];
+
+alloc:
+    chkStack(pc[1].mint);
+    for (int i = pc[1].mint; i > 0; i--)
+        onto(ap(NIL, NIL));
+    pc += 2;
+    goto *next[pc->instr];
+
+root_:
+    push(spineNode(stack(root), pc[1].mint));
+    pc += 2;
+    goto *next[pc->instr];
+
+slide:
+    pushed(pc[1].mint) = top();
+    sp -= pc[1].mint;
+    pc += 2;
+    goto *next[pc->instr];
+
+fail:                /* TABLE is data, never executed */
+    evalFails(root); /* throws: does not return */
 }
 
 /* Evaluate expression, returning NIL if successful, Exception value if not... */
@@ -1760,6 +1866,7 @@ void installMachine(void) {
 void resetMachine(void) {
     evalError = 0;
     evalDepth = 0;
+    traceEval = false; /* an error or an interrupt ends a :trace */
 }
 
 /* Free the program memory. */

@@ -10,22 +10,22 @@ normalised output with the block.  A block of Haskell preceded by
 <!-- source: FILE --> must be an excerpt of that file.  A marker with no session,
 or a session no page quotes, is a failure.
 
-Listings and traces need the +D toggle, so outside a `checks` build they are
-skipped and reported as skipped.  The tokens and cells of Total.hs come from
+Listings and traces come from the :code and :trace commands, which every build
+has.  The tokens and cells of Total.hs come from
 tests/doc-sessions/show-stages.py, which needs gdb and an unoptimised build, since
 optimising can leave gdb unable to read a function's arguments.  They are skipped
 when gdb is not installed, or with --no-gdb, which meson passes for an optimised
 build.  A gdb that runs but exits non-zero, or doesn't print the expected section,
 is a failure, and so is any cupid that exits non-zero or times out.
 --require-all turns every skip into a failure, for the one environment that has
-everything: an unoptimised `checks` build with gdb installed, which CI provides on
-Linux.
+everything: an unoptimised build with gdb installed, which CI provides on Linux.
 
 Normalising is what lets a block outlive the next change to the Prelude:
 
-- A listing loses its addresses.  A jump target becomes a label, L1, L2, ...,
-  numbered by first use, and the address of the shared FAIL becomes FAIL.
-- A name the compiler invents (v87) or a raw cell ($203) may be written as anything
+- A traced instruction loses its address, and a jump target becomes a label, as
+  :code prints them: L1, L2, ..., numbered by first use, and FAIL for the
+  shared failure instruction.
+- A name the compiler invents (v87) or a raw cell ($302) may be written as anything
   in a block, as long as one printed name is always written the same way and vice
   versa.  A dictionary, written d followed by a capital, keeps its identity across
   all the sessions in a run.
@@ -85,9 +85,6 @@ class Cupid:
         return self.run(args, "".join(c + "\n" for c in commands) + ":quit\n",
                         status)
 
-    def has_listings(self):
-        return "unknown toggle" not in self.prompt([], [":set +D"])
-
 
 def after_banner(text):
     return text.split("Type :help for help.\n", 1)[-1]
@@ -104,7 +101,8 @@ def rows(lines):
 
 
 def show_rows(found):
-    """Listing rows without addresses, with jumps turned into labels."""
+    """Rows of a :trace without addresses, with jumps turned into labels,
+    as :code prints a listing."""
     labels = {}
     for _, tokens in found:
         if tokens[0] in ("TEST", "GOTO") and int(tokens[-1], 16) != 0:
@@ -119,49 +117,36 @@ def show_rows(found):
     return out
 
 
-def listings(text):
-    """{name: lines} for each definition printed by +D, and the names in order."""
-    found, order = {}, []
-    blocks = re.split(r"-{6,}\n", text)
-    for block in blocks:
-        m = re.match(r"(?:name=(\S+)\n)?Arity\s*=\s*(\d+)\ncodeGen = .*\n(?:name=\S+\n)?", block)
-        if m and m.group(1):
-            name = m.group(1)
-            found[name] = ["%s, arity %s" % (name, m.group(2))] + show_rows(
-                rows(block[m.end():].splitlines()))
-            order.append(name)
-    return found, order
-
-
 class Listing:
-    """The compiled code of one definition, or of the one printed before it."""
+    """What :code prints for a definition, or for the nth local function lifted
+    out of it, which :code lists after it."""
 
-    needs_listings = True
-
-    def __init__(self, source, name, before=False):
-        self.source, self.name, self.before = source, name, before
+    def __init__(self, source, name, local=0):
+        self.source, self.name, self.local = source, name, local
 
     def output(self, cupid):
-        found, order = listings(cupid.prompt([], [":set +D", ":load " + self.source]))
-        name = self.name
-        if self.before:
-            name = order[order.index(name) - 1]
-        return found[name]
+        text = after_banner(cupid.prompt(["-i", self.source], [":code " + self.name]))
+        # The reply runs from the first prompt to the next one.
+        text = re.split(r"^[A-Z][\w.]*> ", text, flags=re.M)[1].rstrip("\n")
+        listings = text.split("\n\n")
+        if not listings[0].startswith(self.name + ", arity "):
+            raise Failed(":code %s printed:\n%s" % (self.name, text[:600]))
+        if self.local >= len(listings):
+            raise Failed(":code %s lists no local function %d" % (self.name, self.local))
+        return [l.rstrip() for l in listings[self.local].splitlines()]
 
 
 class Trace:
     """The names entered while evaluating expr, from the first entry to start on."""
 
-    needs_listings = True
-
     def __init__(self, source, expr, start, count=None):
         self.source, self.expr, self.start, self.count = source, expr, start, count
 
     def output(self, cupid):
-        text = cupid.prompt([], [":load " + self.source, ":set +D", self.expr])
+        text = cupid.prompt([], [":load " + self.source, ":trace " + self.expr])
         entered = []
         for line in text.splitlines():
-            m = re.match(r"^.*?( *)Entering name\(\d+\): (\S+)$", line)
+            m = re.match(r"^.*?( *)Entering (\S+)$", line)
             if m:
                 entered.append((len(m.group(1)), m.group(2)))
         first = next(i for i, e in enumerate(entered) if e[1] == self.start)
@@ -173,25 +158,22 @@ class Trace:
 class CodeOfCaf:
     """The instructions run the first time a constant is evaluated."""
 
-    needs_listings = True
-
     def __init__(self, source, expr):
         self.source, self.expr = source, expr
 
     def output(self, cupid):
-        text = cupid.prompt([], [":load " + self.source, ":set +D", self.expr])
-        pieces = re.split(r"^.*Entering name\(\d+\): Make\.Num$", text, flags=re.M)
+        text = cupid.prompt([], [":load " + self.source, ":trace " + self.expr])
+        pieces = re.split(r"^.*Entering Make\.Num$", text, flags=re.M)
         # The dictionary's code is what ends just before its constructor is entered.
         lines = pieces[0].splitlines()
-        end = max(i for i, l in enumerate(lines) if "Leaving name" in l)
-        start = max(i for i, l in enumerate(lines[:end]) if "Entering name" in l)
+        end = max(i for i, l in enumerate(lines) if "Leaving " in l)
+        start = max(i for i, l in enumerate(lines[:end]) if "Entering " in l)
         return show_rows(rows(lines[start:end]))
 
 
 class Stage:
     """A section of what show-stages.py prints, compared as one run of tokens."""
 
-    needs_listings = False
     flow = True
     printed = None
     disabled = False
@@ -217,8 +199,6 @@ class Stage:
 
 class Session:
     """A prompt session, shown as it looks at a terminal."""
-
-    needs_listings = False
 
     def __init__(self, source, commands):
         self.source, self.commands = source, commands
@@ -249,8 +229,6 @@ class Session:
 
 class Program:
     """A file run with cupid, shown as it looks at a terminal."""
-
-    needs_listings = False
 
     def __init__(self, source):
         self.source = source
@@ -287,7 +265,7 @@ SESSIONS = {
     "mono-listing": Listing("Mono.hs", "total"),
     "firstOf-listing": Listing("Compile.hs", "firstOf"),
     "classify-listing": Listing("Compile.hs", "classify"),
-    "go-listing": Listing("Compile.hs", "scale", before=True),
+    "go-listing": Listing("Compile.hs", "scale", local=1),
     "scale-listing": Listing("Compile.hs", "scale"),
     "both-listing": Listing("Compile.hs", "both"),
     "lazyIf-listing": Listing("Compile.hs", "lazyIf"),
@@ -443,12 +421,6 @@ def main(argv):
         else:
             skipped += 1
 
-    try:
-        can_list = cupid.has_listings()
-    except Failed as why:
-        fail(program, str(why))
-        can_list = False
-
     for page in pages(root):
         where = os.path.relpath(page, root)
         for kind, name, body in blocks(page):
@@ -462,9 +434,6 @@ def main(argv):
             session = SESSIONS.get(name)
             if session is None:
                 fail(where, "no session called " + name)
-                continue
-            if session.needs_listings and not can_list:
-                skip(where, name, "this build has no +D")
                 continue
             try:
                 actual = session.output(cupid)

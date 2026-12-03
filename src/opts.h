@@ -65,9 +65,6 @@ extern int profInterval; /* interval between samples        */
 #endif
 
 extern bool showInstRes; /* true => show instance resolution */
-#if DEBUG_CODE
-extern bool debugCode; /* true => print G-code to screen  */
-#endif
 
 extern char *preprocessor; /* preprocessor command            */
 

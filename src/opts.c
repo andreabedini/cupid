@@ -76,10 +76,6 @@ struct options toggle[] =
      {'I', "Display results of IO programs", &displayIO},
      {'T', "Apply 'defaulting' when printing types", &printTypeUseDefaults},
      {'x', "Explain instance resolution", &showInstRes},
-/* Conditional toggles: */
-#if DEBUG_CODE
-     {'D', "Debug: show generated G code", &debugCode},
-#endif
      {0, 0, 0}};
 
 /* Change command line options from Cupid command line */

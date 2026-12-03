@@ -1765,20 +1765,7 @@ void compileAndLink(char *fn, char *flags) {
 
     argvInit(&cmd);
 
-#if defined(MKDLL_VISUAL_STUDIO)
-    /* find the location of cupid.bat */
-    /* is in the same directory */
-    {
-        char Buffer[MAX_PATH + 1];
-        char Buffer2[MAX_PATH + 1];
-        GetModuleFileName(GetModuleHandle(NULL), Buffer, MAX_PATH);
-        strcpy(strrchr(Buffer, '.'), ".bat");
-        GetShortPathName(Buffer, Buffer2, MAX_PATH);
-
-        argvWord(&cmd, Buffer2);
-        argvWords(&cmd, MKDLL_CMD);
-    }
-#elif defined(MKDLL_CMD)
+#if defined(MKDLL_CMD)
     /* The compile and link command */
     argvWords(&cmd, MKDLL_CMD);
 #endif

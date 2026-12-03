@@ -45,6 +45,8 @@ static void showUsage(void);
 static void showtype(void);
 static char *objToStr(Module, Cell);
 static void info(void);
+static void showCode(void);
+static void trace(void);
 static void printSyntax(Name);
 static void showInst(Inst);
 static void describe(Text);
@@ -335,6 +337,7 @@ static struct cmd cmds[] = {
     {":add", ADD},
     {":also", ADD}, /* Hugs's name for :add */
     {":type", TYPEOF},
+    {":trace", TRACE},
     {":!", SYSTEM},
     {":load", LOAD},
     {":reload", RELOAD},
@@ -345,6 +348,7 @@ static struct cmd cmds[] = {
     {":find", FIND},
     {":names", NAMES},
     {":info", INFO},
+    {":code", CODE},
     {":module", SETMODULE},
     {":browse", BROWSE},
     {":main", MAIN},
@@ -373,6 +377,9 @@ static void menu(void) {
         "<definitions>       define names for the expressions that follow\n");
     Printf(":{ ... :}           input over several lines\n");
     Printf(":type <expr>        print type of expression\n");
+    Printf(
+        ":trace <expr>       evaluate expression, printing each name entered\n");
+    Printf("                    and each instruction run\n");
     Printf(":help               display this list of commands\n");
     Printf(":set <options>      set command line options\n");
     Printf(":set                help on command line options\n");
@@ -385,6 +392,7 @@ static void menu(void) {
     Printf(":xplain <context>   explain instance resolution for <context>\n");
     Printf(":find <name>        edit module containing definition of name\n");
     Printf(":cd dir             change directory\n");
+    Printf(":code <names>       list the code compiled for named functions\n");
     Printf(":gc                 force garbage collection\n");
     Printf(":version            print Cupid version\n");
     Printf(":quit               exit Cupid interpreter\n");
@@ -815,7 +823,9 @@ static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
         ic_complete_word(cenv, prefix, completeShowItem, NULL);
         break;
     case TYPEOF:
+    case TRACE:
     case INFO:
+    case CODE:
     case FIND:
     case NAMES:
     case MAIN:
@@ -844,7 +854,9 @@ static void highlightInput(ic_highlight_env_t *henv, const char *input,
     highlightCommand(henv, start, end - start);
     switch (commandNamed(input + start, (size_t)(end - start))) {
     case TYPEOF:
+    case TRACE:
     case INFO:
+    case CODE:
     case FIND:
     case SETMODULE:
     case BROWSE:
@@ -866,6 +878,15 @@ Module findEvalModule(void) {
 
 static void clearEvalModule(void) {
     evalModule = findText("");
+}
+
+/* Evaluate the input expression as the prompt does, printing each name
+ * eval() enters and leaves and each instruction run() executes.  An error
+ * or an interrupt resets the machine, which ends the trace too. */
+static void trace(void) {
+    traceEval = true;
+    evaluator(findEvalModule());
+    traceEval = false;
 }
 
 /* --------------------------------------------------------------------------
@@ -1050,6 +1071,60 @@ static void info(void) {
         whatScripts();
     }
     setCurrModule(evMod);
+}
+
+/* List the code of each named function, as the documentation quotes it */
+static void showCode(void) {
+    Module evMod = findEvalModule();
+    char *s;
+    int count = 0;
+    bool listed = false; /* the last name's code was listed */
+
+    setCurrModule(evMod);
+    startNewScript(0); /* for recovery of storage         */
+    for (; (s = readFilename()) != 0; count++) {
+        char *mod = NULL;
+        char *nm = NULL;
+        const char *gap;
+        Name n;
+
+        splitQualString(s, &mod, &nm);
+        if (mod != NULL) {
+            Module homeMod = findModule(findText(mod));
+            if (isNull(homeMod)) {
+                Printf("%sUnknown module `%s'\n", listed ? "\n" : "", mod);
+                free(mod);
+                listed = false;
+                continue;
+            }
+            setCurrModule(homeMod);
+            free(mod);
+        }
+        n = findName(findText(nm));
+        setCurrModule(evMod);
+        /* a blank line before and after each listing */
+        gap = listed ? "\n" : "";
+        if (isNull(n)) {
+            Printf("%sUnknown reference `%s'\n", gap, nm);
+            listed = false;
+        } else if (nameRec(n)->codeEnd == 0) {
+            Printf("%s`%s' has no compiled code%s\n", gap, nm,
+                   nameRec(n)->primDef ? ": it is a primitive"
+                   : isCfun(n)         ? ": it is a constructor"
+                                       : "");
+            listed = false;
+        } else {
+            if (count > 0)
+                Putchar('\n');
+            listCode(n);
+            listed = true;
+        }
+    }
+    if (count == 0) {
+        errHead(0);
+        errPrintf("No name specified");
+        errFail();
+    }
 }
 
 /* Describe an object */
@@ -1423,6 +1498,9 @@ bool doCommand(void) {
     case TYPEOF:
         showtype();
         break;
+    case TRACE:
+        trace();
+        break;
     case BROWSE:
         browse();
         break;
@@ -1454,6 +1532,9 @@ bool doCommand(void) {
         break;
     case INFO:
         info();
+        break;
+    case CODE:
+        showCode();
         break;
     case PNTVER:
         Printf("-- Cupid Version %s\n", versionString);

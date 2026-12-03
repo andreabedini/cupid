@@ -241,22 +241,14 @@ CAFInt(primClockTicks, sysconf(_SC_CLK_TCK))
     int userSec, userNSec;
     int sysSec, sysNSec;
 #if IS_WINDOWS
-# ifdef _MSC_VER
-#  define NS_PER_SEC 10000000
-# else
-#  define NS_PER_SEC 10000000LL
-# endif
+# define NS_PER_SEC 10000000LL
 # define FT2usecs(ll, ft)                                                      \
      (ll) = (ft).dwHighDateTime;                                               \
      (ll) <<= 32;                                                              \
      (ll) |= (ft).dwLowDateTime;
 
     FILETIME creationTime, exitTime, kernelTime, userTime;
-# ifdef _MSC_VER
-    unsigned __int64 uT, kT;
-# else
     unsigned long long uT, kT;
-# endif
 
     /* Notice that the 'process time' includes the time used
        by all the threads of a process, all of which may not
