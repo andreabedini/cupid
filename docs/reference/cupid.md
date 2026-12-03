@@ -96,6 +96,15 @@ cupid: -i and --ffi cannot be used together
 With `-i` every argument that does not begin with `+` or `-` is a file
 or module to load.
 
+An argument for the interpreter that begins with `+` or `-` but names
+no option, such as `--bogus` or `-Z`, is an error: `cupid` prints
+
+```
+cupid: unknown option --bogus; cupid --help lists the options
+```
+
+on standard error and exits with status 1 before it loads anything.
+
 When a program runs, `getProgName` returns *file*.
 
 ## Exit status
@@ -103,7 +112,7 @@ When a program runs, `getProgName` returns *file*.
 | Status | Condition |
 |---|---|
 | 0 | `main` completed, or the prompt was left, or the stubs were compiled, or `--help` or `--version` printed |
-| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed |
+| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed, or an option on the command line is unknown |
 | *n* | `main` called `exitWith (ExitFailure n)` |
 
 ## Environment
