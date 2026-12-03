@@ -372,6 +372,19 @@ static void unknownOption(const char *word, char c, bool strict) {
     FFlush(stderr);
 }
 
+/* The option word cannot be used, for the reason why: an error that ends
+ * cupid if strict is true, and otherwise a warning, after which the word
+ * has no effect */
+static void badOption(const char *word, const char *why, bool strict) {
+    if (strict)
+        commandLineError("%s: %s", word, why);
+    FlushStdout();
+    FPrintf(stderr, "Warning: %s: %s; ignoring it.\n", word, why);
+    FFlush(stderr);
+}
+
+static bool optionNumber(const char *, const char *, bool, int *);
+
 /* Process string s for options, return false if none found. */
 bool processOption(char *s) {
     return processOptionIn(s, false);
@@ -422,7 +435,9 @@ static bool processOptionIn(char *s, bool strict) {
 
 #if PROFILING
         case 'd': { /* random choice of letter - ADR   */
-            int i = argToInt(s + 1);
+            int i;
+            if (!optionNumber(word, s + 1, strict, &i))
+                return true;
             if (i > 0) {
                 profiling = true;
                 profInterval = i;
@@ -452,14 +467,11 @@ static bool processOptionIn(char *s, bool strict) {
             prelLoc = findMPathname(STD_PRELUDE);
             /* prelLoc points to static storage, don't free. */
             if (!prelLoc) {
-                FlushStdout();
-                FPrintf(
-                    stderr,
-                    "ERROR: unable to locate Prelude along new path: \"%s\" - ignoring it.\n",
-                    cupidPath);
                 if (cupidPath)
                     free(cupidPath);
                 cupidPath = savedPath;
+                badOption(word, "the Prelude is not on this search path",
+                          strict);
             } else {
                 if (savedPath)
                     free(savedPath);
@@ -474,13 +486,9 @@ static bool processOptionIn(char *s, bool strict) {
             else
                 cupidSuffixes = substPath(s + 1, cupidSuffixes);
             if (!findMPathname(STD_PRELUDE)) {
-                FlushStdout();
-                FPrintf(
-                    stderr,
-                    "ERROR: unable to locate Prelude with new suffix list: \"%s\" - ignoring it.\n",
-                    cupidSuffixes);
                 free(cupidSuffixes);
                 cupidSuffixes = saveSuffixes;
+                badOption(word, "no Prelude file has these suffixes", strict);
             } else {
                 free(saveSuffixes);
             }
@@ -507,14 +515,21 @@ static bool processOptionIn(char *s, bool strict) {
         case 'X':
             return readOptionsIn(s + 1, strict);
 
-        case 'h':
-            setHeapSize(s + 1);
+        case 'h': {
+            int n;
+            if (optionNumber(word, s + 1, strict, &n))
+                setHeapSize(n);
+        }
             return true;
 
         case 'c': {
-            int cutcand = argToInt(s + 1);
+            int cutcand;
+            if (!optionNumber(word, s + 1, strict, &cutcand))
+                return true;
             if (cutcand >= 1 && cutcand <= 1024)
                 cutoff = cutcand;
+            else
+                badOption(word, "the cutoff must be from 1 to 1024", strict);
         }
             return true;
 
@@ -526,7 +541,7 @@ static bool processOptionIn(char *s, bool strict) {
         case 'W':
         case 'G':
             FlushStdout();
-            FPrintf(stderr, "ERROR: ignoring obsolete %c%c option.\n",
+            FPrintf(stderr, "Warning: ignoring obsolete %c%c option.\n",
                     state ? '+' : '-', *s);
             return true;
 
@@ -534,14 +549,14 @@ static bool processOptionIn(char *s, bool strict) {
             FlushStdout();
             FPrintf(
                 stderr,
-                "ERROR: +L is no longer supported for cupid --ffi - put the argument (without +L) *after* the module - ignoring it.\n");
+                "Warning: +L is no longer supported for cupid --ffi - put the argument (without +L) *after* the module - ignoring it.\n");
             return true;
 
         default:
             if (strcmp("98", s) == 0) {
                 /* the extensions are always enabled */
                 FlushStdout();
-                FPrintf(stderr, "ERROR: ignoring obsolete %c98 option.\n",
+                FPrintf(stderr, "Warning: ignoring obsolete %c98 option.\n",
                         state ? '+' : '-');
                 return true;
             }
@@ -557,84 +572,72 @@ bool isOption(char *s) {
     return (s && (s[0] == '-' || s[0] == '+'));
 }
 
-void setHeapSize(char *s) {
-    if (s) {
-        hpSize = argToInt(s);
-        if (hpSize < MINIMUMHEAP)
-            hpSize = MINIMUMHEAP;
-        else if (MAXIMUMHEAP && hpSize > MAXIMUMHEAP)
-            hpSize = MAXIMUMHEAP;
-        if (heapBuilt() && hpSize != heapSize) {
-            FPrintf(stderr, "Cannot change heap size\n");
-            FFlush(stderr);
-        } else {
-            heapSize = hpSize;
-        }
+void setHeapSize(int n) {
+    hpSize = n;
+    if (hpSize < MINIMUMHEAP)
+        hpSize = MINIMUMHEAP;
+    else if (MAXIMUMHEAP && hpSize > MAXIMUMHEAP)
+        hpSize = MAXIMUMHEAP;
+    if (heapBuilt() && hpSize != heapSize) {
+        FPrintf(stderr, "Cannot change heap size\n");
+        FFlush(stderr);
+    } else {
+        heapSize = hpSize;
     }
 }
 
-/* Read integer from argument str */
-int argToInt(char *s) {
-    int n = 0;
-    char *t = s;
+/* Read the number s, the value in the option word, into *n.  It may end
+ * in one of the multipliers k, M and G, in either case.  If it is not a
+ * number, report that with badOption() and return false. */
+static bool optionNumber(const char *word, const char *s, bool strict, int *n) {
+    int value = 0, scale = 1;
 
-    if (*s == '\0' || !isascii(*s) || !isdigit(*s)) {
-        errHead(0);
-        errPrintf("Missing integer in option setting \"%s\"", t);
-        errFail();
+    if (!isascii(*s) || !isdigit((unsigned char)*s)) {
+        badOption(word, "a number was expected", strict);
+        return false;
     }
-
     do {
-        int d = (*s++) - '0';
-        if (n > ((MAXPOSINT - d) / 10)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
+        int d = *s++ - '0';
+        if (value > (MAXPOSINT - d) / 10) {
+            badOption(word, "the number is too large", strict);
+            return false;
         }
-        n = 10 * n + d;
-    } while (isascii(*s) && isdigit(*s));
+        value = 10 * value + d;
+    } while (isascii(*s) && isdigit((unsigned char)*s));
 
-    if (*s == 'K' || *s == 'k') {
-        if (n > (MAXPOSINT / 1000)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
-        }
-        n *= 1000;
-        s++;
-    }
-
+    switch (*s) {
+    case 'k':
+    case 'K':
+        scale = 1000;
+        ++s;
+        break;
 #if MAXPOSINT > 1000000 /* waste of time on 16 bit systems */
-    if (*s == 'M' || *s == 'm') {
-        if (n > (MAXPOSINT / 1000000)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
-        }
-        n *= 1000000;
-        s++;
-    }
+    case 'm':
+    case 'M':
+        scale = 1000000;
+        ++s;
+        break;
 #endif
-
 #if MAXPOSINT > 1000000000
-    if (*s == 'G' || *s == 'g') {
-        if (n > (MAXPOSINT / 1000000000)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
-        }
-        n *= 1000000000;
-        s++;
-    }
+    case 'g':
+    case 'G':
+        scale = 1000000000;
+        ++s;
+        break;
 #endif
-
-    if (*s != '\0') {
-        errHead(0);
-        errPrintf("Unwanted characters after option setting \"%s\"", t);
-        errFail();
+    default: /* no multiplier */
+        break;
     }
-
-    return n;
+    if (*s != '\0') {
+        badOption(word, "the number is followed by something else", strict);
+        return false;
+    }
+    if (value > MAXPOSINT / scale) {
+        badOption(word, "the number is too large", strict);
+        return false;
+    }
+    *n = value * scale;
+    return true;
 }
 
 /* --------------------------------------------------------------------------
