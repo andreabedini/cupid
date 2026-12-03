@@ -302,6 +302,8 @@ Any arguments given on the command line will be available through
 .BR getArgs ,
 and the name of the file through
 .BR getProgName .
+An exception that \fBmain\fP does not catch is printed on standard error
+after \fBProgram error:\fP.
 The exit status is 0 when \fBmain\fP completes, 1 when the file cannot be
 loaded or \fBmain\fP raises an error, and \fIn\fP when \fBmain\fP calls
 \fBexitWith (ExitFailure \fIn\fB)\fR.
