@@ -1,0 +1,4 @@
+Warning: -hx: a number was expected; ignoring it.
+Warning: -c0: the cutoff must be from 1 to 1024; ignoring it.
+Warning: -P/nonexistent: the Prelude is not on this search path; ignoring it.
+ran
