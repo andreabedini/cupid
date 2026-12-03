@@ -22,6 +22,9 @@
 #include "module.h"
 #include "run.h"
 #include <setjmp.h>
+#if USE_ISOCLINE
+# include <isocline.h>
+#endif
 #include <ctype.h>
 
 #include <stdio.h>
@@ -49,6 +52,9 @@ static void expandPath(char *, char *, unsigned int);
 static void browse(void);
 static void initialize(int, char *[]);
 static void clearEvalModule(void);
+#if USE_ISOCLINE
+static void completeInput(ic_completion_env_t *, const char *);
+#endif
 
 /* --------------------------------------------------------------------------
  * Local data areas:
@@ -83,6 +89,9 @@ static void initialize(int argc, char *argv[]) {
     setCupidArgs(1, defaultArgv);
 
     clearEvalModule(); /* evaluate wrt last module by default */
+#if USE_ISOCLINE
+    ic_set_default_completer(completeInput, NULL);
+#endif
     readScripts(0);
 }
 
@@ -478,6 +487,165 @@ static void show(void) {
         break;
     }
 }
+
+#if USE_ISOCLINE
+/* --------------------------------------------------------------------------
+ * Tab completion at the prompt.
+ *
+ * isocline calls completeInput with the line up to the cursor.  Tab at
+ * the start of a line lists the commands.  The first word of a line that starts
+ * with ':' is completed as a command; after
+ * it, what a word is completed as depends on the command.  Anything else
+ * is an expression, whose words are completed as names in scope in the
+ * current module.  This runs while the interpreter waits for a line, so
+ * it only reads the tables: it must not allocate cells or fail.
+ * ------------------------------------------------------------------------*/
+
+/* The command that the first word of line, of length len, names, by the
+ * rules readCommand uses: the whole name, or its first letter */
+static Command commandNamed(const char *word, size_t len) {
+    struct cmd *c;
+    for (c = cmds; c->cmdString; ++c) {
+        if (c->cmdString[0] == '\0')
+            continue;
+        if (strlen(c->cmdString) == len &&
+            strncmp(c->cmdString, word, len) == 0)
+            return c->cmdCode;
+        if (len == 2 && word[0] == ':' &&
+            tolower((unsigned char)word[1]) == c->cmdString[1])
+            return c->cmdCode;
+    }
+    return BADCMD;
+}
+
+/* Offer word if it starts with prefix, followed by a space, as readline
+ * does, so that what comes next can be typed at once; false if isocline
+ * wants no more */
+static bool offer(ic_completion_env_t *cenv, const char *prefix,
+                  const char *word) {
+    char completion[256];
+    if (!ic_starts_with(word, prefix))
+        return true;
+    if ((size_t)snprintf(completion, sizeof(completion), "%s ", word) >=
+        sizeof(completion))
+        return true;
+    return ic_add_completion_ex(cenv, completion, word, NULL);
+}
+
+static bool offerText(ic_completion_env_t *cenv, const char *prefix, Text t) {
+    return offer(cenv, prefix, textToStr(t));
+}
+
+/* Offer each of the strings that starts with prefix */
+static void completeFrom(ic_completion_env_t *cenv, const char *prefix,
+                         const char **words) {
+    for (; *words; ++words)
+        if (!offer(cenv, prefix, *words))
+            return;
+}
+
+static void completeCommand(ic_completion_env_t *cenv, const char *prefix) {
+    struct cmd *c;
+    for (c = cmds; c->cmdString; ++c)
+        if (c->cmdString[0] != '\0' && !offer(cenv, prefix, c->cmdString))
+            return;
+}
+
+static void completeModule(ic_completion_env_t *cenv, const char *prefix) {
+    Module m;
+    for (m = MODMIN; isValidModule(m); ++m)
+        if (!offerText(cenv, prefix, moduleRec(m)->text))
+            return;
+}
+
+/* The names, types and classes in scope in the current module: its own
+ * and those it imports */
+static void completeName(ic_completion_env_t *cenv, const char *prefix) {
+    Module m = findEvalModule();
+    List xs;
+    if (prefix[0] == '\0') /* too many to be useful */
+        return;
+    for (xs = moduleRec(m)->names; nonNull(xs); xs = tl(xs))
+        if (isName(hd(xs)) && !inventedText(nameRec(hd(xs))->text) &&
+            !offerText(cenv, prefix, nameRec(hd(xs))->text))
+            return;
+    for (xs = moduleRec(m)->tycons; nonNull(xs); xs = tl(xs))
+        if (isTycon(hd(xs)) && !offerText(cenv, prefix, tyconRec(hd(xs))->text))
+            return;
+    for (xs = moduleRec(m)->classes; nonNull(xs); xs = tl(xs))
+        if (isClass(hd(xs)) &&
+            !offerText(cenv, prefix, cclassRec(hd(xs))->text))
+            return;
+}
+
+static void completeShowItem(ic_completion_env_t *cenv, const char *prefix) {
+    static const char *items[] = {"modules", "paths", 0};
+    completeFrom(cenv, prefix, items);
+}
+
+static bool isNameChar(const char *s, long len) {
+    return len == 1 && (isalnum((unsigned char)*s) || *s == '_' || *s == '\'');
+}
+
+static bool isCommandChar(const char *s, long len) {
+    return len == 1 &&
+           (*s == ':' || isalpha((unsigned char)*s) || *s == '?' || *s == '!');
+}
+
+static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
+    const char *line = prefix;
+    const char *end;
+
+    while (*line == ' ' || *line == '\t')
+        line++;
+    /* Nothing before the cursor: the commands.  (isocline 1.1.0 declares
+     * ic_completion_input, which would show the rest of the line, but
+     * does not define it.) */
+    if (*line == '\0') {
+        ic_complete_word(cenv, prefix, completeCommand, isCommandChar);
+        return;
+    }
+    if (*line != ':') {
+        ic_complete_word(cenv, prefix, completeName, isNameChar);
+        return;
+    }
+    for (end = line; *end && *end != ' ' && *end != '\t'; end++)
+        ;
+    if (*end == '\0') { /* still in the command's name */
+        ic_complete_word(cenv, prefix, completeCommand, isCommandChar);
+        return;
+    }
+    switch (commandNamed(line, (size_t)(end - line))) {
+    case LOAD:
+    case ADD:
+    case EDIT:
+    case CHGDIR:
+    case SYSTEM:
+# if DOS_FILENAMES
+        ic_complete_filename(cenv, prefix, '\\', NULL, NULL);
+# else
+        ic_complete_filename(cenv, prefix, '/', NULL, NULL);
+# endif
+        break;
+    case SETMODULE:
+    case BROWSE:
+        ic_complete_word(cenv, prefix, completeModule, NULL);
+        break;
+    case SHOW:
+        ic_complete_word(cenv, prefix, completeShowItem, NULL);
+        break;
+    case TYPEOF:
+    case INFO:
+    case FIND:
+    case NAMES:
+    case MAIN:
+        ic_complete_word(cenv, prefix, completeName, isNameChar);
+        break;
+    default:
+        break;
+    }
+}
+#endif
 
 /* Module in which to eval expressions */
 Module findEvalModule(void) {

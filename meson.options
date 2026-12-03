@@ -2,8 +2,10 @@ option('cupiddir', type: 'string', value: '',
        description: 'Directory for the Cupid libraries (default: libdir/cupid)')
 option('libraries', type: 'boolean', value: true,
        description: 'Build the Haskell libraries')
+option('line-editor', type: 'combo', choices: ['isocline', 'readline', 'none'], value: 'isocline',
+       description: 'Command-line editing: isocline (a subproject), GNU readline or libedit (see the readline option), or none')
 option('readline', type: 'feature', value: 'auto',
-       description: 'Command-line editing with GNU readline or libedit')
+       description: 'With line-editor=readline: command-line editing with GNU readline or libedit')
 option('static-readline', type: 'boolean', value: false,
        description: 'Link the line-editing library statically (always on Windows)')
 option('char-encoding', type: 'combo', choices: ['utf8', 'locale', 'none'], value: 'utf8',
