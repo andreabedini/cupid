@@ -13,6 +13,8 @@
  * ------------------------------------------------------------------------*/
 extern bool processOption(char *);
 extern bool processCommandLineOption(char *);
+extern void commandLineError(const char *, ...) CUPID_noreturn
+    CUPID_printf(1, 2);
 extern void readOptions(char *, bool);
 extern bool readOptions2(char *);
 extern void optionList(void);

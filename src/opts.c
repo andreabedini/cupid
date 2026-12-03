@@ -337,23 +337,33 @@ static bool readOptionsIn(char *options, bool strict) {
  * message comes after the prompt it answers when both go to one pipe.
  * ------------------------------------------------------------------------*/
 
+/* End cupid over a mistake on its command line: say what it is, point to
+ * cupid --help, and exit with status 2, which tells it apart from a
+ * program that failed to load (1).  A program's own exitWith can still
+ * give 2.  The message goes straight to the standard error, past any
+ * output sink, as it is about how cupid was started. */
+void commandLineError(const char *fmt, ...) {
+    va_list ap;
+
+    FlushStdout();
+    fflush(stdout);
+    fputs("cupid: ", stderr);
+    va_start(ap, fmt);
+    vfprintf(stderr, fmt, ap);
+    va_end(ap);
+    fputs("\nRun cupid --help for the usage and options.\n", stderr);
+    fflush(stderr);
+    exit(2);
+}
+
 /* word names no option: c is the toggle in it that does not exist, or 0
  * if word is not an option at all */
 static void unknownOption(const char *word, char c, bool strict) {
     FlushStdout();
     if (strict) {
         if (c)
-            FPrintf(
-                stderr,
-                "cupid: unknown toggle `%c' in %s; cupid --help lists the options\n",
-                c, word);
-        else
-            FPrintf(
-                stderr,
-                "cupid: unknown option %s; cupid --help lists the options\n",
-                word);
-        FFlush(stderr);
-        exit(1);
+            commandLineError("unknown toggle `%c' in %s", c, word);
+        commandLineError("unknown option %s", word);
     }
     if (c)
         FPrintf(stderr, "Warning: unknown toggle `%c'; ignoring.\n", c);

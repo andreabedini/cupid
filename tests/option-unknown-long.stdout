@@ -1,1 +1,2 @@
-cupid: unknown option --bogus; cupid --help lists the options
+cupid: unknown option --bogus
+Run cupid --help for the usage and options.
