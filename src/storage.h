@@ -13,6 +13,12 @@
 #include "prelude.h"
 #include <limits.h> /* UCHAR_MAX, for the assertions at the end */
 
+/* HsFFI.h names struct primInfo in the stub table; declare it at file
+ * scope first, so that the name means the struct defined below and not a
+ * new one local to a parameter list. */
+struct primInfo;
+#include "HsFFI.h" /* the stack pointer and primitive types stubs share */
+
 /* --------------------------------------------------------------------------
  * Typedefs for main data types:
  * Many of these type names are used to indicate the intended use of a data
@@ -27,7 +33,7 @@ typedef int Addr;               /* address of code         */
 typedef int Cell;               /* general cell value      */
 typedef Cell *Heap;             /* storage of heap         */
 typedef Cell Pair;              /* pair cell               */
-typedef int StackPtr;           /* stack pointer           */
+typedef CupidStackPtr StackPtr; /* stack pointer           */
 typedef Cell Offset;            /* offset/generic variable*/
 typedef int Script;             /* script file number      */
 typedef int Module;             /* module                  */
@@ -37,7 +43,7 @@ typedef Cell Kind;              /* kind expression         */
 typedef Cell Kinds;             /* list of kinds           */
 typedef Cell Constr;            /* constructor expression */
 typedef Cell Name;              /* named value     */
-typedef void (*Prim)(StackPtr); /* primitive function      */
+typedef CupidPrim Prim;         /* primitive function      */
 typedef Cell Class;             /* type class              */
 typedef Cell Inst;              /* instance of type class */
 typedef Cell Triple;            /* triple of cell values  */
@@ -1293,8 +1299,6 @@ extern List liveWeakPtrs;
 /* --------------------------------------------------------------------------
  * Foreign Function Interface
  * ------------------------------------------------------------------------*/
-
-#include "HsFFI.h"
 
 extern int part1Int64(HsInt64);
 extern int part2Int64(HsInt64);
