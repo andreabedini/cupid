@@ -11,10 +11,9 @@ by the interpreter.
 of `M`.  Modules it imports get none, and need their own run.  Each
 marshallable type is one row of a table in `ffi.c`, so adding a
 type means adding a row.  Every stub records the `CUPID_API_VERSION` it
-was built for, and the interpreter refuses a stub whose layout it cannot
-read (the current version 6 and the older 2 to 4 are accepted; version 5
-and unknown versions are not).  `HsFFI.h` keeps the name the FFI
-standard gives it.
+was built for, and the interpreter loads only a stub built for its own
+version, as nothing else tells one layout of the stub table from
+another.  `HsFFI.h` keeps the name the FFI standard gives it.
 
 So calling out to C is ordinary, and [Call C functions from
 Haskell](../how-to/call-c-functions.md) shows how to do it.  The rest of

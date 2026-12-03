@@ -128,7 +128,6 @@ static const struct reserved reservedWords[] = {
     {"hiding", HIDING},
     {"qualified", QUALIFIED},
     {"as", ASMOD},
-    {"needPrims_cupid", NEEDPRIMS},
     {"foreign", FOREIGN},
     {"forall", ALL},
     {"_", '_'},

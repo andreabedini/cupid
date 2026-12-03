@@ -1666,71 +1666,36 @@ char *mkFFIFilename(char *file) {
 #define INIT_MODULE_FUN "initModule"
 #define API_VERSION_FUN "CupidAPIVersion"
 
-/* Load dll containing prims for current module */
-void needPrims(int version, void *dll) {
-    /* Version 2-6: the Haskell module specifies what module to expect
-     *              (via a needPrims_cupid decl).
-     *
-     * Version 0:   the extension DLL specifies the API version it assumes.
-     *
-     * Version 5 is refused below, in default: a stub built against it
-     * has struct cupid_primInfo's first field as a control function
-     * taking an Int code, not the cupid_subsystem pointer version 6
-     * expects, and the two cannot be told apart by size or content.
-     */
-    switch (version) {
-    case 2:
-    case 3:
-    case 4: {
-        InitModuleFun4 initModule;
-        if (!dll)
-            dll = getModDLL(scriptFile);
-        initModule = (InitModuleFun4)getDLLSymbol(dll, INIT_MODULE_FUN);
-        if (initModule) {
-            bool flg = setOldDLLFlag(true);
-            (*initModule)(cupidAPI4());
-            setScriptPrims(setPrimInfoDll(dll));
-            setOldDLLFlag(flg);
-            return;
-        }
-        break;
-    }
-    case 6: {
-        InitModuleFun5 initModule;
-        if (!dll)
-            dll = getModDLL(scriptFile);
-        initModule = (InitModuleFun5)getDLLSymbol(dll, INIT_MODULE_FUN);
-        if (initModule) {
-            bool flg = setOldDLLFlag(false);
-            (*initModule)(cupidAPI5());
-            setScriptPrims(setPrimInfoDll(dll));
-            setOldDLLFlag(flg);
-            return;
-        }
-        break;
-    }
-    case 0: {
-        APIVersionFun versionFun;
-        int version = 6;
+/* Load the stubs of the current module's foreign imports, after checking
+ * that they were built for this interpreter's CUPID_API_VERSION: the
+ * version is all that tells one layout of the stub table from another. */
+void needPrims(void) {
+    void *dll = getModDLL(scriptFile);
+    APIVersionFun versionFun =
+        (APIVersionFun)getDLLSymbol(dll, API_VERSION_FUN);
+    InitModuleFun5 initModule;
+    int version;
 
-        dll = getModDLL(scriptFile);
-        versionFun = (APIVersionFun)getDLLSymbol(dll, API_VERSION_FUN);
-        if (versionFun) {
-            version = (*versionFun)();
-        }
-        needPrims(version, dll);
-        return;
+    if (!versionFun) {
+        errHead(0);
+        errPrintf("Unable to load FFI primitives\n");
+        errFail();
     }
-    default: {
+    version = (*versionFun)();
+    if (version != CUPID_API_VERSION) {
         errHead(0);
         errPrintf("This version of Cupid does not support FFI version %d\n",
                   version);
         errFail();
     }
+    initModule = (InitModuleFun5)getDLLSymbol(dll, INIT_MODULE_FUN);
+    if (!initModule) {
+        errHead(0);
+        errPrintf("Unable to load FFI primitives\n");
+        errFail();
     }
-    errHead(0);
-    errPrintf("Unable to load FFI primitives\n");
-    errFail();
+    (*initModule)(cupidAPI5());
+    setScriptPrims(setPrimInfoDll(dll));
 }
 
 /* --------------------------------------------------------------------------
