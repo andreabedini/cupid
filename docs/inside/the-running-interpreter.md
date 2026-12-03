@@ -16,7 +16,14 @@ before the first file and stay out of `CUPIDFLAGS` and `:set`, where they
 would apply to every file.
 
 `interpreter` in `cupid.c` is the prompt: the loop that reads a line,
-decides whether it is a command or an expression, and acts.  `edit.c`
+decides whether it is a command, an expression or a definition, and
+acts.  The parser tells an expression from a definition, and
+`evaluator` in `evaluator.c` evaluates the one and keeps the other.
+`input.c` keeps each definition as the text that was typed and reads
+it again for every later line, which goes inside the definitions it
+uses as a `let`.  Text and not cells, because the names and strings
+read at the prompt are dropped with the rest of its storage before the
+next line.  `edit.c`
 starts the external editor for `:edit` and `:find`; line editing through
 isocline, in every build but one with `-Dline-editor=none`, is in
 `input.c`, and Tab completion is in `cupid.c`.

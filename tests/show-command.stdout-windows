@@ -2,9 +2,10 @@ Main> ScriptAux  .\ScriptAux.hs
 Main       show-command.hs  (current)
 Main> ScriptAux> ScriptAux  .\ScriptAux.hs  (current)
 Main       show-command.hs
-ScriptAux> Main> :show modules       list the loaded modules and their files
+ScriptAux> Main> :show bindings      list the definitions made at the prompt
+:show modules       list the loaded modules and their files
 :show paths         show the working directory and search path
-Main> ERROR - Cannot show "bogus"; try modules or paths
+Main> ERROR - Cannot show "bogus"; try bindings, modules or paths
 Main> ERROR - :show takes one argument
 Main> ERROR - Module "System.Environment" is not loaded; :add System.Environment loads it
 Main> ERROR - Module "NoSuchModule" is not loaded, and the search path has no file for it

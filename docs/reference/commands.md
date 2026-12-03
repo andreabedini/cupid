@@ -15,10 +15,10 @@ prompt.  Without `-i`, a name on the command line is a program to run;
 see [Running cupid](cupid.md).  The prompt names the current module; at
 the start this is the empty module `Cupid`, so the prompt is `Cupid>`.
 
-At the prompt, a line is either a Haskell expression or a command.
-Commands begin with `:` and are written in full: `:load`, not `:l`.
-Tab completes a command's name.  A word that is only the start of a
-command is not taken as that command; Cupid names the commands it
+At the prompt, a line is a Haskell expression, a definition or a
+command.  Commands begin with `:` and are written in full: `:load`, not
+`:l`.  Tab completes a command's name.  A word that is only the start of
+a command is not taken as that command; Cupid names the commands it
 could be:
 
 ```
@@ -68,6 +68,51 @@ the wider rule is what makes `reverse []` printable, since the `Show`
 constraint from printing defaults the element type to `Integer`.  Any
 other ambiguous variable is an error (`mempty`), and so is one for
 which neither `Integer` nor `Double` has the instances (`minBound`).
+
+### *definition*
+
+Define names for the expressions that follow.  A line is a definition
+when it is an equation, `lhs = rhs` or `lhs | guard = rhs`, or when it
+starts with `let` and has no `in`:
+
+```
+Cupid> double x = 2 * x
+Cupid> double 21
+42
+Cupid> fact 0 = 1; fact n = n * fact (n - 1)
+Cupid> let half :: Double -> Double; half x = x / 2
+Cupid> half (fromInteger (fact 5))
+60.0
+```
+
+A definition must fit on one line; separate the equations of a function
+with `;`.  Start the line with `let` to give a type signature or a
+fixity declaration, since `f :: Int -> Int` on its own is an expression.
+
+Each definition is checked when you type it, and one that fails is not
+kept.  A later definition of a name hides the earlier one, but a
+definition made before it keeps the one it saw, as in GHCi.  So the
+equations of one function must be on the same line: `fact n = ...` on a
+line after `fact 0 = 1` replaces it.
+
+The prompt reads each expression inside the definitions it uses, as if
+they were written `let ... in` round it.  Two things follow:
+
+- A value is not kept from one line to the next: `xs = [1..10^6]` is
+  built again for every expression that uses `xs`.
+- A variable defined without arguments gets the most general type, as in
+  GHCi: after `x = 1`, `x` has type `Num a => a`.  The monomorphism
+  restriction, which exists to keep such a value shared, does not apply
+  to a definition made at the prompt, except a pattern binding such as
+  `(a, b) = (1, 2)`.  It still applies to a `let` or `where` inside an
+  expression.
+
+Only values can be defined: `data`, `type`, `class`, `instance` and
+`import` belong in a module.  `:type` sees the definitions; `:info`,
+`:browse`, `:names` and Tab completion do not.  `:show bindings` lists
+them, and `:load`, `:add`, `:reload`, `:edit`, `:find` and `:module`
+forget them, since they can change the names the definitions refer to.
+A definition cannot use `$$`.
 
 ### `:type` *expr*
 
@@ -226,6 +271,7 @@ module.
 
 Show part of the interpreter's state.  *item* is one of:
 
+- `bindings`: the definitions made at the prompt, as they were typed.
 - `modules`: the modules loaded with `:load` and `:add`, and the
   modules they import, each with its file.  The current module is
   marked `(current)`.  The `Prelude` and the modules it uses are always
@@ -284,13 +330,13 @@ are the places where a GHCi habit does not carry over:
 
 | In GHCi | In Cupid |
 |---|---|
-| `x = 1` or `let x = 1` defines `x` for the session | A syntax error: the prompt takes expressions only.  Use `let x = 1 in ...` or `... where x = 1` inside one expression, or put the definition in a file and load it |
+| `x = 1` or `let x = 1` defines `x` for the session | The same, but only values: no `data`, `class` or `instance`.  `:load`, `:reload` and `:module` forget the definitions, and each expression evaluates afresh the ones it uses.  See [*definition*](#definition) |
 | `:{` and `:}` enter several lines | Not available: an expression must fit on one line |
 | `it` is the last value | `$$` is the last expression, evaluated again; see [`-r`](options.md#-rstr) |
 | An `IO` action's result is shown unless it is `()` | The result is discarded unless `+I` is set |
 | `import M` at the prompt puts `M` in scope | A syntax error.  `:add M` loads `M` and makes it the current module; to keep your own module's names in scope too, import `M` in your module |
 | `:module + A B` puts several modules in scope | `:module` takes one module, which must be loaded, and the scope is that module's top level.  To use names from several, load a module that imports them all |
-| `:show imports`, `:show bindings` and the other `:show` items | Only `:show modules` and `:show paths`.  The scope is the current module, which `:show modules` marks, and the prompt makes no bindings |
+| `:show imports` and the other `:show` items | Only `:show bindings`, `:show modules` and `:show paths`.  The scope is the current module, which `:show modules` marks |
 | `:kind T` | Not a command.  `:info T` describes `T`, and shows its kind when `+k` is set |
 | `:set -XExtension` turns on an extension | Every extension is always on except overlapping instances, which need `+o`; `-X` re-reads an option string.  See [Language extensions](extensions.md) |
 | `:set +s` shows time and bytes allocated | `+s` shows reductions and cells allocated |
