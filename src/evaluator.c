@@ -446,13 +446,6 @@ int evaluator(Module m) {
         inputExpr = ap(namePutStr, inputExpr);
     }
     buildInputGraph();
-#if DEBUG_CODE
-    if (debugCode) {
-        Printf("evaluator() builds: ");
-        printExp(stdout, top());
-        Putchar('\n');
-    }
-#endif
     startEval();
     if (nonNull(type) && addType) {
         onto(NIL);
