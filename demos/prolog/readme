@@ -55,7 +55,7 @@ current working directory, you should start Hugs with the command `hugs':
 
 and then load the files for the Mini Prolog system:
 
-  ? :l Main
+  ? :load Main
 
 Once the script files have been loaded,  start the Mini prolog interpreter by
 typing the expression `main' and pressing return.
@@ -267,7 +267,7 @@ that obviously requires you to be using a workstation at the time).
   ?
 
 The `?' prompt  tells you that you are now back in Hugs,  and you can restart
-Mini Prolog as before,  carry on with some other work in Hugs,  or use the :q
+Mini Prolog as before,  carry on with some other work in Hugs,  or use the :quit
 command to exit Hugs and return to the operating system.
 
 I hope you have fun with Mini Prolog;  please tell me if you have any comments
