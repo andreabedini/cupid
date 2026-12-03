@@ -1,0 +1,96 @@
+diff --git a/src/completions.c b/src/completions.c
+index 11b0f8f..a02665c 100644
+--- a/src/completions.c
++++ b/src/completions.c
+@@ -193,7 +193,9 @@ static int completion_compare(const void* p1, const void* p2) {
+   if (p1 == NULL || p2 == NULL) return 0;
+   const completion_t* cm1 = (const completion_t*)p1;
+   const completion_t* cm2 = (const completion_t*)p2;  
+-  return ic_stricmp(cm1->replacement, cm2->replacement);
++  // Cupid: alphabetical, as readline lists them; ic_stricmp puts shorter
++  // strings first
++  return strcmp(cm1->replacement, cm2->replacement);
+ }
+ 
+ ic_private void completions_sort(completions_t* cms) {
+diff --git a/src/editline_completion.c b/src/editline_completion.c
+index b8df67b..fa92aa7 100644
+--- a/src/editline_completion.c
++++ b/src/editline_completion.c
+@@ -251,6 +251,56 @@ again:
+   if (c != 0) tty_code_pushback(env->tty,c);
+ }
+ 
++// Cupid: list every completion in columns below the input, sorted down the
++// columns, as readline does, and draw the input again below the list.  Ask
++// first if the list would not fit on the screen.
++static void edit_completion_list(ic_env_t* env, editor_t* eb, bool more_available) {
++  ssize_t count = completions_count(env->completions);
++  if (more_available) {
++    count = completions_generate(env, env->completions, sbuf_string(eb->input), eb->pos, IC_MAX_COMPLETIONS_TO_SHOW);
++    completions_sort(env->completions);
++  }
++  ssize_t twidth = term_get_width(env->term) - 1;
++  ssize_t colw = edit_completions_max_width(env, count) + 2;
++  ssize_t cols = (colw > 0 ? twidth / colw : 1);
++  if (cols < 1) cols = 1;
++  ssize_t rows = (count + cols - 1) / cols;
++
++  // the input as it stands, then the list below it
++  edit_clear(env, eb);
++  edit_write_prompt(env, eb, 0, false);
++  term_write(env->term, sbuf_string(eb->input));
++  term_writeln(env->term, "");
++  bool show = true;
++  if (rows > term_get_height(env->term) - 2) {
++    bbcode_printf(env->bbcode, "Display all %zd possibilities? (y or n)", count);
++    code_t c = tty_read(env->tty);
++    term_writeln(env->term, "");
++    show = (c == 'y' || c == 'Y' || c == ' ');
++  }
++  if (show) {
++    for (ssize_t r = 0; r < rows; r++) {
++      for (ssize_t c = 0; c < cols; c++) {
++        ssize_t i = c * rows + r;
++        if (i >= count) break;
++        const char* display = completions_get_display(env->completions, i, NULL);
++        if (display == NULL) continue;
++        bbcode_print(env->bbcode, display);
++        if (c + 1 < cols && i + rows < count) {
++          term_write_repeat(env->term, " ", colw - bbcode_column_width(env->bbcode, display));
++        }
++      }
++      term_writeln(env->term, "");
++    }
++    if (count >= IC_MAX_COMPLETIONS_TO_SHOW) {
++      bbcode_println(env->bbcode, "[ic-info]... and more.[/]");
++    }
++  }
++  eb->cur_rows = 0;
++  eb->cur_row = 0;
++  edit_refresh(env, eb);
++}
++
+ static void edit_generate_completions(ic_env_t* env, editor_t* eb, bool autotab) {
+   debug_msg( "edit: complete: %zd: %s\n", eb->pos, sbuf_string(eb->input) );
+   if (eb->pos < 0) return;
+@@ -268,11 +318,16 @@ static void edit_generate_completions(ic_env_t* env, editor_t* eb, bool autotab)
+     }    
+   }
+   else {
+-    //term_beep(env->term); 
++    // Cupid: extend the input to the longest common prefix; if that
++    // adds nothing, list the completions instead of opening the menu
++    ssize_t len = sbuf_len(eb->input);
+     if (!more_available) { 
+       edit_complete_longest_prefix(env,eb);
+     }    
+-    completions_sort(env->completions);
+-    edit_completion_menu( env, eb, more_available);    
++    if (sbuf_len(eb->input) == len && !autotab) {
++      completions_sort(env->completions);
++      edit_completion_list(env, eb, more_available);
++    }
++    completions_clear(env->completions);
+   }
+ }

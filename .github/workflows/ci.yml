@@ -380,11 +380,14 @@ jobs:
           }
           Expand-Archive $zip "$env:RUNNER_TEMP\win_flex_bison"
 
-      # win_bison must run from its own directory, which holds its data
+      # win_bison must run from its own directory, which holds its data.
+      # Git is there for Meson, which applies the isocline wrap's patch
+      # with git when there is no patch command.
       - name: Make a PATH of native programs only
         run: |
           $dirs = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin",
                   "$env:RUNNER_TEMP\win_flex_bison",
+                  "$env:ProgramFiles\Git\cmd",
                   "$env:SystemRoot\System32", "$env:SystemRoot",
                   "$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           Add-Content $env:GITHUB_ENV "NATIVE_PATH=$($dirs -join ';')"
