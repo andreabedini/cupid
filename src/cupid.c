@@ -36,6 +36,8 @@ static void load(void);
 static void editor(void);
 static void find(void);
 static void setModule(void);
+static void show(void);
+static void showUsage(void);
 static void showtype(void);
 static char *objToStr(Module, Cell);
 static void info(void);
@@ -187,13 +189,29 @@ void shutdownCupid(void) {
  * ------------------------------------------------------------------------*/
 
 static struct cmd cmds[] = {
-    {":?", HELP},         {":cd", CHGDIR},  {":also", ALSO},
-    {":type", TYPEOF},    {":!", SYSTEM},   {":load", LOAD},
-    {":reload", RELOAD},  {":gc", COLLECT}, {":edit", EDIT},
-    {":quit", QUIT},      {":set", SET},    {":find", FIND},
-    {":names", NAMES},    {":info", INFO},  {":module", SETMODULE},
-    {":browse", BROWSE},  {":main", MAIN},  {":xplain", XPLAIN},
-    {":version", PNTVER}, {"", EVAL},       {0, 0}};
+    {":?", HELP},
+    {":cd", CHGDIR},
+    {":also", ALSO},
+    {":type", TYPEOF},
+    {":!", SYSTEM},
+    {":load", LOAD},
+    {":reload", RELOAD},
+    {":gc", COLLECT},
+    {":edit", EDIT},
+    {":quit", QUIT},
+    {":set", SET},
+    {":find", FIND},
+    {":names", NAMES},
+    {":info", INFO},
+    {":module", SETMODULE},
+    {":browse", BROWSE},
+    {":main", MAIN},
+    {":xplain", XPLAIN},
+    {":version", PNTVER},
+    {":show", SHOW},
+    {"", EVAL},
+    {0, 0},
+};
 
 static void menu(void) {
     Printf("LIST OF COMMANDS:  Any command may be abbreviated to :c where\n");
@@ -210,6 +228,7 @@ static void menu(void) {
     Printf(":?                  display this list of commands\n");
     Printf(":set <options>      set command line options\n");
     Printf(":set                help on command line options\n");
+    showUsage();
     Printf(":names [pat]        list names currently in scope\n");
     Printf(":info <names>       describe named objects\n");
     Printf(":browse <modules>   browse names exported by <modules>\n");
@@ -384,8 +403,15 @@ static void setModule(void) {
         Text t = findText(s);
         Module m = findModule(t);
         if (isNull(m)) {
+            bool onPath = findMPathname(s) != NULL;
             errHead(0);
-            errPrintf("Cannot find module \"%s\"", s);
+            if (onPath)
+                errPrintf("Module \"%s\" is not loaded; :also %s loads it", s,
+                          s);
+            else
+                errPrintf("Module \"%s\" is not loaded, and the search path "
+                          "has no file for it",
+                          s);
             errFail();
         } else {
             evalModule = t;
@@ -394,6 +420,60 @@ static void setModule(void) {
     } else { /* :m clears the current module selection */
         clearEvalModule();
         setLastEdit(fileOfModule(lastModule()), 0);
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * Show the interpreter's state:
+ * ------------------------------------------------------------------------*/
+
+static void showUsage(void) {
+    Printf(":show modules       list the loaded modules and their files\n");
+    Printf(":show paths         show the working directory and search path\n");
+}
+
+static void showPaths(void) {
+    char cwd[FILENAME_MAX + 1];
+
+    Printf("current working directory:\n");
+    if (getcwd(cwd, sizeof(cwd)))
+        Printf("  %s\n", cwd);
+    else
+        Printf("  (unknown)\n");
+    Printf("module search path:\n");
+    printSearchPath();
+}
+
+/* :show item, where item names what to show */
+static void show(void) {
+    enum { MODULES, PATHS } item;
+    char *s = readFilename();
+
+    if (!s) {
+        showUsage();
+        return;
+    }
+    if (strcmp(s, "modules") == 0) {
+        item = MODULES;
+    } else if (strcmp(s, "paths") == 0) {
+        item = PATHS;
+    } else {
+        errHead(0);
+        errPrintf("Cannot show \"%s\"; try modules or paths", s);
+        errFail();
+    }
+    if (readFilename()) {
+        errHead(0);
+        errPrintf(":show takes one argument");
+        errFail();
+    }
+    switch (item) {
+    case MODULES:
+        listModules(findEvalModule());
+        break;
+    case PATHS:
+        showPaths();
+        break;
     }
 }
 
@@ -972,6 +1052,9 @@ bool doCommand(void) {
         break;
     case SET:
         setOptions();
+        break;
+    case SHOW:
+        show();
         break;
     case SYSTEM:
         if (shellEsc(readLine()))

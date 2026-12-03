@@ -223,6 +223,12 @@ set command line options.
 .B :set
 help on command line options.
 .TP
+.B :show modules
+list the loaded modules and their files.
+.TP
+.B :show paths
+show the working directory and the module search path.
+.TP
 \fB:names\fP [\fIpatterns\fP]
 list names currently in scope matching any of the shell-style patterns.
 .TP
@@ -258,7 +264,8 @@ exit Cupid interpreter.
 .PP
 Any command may be abbreviated to \fB:\fIc\fR where
 \fIc\fP is the first character in the full name,
-except \fB:main\fP, because \fB:m\fP means \fB:module\fP.
+except \fB:main\fP and \fB:show\fP, because \fB:m\fP means \fB:module\fP
+and \fB:s\fP means \fB:set\fP.
 On most systems, you can also
 exit from \fICupid\fP by typing the end-of-file character (^D).
 .PP

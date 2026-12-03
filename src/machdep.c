@@ -471,6 +471,26 @@ static bool find1(char *name) {
     return false;
 }
 
+/* Print each entry of the search path on a line of its own, indented, with
+ * a leading {Cupid} or {Home} replaced by its value as find1 replaces it */
+void printSearchPath(void) {
+    char *pathpt = cupidPath;
+    char *value;
+
+    while (pathpt && *pathpt) {
+        Printf("  ");
+        if ((value = expandVariable(pathpt)) != NULL) {
+            Printf("%s", value);
+            pathpt = skipVariable(pathpt);
+        }
+        while (*pathpt && !isPATHSEP(pathpt))
+            Putchar(*pathpt++);
+        Putchar('\n');
+        if (isPATHSEP(pathpt))
+            pathpt++;
+    }
+}
+
 /* Expansion of initial MPW-style "shell-variables" of the form {varname} */
 static char *expandVariable(char *pathpt) {
     if (*pathpt == '{') {

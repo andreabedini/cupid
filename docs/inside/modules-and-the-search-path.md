@@ -50,7 +50,8 @@ everything.  `{Cupid}` is the library directory and its `packages/`
 holds the two shipped packages, `base` and `cupid`; `dir/*` means every
 immediate subdirectory of `dir`, so each package's root is a search
 directory and a module `Data.Map` is found as
-`packages/base/Data/Map.hs`.
+`packages/base/Data/Map.hs`.  `:show paths` prints the search path
+with `{Cupid}` and `{Home}` replaced by their values.
 
 On Linux and macOS the two other `packages/*` entries exist for
 libraries you add.  One is under your home directory, the other is the
@@ -67,7 +68,9 @@ cannot be found, so `:set -P` cannot lock you out of the interpreter.
 Expressions at the prompt are evaluated in the scope of one module,
 the current module, which the prompt names.  At start it is `Cupid`, an
 empty module that exists only for this purpose.  `:load` and `:also`
-make the last module loaded current; `:module` changes it.
+make the last module loaded current; `:module` changes it to another
+loaded module, and `:show modules` lists the loaded modules with the
+current one marked.
 
 The scope is the module's whole top level, not its export list, so
 names the module does not export are usable at the prompt.  This is

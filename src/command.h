@@ -42,6 +42,7 @@ extern Command readCommand(struct cmd *, Char, Char);
 #define PNTVER 19
 #define NOCMD 20
 #define MAIN 22
+#define SHOW 23
 
 /*-------------------------------------------------------------------------*/
 
