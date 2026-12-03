@@ -167,44 +167,44 @@ Relative to John's original paper, there are the following new features:
 
 module Text.PrettyPrint.HughesPJ (
 
-	-- * The document type
+        -- * The document type
         Doc,            -- Abstract
 
-	-- * Constructing documents
-	-- ** Converting values into documents
+        -- * Constructing documents
+        -- ** Converting values into documents
         char, text, ptext,
         int, integer, float, double, rational,
 
-	-- ** Simple derived documents
+        -- ** Simple derived documents
         semi, comma, colon, space, equals,
         lparen, rparen, lbrack, rbrack, lbrace, rbrace,
 
-	-- ** Wrapping documents in delimiters
+        -- ** Wrapping documents in delimiters
         parens, brackets, braces, quotes, doubleQuotes,
 
-	-- ** Combining documents
+        -- ** Combining documents
         empty,
         (<>), (<+>), hcat, hsep, 
         ($$), ($+$), vcat, 
         sep, cat, 
         fsep, fcat, 
-	nest,
+        nest,
         hang, punctuate,
 
-	-- * Predicates on documents
-	isEmpty,
+        -- * Predicates on documents
+        isEmpty,
 
-	-- * Rendering documents
+        -- * Rendering documents
 
-	-- ** Default rendering
-	render, 
+        -- ** Default rendering
+        render, 
 
-	-- ** Rendering with a particular style
-	Style(..),
-	style,
+        -- ** Rendering with a particular style
+        Style(..),
+        style,
         renderStyle,
 
-	-- ** General rendering
+        -- ** General rendering
         fullRender,
         Mode(..), TextDetails(..),
 
@@ -231,20 +231,20 @@ isEmpty :: Doc    -> Bool;  -- ^ Returns 'True' if the document is empty
 -- in the argument list for 'sep', 'hcat', 'hsep', 'vcat', 'fcat' etc.
 empty   :: Doc
 
-semi	:: Doc;			-- ^ A ';' character
-comma	:: Doc;			-- ^ A ',' character
-colon	:: Doc;			-- ^ A ':' character
-space	:: Doc;			-- ^ A space character
-equals	:: Doc;			-- ^ A '=' character
-lparen	:: Doc;			-- ^ A '(' character
-rparen	:: Doc;			-- ^ A ')' character
-lbrack	:: Doc;			-- ^ A '[' character
-rbrack	:: Doc;			-- ^ A ']' character
-lbrace	:: Doc;			-- ^ A '{' character
-rbrace	:: Doc;			-- ^ A '}' character
+semi    :: Doc;                 -- ^ A ';' character
+comma   :: Doc;                 -- ^ A ',' character
+colon   :: Doc;                 -- ^ A ':' character
+space   :: Doc;                 -- ^ A space character
+equals  :: Doc;                 -- ^ A '=' character
+lparen  :: Doc;                 -- ^ A '(' character
+rparen  :: Doc;                 -- ^ A ')' character
+lbrack  :: Doc;                 -- ^ A '[' character
+rbrack  :: Doc;                 -- ^ A ']' character
+lbrace  :: Doc;                 -- ^ A '{' character
+rbrace  :: Doc;                 -- ^ A '}' character
 
 -- | A document of height and width 1, containing a literal character.
-char 	 :: Char     -> Doc
+char     :: Char     -> Doc
 
 -- | A document of height 1 containing a literal string.
 -- 'text' satisfies the following laws:
@@ -255,22 +255,22 @@ char 	 :: Char     -> Doc
 --
 -- The side condition on the last law is necessary because @'text' \"\"@
 -- has height 1, while 'empty' has no height.
-text	 :: String   -> Doc
+text     :: String   -> Doc
 
 -- | An obsolete function, now identical to 'text'.
-ptext	 :: String   -> Doc
+ptext    :: String   -> Doc
 
-int      :: Int      -> Doc;	-- ^ @int n = text (show n)@
-integer  :: Integer  -> Doc;	-- ^ @integer n = text (show n)@
-float    :: Float    -> Doc;	-- ^ @float n = text (show n)@
-double   :: Double   -> Doc;	-- ^ @double n = text (show n)@
-rational :: Rational -> Doc;	-- ^ @rational n = text (show n)@
+int      :: Int      -> Doc;    -- ^ @int n = text (show n)@
+integer  :: Integer  -> Doc;    -- ^ @integer n = text (show n)@
+float    :: Float    -> Doc;    -- ^ @float n = text (show n)@
+double   :: Double   -> Doc;    -- ^ @double n = text (show n)@
+rational :: Rational -> Doc;    -- ^ @rational n = text (show n)@
 
-parens       :: Doc -> Doc; 	-- ^ Wrap document in @(...)@
-brackets     :: Doc -> Doc;  	-- ^ Wrap document in @[...]@
-braces	     :: Doc -> Doc;   	-- ^ Wrap document in @{...}@
-quotes	     :: Doc -> Doc;	-- ^ Wrap document in @\'...\'@
-doubleQuotes :: Doc -> Doc;	-- ^ Wrap document in @\"...\"@
+parens       :: Doc -> Doc;     -- ^ Wrap document in @(...)@
+brackets     :: Doc -> Doc;     -- ^ Wrap document in @[...]@
+braces       :: Doc -> Doc;     -- ^ Wrap document in @{...}@
+quotes       :: Doc -> Doc;     -- ^ Wrap document in @\'...\'@
+doubleQuotes :: Doc -> Doc;     -- ^ Wrap document in @\"...\"@
 
 -- Combining @Doc@ values
 
@@ -358,12 +358,12 @@ instance Show Doc where
 render     :: Doc -> String
 
 -- | The general rendering interface.
-fullRender :: Mode			-- ^Rendering mode
+fullRender :: Mode                      -- ^Rendering mode
            -> Int                       -- ^Line length
            -> Float                     -- ^Ribbons per line
            -> (TextDetails -> a -> a)   -- ^What to do with text
            -> a                         -- ^What to do at the end
-           -> Doc			-- ^The document
+           -> Doc                       -- ^The document
            -> a                         -- ^Result
 
 -- | Render the document as a string using a specified style.
@@ -372,7 +372,7 @@ renderStyle  :: Style -> Doc -> String
 -- | A rendering style.
 data Style
  = Style { mode           :: Mode     -- ^ The rendering mode
- 	 , lineLength     :: Int      -- ^ Length of line, in chars
+         , lineLength     :: Int      -- ^ Length of line, in chars
          , ribbonsPerLine :: Float    -- ^ Ratio of ribbon length to line length
          }
 
@@ -570,10 +570,10 @@ nest_ k p = Nest k p
 union_ p q = Union p q
 
 -- Notice the difference between
--- 	   * NoDoc (no documents)
--- 	   * Empty (one empty document; no height and no width)
--- 	   * text "" (a document containing the empty string;
--- 		      one line high, but has no width)
+--         * NoDoc (no documents)
+--         * Empty (one empty document; no height and no width)
+--         * text "" (a document containing the empty string;
+--                    one line high, but has no width)
 
 -- ---------------------------------------------------------------------------
 -- @empty@, @text@, @nest@, @union@
@@ -869,10 +869,10 @@ oneLiner (p `Union` q)       = oneLiner p
 renderStyle style doc 
   = fullRender (mode style)
                (lineLength style)
-	       (ribbonsPerLine style)
-	       string_txt
-	       ""
-	       doc
+               (ribbonsPerLine style)
+               string_txt
+               ""
+               doc
 
 render doc       = showDoc doc ""
 showDoc doc rest = fullRender PageMode 100 1.5 string_txt rest doc
@@ -954,13 +954,13 @@ multi_ch n       ch = ch : multi_ch (n - 1) ch
 --
 -- It should never be called with 'n' < 0, but that can happen for reasons I don't understand
 -- Here's a test case:
---	ncat x y = nest 4 $ cat [ x, y ]
---	d1 = foldl1 ncat $ take 50 $ repeat $ char 'a'
---	d2 = parens $  sep [ d1, text "+" , d1 ]
---	main = print d2
+--      ncat x y = nest 4 $ cat [ x, y ]
+--      d1 = foldl1 ncat $ take 50 $ repeat $ char 'a'
+--      d2 = parens $  sep [ d1, text "+" , d1 ]
+--      main = print d2
 -- I don't feel motivated enough to find the Real Bug, so meanwhile we just test for n<=0
 spaces n | n <= 0    = ""
-	 | otherwise = ' ' : spaces (n - 1)
+         | otherwise = ' ' : spaces (n - 1)
 
 {- Comments from Johannes Waldmann about what the problem might be:
 

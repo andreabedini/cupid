@@ -48,9 +48,9 @@ module Foreign.Ptr (
 
 import Foreign.C.Types
 
-import Control.Monad	( liftM )
+import Control.Monad    ( liftM )
 import Data.Bits
-import Data.Typeable 	( Typeable(..), mkTyCon, mkTyConApp )
+import Data.Typeable    ( Typeable(..), mkTyCon, mkTyConApp )
 import Foreign.Storable ( Storable(..) )
 
 import Cupid.Ptr

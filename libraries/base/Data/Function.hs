@@ -9,11 +9,11 @@
 -- Simple combinators working solely on and with functions.
 
 module Data.Function (
-	-- * "Prelude" re-exports
-	id, const, (.), flip, ($),
-	-- * Other combinators
-	(&), on, fix, applyWhen
-	) where
+        -- * "Prelude" re-exports
+        id, const, (.), flip, ($),
+        -- * Other combinators
+        (&), on, fix, applyWhen
+        ) where
 
 infixl 0 `on`
 infixl 1 &

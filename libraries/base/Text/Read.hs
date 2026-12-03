@@ -21,22 +21,22 @@
 
 module Text.Read (
    -- * The 'Read' class
-   Read(..),		-- The Read class
-   ReadS, 		-- String -> Maybe (a,String)
+   Read(..),            -- The Read class
+   ReadS,               -- String -> Maybe (a,String)
 
    -- * Haskell 98 functions
-   reads,		-- :: (Read a) => ReadS a
-   read,		-- :: (Read a) => String -> a
-   readParen, 		-- :: Bool -> ReadS a -> ReadS a
-   lex,			-- :: ReadS String
+   reads,               -- :: (Read a) => ReadS a
+   read,                -- :: (Read a) => String -> a
+   readParen,           -- :: Bool -> ReadS a -> ReadS a
+   lex,                 -- :: ReadS String
 
    -- * New parsing functions
    module Text.ParserCombinators.ReadPrec,
-   L.Lexeme(..),	
-   lexP,		-- :: ReadPrec Lexeme
-   parens,		-- :: ReadPrec a -> ReadPrec a
-   readMaybe,		-- :: Read a => String -> Maybe a
-   readEither,		-- :: Read a => String -> Either String a
+   L.Lexeme(..),        
+   lexP,                -- :: ReadPrec Lexeme
+   parens,              -- :: ReadPrec a -> ReadPrec a
+   readMaybe,           -- :: Read a => String -> Maybe a
+   readEither,          -- :: Read a => String -> Either String a
 
  ) where
 

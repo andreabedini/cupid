@@ -4,10 +4,10 @@
 -----------------------------------------------------------------------------
 
 module AnsiInteract(
-	module AnsiInteract,
-	module Interact,
-	module AnsiScreen
-	) where
+        module AnsiInteract,
+        module Interact,
+        module AnsiScreen
+        ) where
 
 import AnsiScreen
 import Interact

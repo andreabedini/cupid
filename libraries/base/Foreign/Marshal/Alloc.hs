@@ -24,22 +24,22 @@ module Foreign.Marshal.Alloc (
   mallocBytes,  -- ::               Int -> IO (Ptr a)
 
   realloc,      -- :: Storable b => Ptr a        -> IO (Ptr b)
-  reallocBytes, -- ::		    Ptr a -> Int -> IO (Ptr a)
+  reallocBytes, -- ::               Ptr a -> Int -> IO (Ptr a)
 
   free,         -- :: Ptr a -> IO ()
   finalizerFree -- :: FinalizerPtr a
 ) where
 
 import Data.Maybe
-import Foreign.Ptr	 	( Ptr, nullPtr, FunPtr )
-import Foreign.C.Types	 	( CSize )
-import Foreign.Storable  	( Storable(sizeOf) )
+import Foreign.Ptr              ( Ptr, nullPtr, FunPtr )
+import Foreign.C.Types          ( CSize )
+import Foreign.Storable         ( Storable(sizeOf) )
 
-import Control.Exception	( bracket )
+import Control.Exception        ( bracket )
 
-import Cupid.Prelude		( IOException(IOError),
-				  IOErrorType(ResourceExhausted) )
-import Cupid.ForeignPtr		( FinalizerPtr )
+import Cupid.Prelude            ( IOException(IOError),
+                                  IOErrorType(ResourceExhausted) )
+import Cupid.ForeignPtr         ( FinalizerPtr )
 
 -- exported functions
 -- ------------------
@@ -107,9 +107,9 @@ realloc  = doRealloc undefined
   where
     doRealloc           :: Storable b' => b' -> Ptr a' -> IO (Ptr b')
     doRealloc dummy ptr  = let
-			     size = fromIntegral (sizeOf dummy)
-			   in
-			   failWhenNULL "realloc" (_realloc ptr size)
+                             size = fromIntegral (sizeOf dummy)
+                           in
+                           failWhenNULL "realloc" (_realloc ptr size)
 
 -- |Resize a memory area that was allocated with 'malloc' or 'mallocBytes'
 -- to the given size.  The returned pointer may refer to an entirely
@@ -148,7 +148,7 @@ failWhenNULL name f = do
    if addr == nullPtr
 
       then ioError (IOError Nothing ResourceExhausted name 
-					"out of memory" Nothing)
+                                        "out of memory" Nothing)
 
       else return addr
 

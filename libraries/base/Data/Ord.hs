@@ -37,15 +37,15 @@ clamp (low, high) a = min high (max a low)
 
 -- | The dual ordering: @'compare' ('Down' x) ('Down' y) = 'compare' y x@.
 newtype Down a = Down { getDown :: a }
-	deriving Eq
+        deriving Eq
 
 instance Ord a => Ord (Down a) where
-	compare (Down x) (Down y) = compare y x
+        compare (Down x) (Down y) = compare y x
 
 -- | Shown as an application of the constructor, without the field name.
 instance Show a => Show (Down a) where
-	showsPrec d (Down x) = showParen (d >= 11) $
-		showString "Down " . showsPrec 11 x
+        showsPrec d (Down x) = showParen (d >= 11) $
+                showString "Down " . showsPrec 11 x
 
 instance Functor Down where
-	fmap f (Down a) = Down (f a)
+        fmap f (Down a) = Down (f a)

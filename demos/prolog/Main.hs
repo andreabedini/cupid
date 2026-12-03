@@ -37,7 +37,7 @@ signOn            = "Mini Prolog Version 1.5g (" ++ version ++ ")\n\n"
 main             :: IO ()
 main              = do putStr signOn
                        putStr ("Reading " ++ stdlib)
-		       clauses <- readLibrary stdlib
+                       clauses <- readLibrary stdlib
                        interpreter clauses
 
 readLibrary lib   = do is <- readFile lib
@@ -45,8 +45,8 @@ readLibrary lib   = do is <- readFile lib
                            clauses = [ r | ((r,""):_) <- parse ]
                            reading = ['.'| c <- clauses] ++ "done\n"
                        putStr reading
-		       return clauses
-		    `catchIOError` \err ->
+                       return clauses
+                    `catchIOError` \err ->
                     do putStr "...not found\n"
                        return []
 

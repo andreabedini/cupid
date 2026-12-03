@@ -19,7 +19,7 @@ module System.Cmd
 
 import Prelude
 
-import System.Exit 	( ExitCode )
+import System.Exit      ( ExitCode )
 
 import Cupid.System
 
@@ -62,6 +62,6 @@ rawSystem cmd args = system (unwords (map translate (cmd:args)))
 
 translate :: String -> String
 translate str = '\'' : foldr escape "'" str
-  where	escape '\'' = showString "'\\''"
-	escape c    = showChar c
+  where escape '\'' = showString "'\\''"
+        escape c    = showChar c
 

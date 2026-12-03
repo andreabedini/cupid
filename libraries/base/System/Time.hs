@@ -66,15 +66,15 @@ TODO:
 
 module System.Time
      (
-	-- * Clock times
+        -- * Clock times
 
         ClockTime(..) -- non-standard, lib. report gives this as abstract
-	-- instance Eq, Ord
-	-- instance Show (non-standard)
+        -- instance Eq, Ord
+        -- instance Show (non-standard)
 
-     ,	getClockTime
+     ,  getClockTime
 
-	-- * Time differences
+        -- * Time differences
 
      ,  TimeDiff(..)
      ,  noTimeDiff      -- non-standard (but useful when constructing TimeDiff vals.)
@@ -85,12 +85,12 @@ module System.Time
      ,  timeDiffToString  -- non-standard
      ,  formatTimeDiff    -- non-standard
 
-	-- * Calendar times
+        -- * Calendar times
 
      ,  CalendarTime(..)
      ,  Month(..)
      ,  Day(..)
-     ,	toCalendarTime
+     ,  toCalendarTime
      ,  toUTCTime
      ,  toClockTime
      ,  calendarTimeToString
@@ -135,12 +135,12 @@ data Day
 -- external calendar time 'CalendarTime' for I\/O or other manipulations.
 
 data ClockTime = TOD Integer Integer
-		-- ^ Construct a clock time.  The arguments are a number
-		-- of seconds since 00:00:00 (UTC) on 1 January 1970,
-		-- and an additional number of picoseconds.
-		--
-		-- In Haskell 98, the 'ClockTime' type is abstract.
-	       deriving (Eq, Ord)
+                -- ^ Construct a clock time.  The arguments are a number
+                -- of seconds since 00:00:00 (UTC) on 1 January 1970,
+                -- and an additional number of picoseconds.
+                --
+                -- In Haskell 98, the 'ClockTime' type is abstract.
+               deriving (Eq, Ord)
 
 -- When a ClockTime is shown, it is converted to a CalendarTime in the current
 -- timezone and then printed.  FIXME: This is arguably wrong, since we can't
@@ -148,7 +148,7 @@ data ClockTime = TOD Integer Integer
 
 instance Show ClockTime where
     showsPrec _ t = showString (calendarTimeToString 
-	  			 (unsafePerformIO (toCalendarTime t)))
+                                 (unsafePerformIO (toCalendarTime t)))
 
 {-
 The numeric fields have the following ranges.
@@ -173,21 +173,21 @@ tz       -43200 .. 43200        [Variation from UTC in seconds]
 
 data CalendarTime 
  = CalendarTime  {
-       ctYear    :: Int		-- ^ Year (pre-Gregorian dates are inaccurate)
-     , ctMonth   :: Month	-- ^ Month of the year
-     , ctDay     :: Int		-- ^ Day of the month (1 to 31)
-     , ctHour    :: Int		-- ^ Hour of the day (0 to 23)
-     , ctMin     :: Int		-- ^ Minutes (0 to 59)
-     , ctSec     :: Int		-- ^ Seconds (0 to 61, allowing for up to
-				-- two leap seconds)
-     , ctPicosec :: Integer	-- ^ Picoseconds
-     , ctWDay    :: Day		-- ^ Day of the week
-     , ctYDay    :: Int		-- ^ Day of the year
-				-- (0 to 364, or 365 in leap years)
-     , ctTZName  :: String	-- ^ Name of the time zone
-     , ctTZ      :: Int		-- ^ Variation from UTC in seconds
-     , ctIsDST   :: Bool	-- ^ 'True' if Daylight Savings Time would
-				-- be in effect, and 'False' otherwise
+       ctYear    :: Int         -- ^ Year (pre-Gregorian dates are inaccurate)
+     , ctMonth   :: Month       -- ^ Month of the year
+     , ctDay     :: Int         -- ^ Day of the month (1 to 31)
+     , ctHour    :: Int         -- ^ Hour of the day (0 to 23)
+     , ctMin     :: Int         -- ^ Minutes (0 to 59)
+     , ctSec     :: Int         -- ^ Seconds (0 to 61, allowing for up to
+                                -- two leap seconds)
+     , ctPicosec :: Integer     -- ^ Picoseconds
+     , ctWDay    :: Day         -- ^ Day of the week
+     , ctYDay    :: Int         -- ^ Day of the year
+                                -- (0 to 364, or 365 in leap years)
+     , ctTZName  :: String      -- ^ Name of the time zone
+     , ctTZ      :: Int         -- ^ Variation from UTC in seconds
+     , ctIsDST   :: Bool        -- ^ 'True' if Daylight Savings Time would
+                                -- be in effect, and 'False' otherwise
  }
  deriving (Eq,Ord,Read,Show)
 
@@ -229,27 +229,27 @@ getClockTime = do
 
 addToClockTime  :: TimeDiff  -> ClockTime -> ClockTime
 addToClockTime (TimeDiff year mon day hour min sec psec) 
-	       (TOD c_sec c_psec) = 
-	let
-	  sec_diff = toInteger sec +
+               (TOD c_sec c_psec) = 
+        let
+          sec_diff = toInteger sec +
                      60 * toInteger min +
                      3600 * toInteger hour +
                      24 * 3600 * toInteger day
           (d_sec, d_psec) = (c_psec + psec) `quotRem` 1000000000000
           cal      = toUTCTime (TOD (c_sec + sec_diff + d_sec) d_psec)
           new_mon  = fromEnum (ctMonth cal) + r_mon 
-	  month' = fst tmp
-	  yr_diff = snd tmp
+          month' = fst tmp
+          yr_diff = snd tmp
           tmp
-	    | new_mon < 0  = (toEnum (12 + new_mon), (-1))
-	    | new_mon > 11 = (toEnum (new_mon `mod` 12), 1)
-	    | otherwise    = (toEnum new_mon, 0)
+            | new_mon < 0  = (toEnum (12 + new_mon), (-1))
+            | new_mon > 11 = (toEnum (new_mon `mod` 12), 1)
+            | otherwise    = (toEnum new_mon, 0)
 
-	  (r_yr, r_mon) = mon `quotRem` 12
+          (r_yr, r_mon) = mon `quotRem` 12
 
           year' = ctYear cal + year + r_yr + yr_diff
-	in
-	toClockTime cal{ctMonth=month', ctYear=year'}
+        in
+        toClockTime cal{ctMonth=month', ctYear=year'}
 
 -- | @'diffClockTimes' t1 t2@ returns the difference between two clock
 -- times @t1@ and @t2@ as a 'TimeDiff'.
@@ -335,20 +335,20 @@ toCalTime toUTC (TOD s psecs)
            "clock secs out of range")
   | otherwise = do
     (sec,min,hour,mday,mon,year,wday,yday,isdst,zone,off) <- 
-  		toCalTimePrim (if toUTC then 1 else 0) (fromIntegral s)
+                toCalTimePrim (if toUTC then 1 else 0) (fromIntegral s)
     return (CalendarTime{ ctYear=1900+year
-  		        , ctMonth=toEnum mon
-		        , ctDay=mday
-		        , ctHour=hour
-		        , ctMin=min
-		        , ctSec=sec
-		        , ctPicosec=psecs
-		        , ctWDay=toEnum wday
-		        , ctYDay=yday
-		        , ctTZName=(if toUTC then "UTC" else zone)
-		        , ctTZ=(if toUTC then 0 else off)
-		        , ctIsDST=not toUTC && (isdst/=0)
-		        })
+                        , ctMonth=toEnum mon
+                        , ctDay=mday
+                        , ctHour=hour
+                        , ctMin=min
+                        , ctSec=sec
+                        , ctPicosec=psecs
+                        , ctWDay=toEnum wday
+                        , ctYDay=yday
+                        , ctTZName=(if toUTC then "UTC" else zone)
+                        , ctTZ=(if toUTC then 0 else off)
+                        , ctIsDST=not toUTC && (isdst/=0)
+                        })
 
 {-# LINE 510 "System/Time.hsc" #-}
 
@@ -360,7 +360,7 @@ toClockTime :: CalendarTime -> ClockTime
 
 {-# LINE 517 "System/Time.hsc" #-}
 toClockTime (CalendarTime yr mon mday hour min sec psec
-			  _wday _yday _tzname tz _isdst) =
+                          _wday _yday _tzname tz _isdst) =
   unsafePerformIO $ do
     s <- toClockTimePrim (yr-1900) (fromEnum mon) mday hour min sec tz
     return (TOD (fromIntegral s) psec)
@@ -412,8 +412,8 @@ formatCalendarTime l fmt (CalendarTime year mon day hour min sec _
         decode 'r' = doFmt (time12Fmt l)
         decode 'T' = doFmt "%H:%M:%S"
         decode 't' = "\t"
-        decode 'S' = show2 sec			     -- seconds
-        decode 's' = show2 sec			     -- number of secs since Epoch. (ToDo.)
+        decode 'S' = show2 sec                       -- seconds
+        decode 's' = show2 sec                       -- number of secs since Epoch. (ToDo.)
         decode 'U' = show2 ((yday + 7 - fromEnum wday) `div` 7) -- week number, starting on Sunday.
         decode 'u' = show (let n = fromEnum wday in  -- numeric day of the week (1=Monday, 7=Sunday)
                            if n == 0 then 7 else n)
@@ -425,7 +425,7 @@ formatCalendarTime l fmt (CalendarTime year mon day hour min sec _
                           week+1 
                        else if week == 0 then 53 else week)
 
-        decode 'W' =				     -- week number, weeks starting on monday
+        decode 'W' =                                 -- week number, weeks starting on monday
             show2 ((yday + 7 - if fromEnum wday > 0 then 
                                fromEnum wday - 1 else 6) `div` 7)
         decode 'w' = show (fromEnum wday)            -- numeric day of the week, weeks starting on Sunday.

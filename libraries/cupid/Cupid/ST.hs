@@ -8,19 +8,19 @@
 -----------------------------------------------------------------------------
 
 module Cupid.ST 
-	( ST(..)
-	, runST
-	, unsafeRunST
-	, RealWorld
-	, stToIO
-	, unsafeIOToST
-	, unsafeSTToIO
+        ( ST(..)
+        , runST
+        , unsafeRunST
+        , RealWorld
+        , stToIO
+        , unsafeIOToST
+        , unsafeSTToIO
 
-	, STRef
-	  -- instance Eq (STRef s a)
-	, newSTRef
-	, readSTRef
-	, writeSTRef 
+        , STRef
+          -- instance Eq (STRef s a)
+        , newSTRef
+        , readSTRef
+        , writeSTRef 
 
         , STArray
           -- instance Eq (STArray s ix elt)
@@ -32,9 +32,9 @@ module Cupid.ST
         , freezeSTArray
         , unsafeFreezeSTArray
 
-	, unsafeReadSTArray
-	, unsafeWriteSTArray
-	) where
+        , unsafeReadSTArray
+        , unsafeWriteSTArray
+        ) where
 
 import Cupid.Prelude(IO(..))
 import Cupid.Array(Array,Ix(index,rangeSize),bounds,elems)
@@ -115,10 +115,10 @@ boundsSTArray a      = primBounds a
 readSTArray a i      = unsafeReadSTArray a (index (boundsSTArray a) i)
 writeSTArray a i e   = unsafeWriteSTArray a (index (boundsSTArray a) i) e
 thawSTArray arr      = do
-		       stArr <- newSTArray (bounds arr) err
-		       sequence_ (zipWith (unsafeWriteSTArray stArr)
-						[0..] (elems arr))
-		       return stArr
+                       stArr <- newSTArray (bounds arr) err
+                       sequence_ (zipWith (unsafeWriteSTArray stArr)
+                                                [0..] (elems arr))
+                       return stArr
  where
   err = error "thawArray: element not overwritten"
 freezeSTArray a      = primFreeze a

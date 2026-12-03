@@ -167,8 +167,8 @@ class (Eq a) => Ord a where
     -- Minimal complete definition: (<=) or compare
     -- using compare can be more efficient for complex types
     compare x y | x==y      = EQ
-		| x<=y      = LT
-		| otherwise = GT
+                | x<=y      = LT
+                | otherwise = GT
 
     x <= y                  = compare x y /= GT
     x <  y                  = compare x y == LT
@@ -176,9 +176,9 @@ class (Eq a) => Ord a where
     x >  y                  = compare x y == GT
 
     max x y   | x <= y      = y
-	      | otherwise   = x
+              | otherwise   = x
     min x y   | x <= y      = x
-	      | otherwise   = y
+              | otherwise   = y
 
 class Bounded a where
     minBound, maxBound :: a
@@ -213,7 +213,7 @@ class (Real a, Enum a) => Integral a where
     n `div` d            = q where (q,r) = divMod n d
     n `mod` d            = r where (q,r) = divMod n d
     divMod n d           = if signum r == - signum d then (q-1, r+d) else qr
-			   where qr@(q,r) = quotRem n d
+                           where qr@(q,r) = quotRem n d
     toInt                = toInt . toInteger
 
 class (Num a) => Fractional a where
@@ -237,7 +237,7 @@ class (Fractional a) => Floating a where
     asinh, acosh, atanh :: a -> a
 
     -- Minimal complete definition: pi, exp, log, sin, cos, sinh, cosh,
-    --				    asinh, acosh, atanh
+    --                              asinh, acosh, atanh
     pi                   = 4 * atan 1
     x ** y               = exp (log x * y)
     logBase x y          = log y / log x
@@ -259,17 +259,17 @@ class (Real a, Fractional a) => RealFrac a where
     truncate x        = m where (m,_) = properFraction x
 
     round x           = let (n,r) = properFraction x
-			    m     = if r < 0 then n - 1 else n + 1
-			in case signum (abs r - 0.5) of
-			    -1 -> n
-			    0  -> if even n then n else m
-			    1  -> m
+                            m     = if r < 0 then n - 1 else n + 1
+                        in case signum (abs r - 0.5) of
+                            -1 -> n
+                            0  -> if even n then n else m
+                            1  -> m
 
     ceiling x         = if r > 0 then n + 1 else n
-			where (n,r) = properFraction x
+                        where (n,r) = properFraction x
 
     floor x           = if r < 0 then n - 1 else n
-			where (n,r) = properFraction x
+                        where (n,r) = properFraction x
 
 class (RealFrac a, Floating a) => RealFloat a where
     floatRadix       :: a -> Integer
@@ -281,17 +281,17 @@ class (RealFrac a, Floating a) => RealFloat a where
     significand      :: a -> a
     scaleFloat       :: Int -> a -> a
     isNaN, isInfinite, isDenormalized, isNegativeZero, isIEEE
-		     :: a -> Bool
-    atan2	     :: a -> a -> a
+                     :: a -> Bool
+    atan2            :: a -> a -> a
 
     -- Minimal complete definition: All, except exponent, significand,
-    --				    scaleFloat, atan2
+    --                              scaleFloat, atan2
     exponent x        = if m==0 then 0 else n + floatDigits x
-			where (m,n) = decodeFloat x
+                        where (m,n) = decodeFloat x
     significand x     = encodeFloat m (- floatDigits x)
-			where (m,_) = decodeFloat x
+                        where (m,_) = decodeFloat x
     scaleFloat k x    = encodeFloat m (n+k)
-			where (m,n) = decodeFloat x
+                        where (m,n) = decodeFloat x
     atan2 y x
       | x>0           = atan (y/x)
       | x==0 && y>0   = pi/2
@@ -299,9 +299,9 @@ class (RealFrac a, Floating a) => RealFloat a where
       | (x<=0 && y<0) ||
         (x<0 && isNegativeZero y) ||
         (isNegativeZero x && isNegativeZero y)
-		      = - atan2 (-y) x
+                      = - atan2 (-y) x
       | y==0 && (x<0 || isNegativeZero x)
-		      = pi    -- must be after the previous test on zero y
+                      = pi    -- must be after the previous test on zero y
       | x==0 && y==0  = y     -- must be after the other double zero tests
       | otherwise     = x + y -- x or y is a NaN, return a NaN (via +)
 
@@ -317,8 +317,8 @@ odd              =  not . even
 gcd            :: Integral a => a -> a -> a
 gcd 0 0         = error "Prelude.gcd: gcd 0 0 is undefined"
 gcd x y         = gcd' (abs x) (abs y)
-		  where gcd' x 0 = x
-			gcd' x y = gcd' y (x `rem` y)
+                  where gcd' x 0 = x
+                        gcd' x y = gcd' y (x `rem` y)
 
 lcm            :: (Integral a) => a -> a -> a
 lcm _ 0         = 0
@@ -328,10 +328,10 @@ lcm x y         = abs ((x `quot` gcd x y) * y)
 (^)            :: (Num a, Integral b) => a -> b -> a
 x ^ 0           = 1
 x ^ n  | n > 0  = f x (n-1) x
-		  where f _ 0 y = y
-			f x n y = g x n where
-				  g x n | even n    = g (x*x) (n`quot`2)
-					| otherwise = f x (n-1) (x*y)
+                  where f _ 0 y = y
+                        f x n y = g x n where
+                                  g x n | even n    = g (x*x) (n`quot`2)
+                                        | otherwise = f x (n-1) (x*y)
 _ ^ _           = error "Prelude.^: negative exponent"
 
 (^^)           :: (Fractional a, Integral b) => a -> b -> a
@@ -347,23 +347,23 @@ realToFrac      = fromRational . toRational
 
 class (Ord a) => Ix a where
     range                :: (a,a) -> [a]
-	-- The unchecked variant unsafeIndex is non-standard, but useful
+        -- The unchecked variant unsafeIndex is non-standard, but useful
     index, unsafeIndex   :: (a,a) -> a -> Int
     inRange              :: (a,a) -> a -> Bool
     rangeSize            :: (a,a) -> Int
 
-	-- Must specify one of index, unsafeIndex
+        -- Must specify one of index, unsafeIndex
     index b i | inRange b i = unsafeIndex b i
               | otherwise   = error "Ix.index: index out of range"
     unsafeIndex b i = index b i
 
     rangeSize b@(_l,h) | inRange b h = unsafeIndex b h + 1
                        | otherwise   = 0
-	-- NB: replacing "inRange b h" by  "l <= u"
-	-- fails if the bounds are tuples.  For example,
-	-- 	(1,2) <= (2,1)
-	-- but the range is nevertheless empty
-	--	range ((1,2),(2,1)) = []
+        -- NB: replacing "inRange b h" by  "l <= u"
+        -- fails if the bounds are tuples.  For example,
+        --      (1,2) <= (2,1)
+        -- but the range is nevertheless empty
+        --      range ((1,2),(2,1)) = []
 
 class Enum a where
     succ, pred           :: a -> a
@@ -393,14 +393,14 @@ class Read a where
 
     -- Minimal complete definition: readsPrec
     readList   = readParen False (\r -> [pr | ("[",s) <- lex r,
-					      pr      <- readl s ])
-		 where readl  s = [([],t)   | ("]",t) <- lex s] ++
-				  [(x:xs,u) | (x,t)   <- reads s,
-					      (xs,u)  <- readl' t]
-		       readl' s = [([],t)   | ("]",t) <- lex s] ++
-				  [(x:xs,v) | (",",t) <- lex s,
-					      (x,u)   <- reads t,
-					      (xs,v)  <- readl' u]
+                                              pr      <- readl s ])
+                 where readl  s = [([],t)   | ("]",t) <- lex s] ++
+                                  [(x:xs,u) | (x,t)   <- reads s,
+                                              (xs,u)  <- readl' t]
+                       readl' s = [([],t)   | ("]",t) <- lex s] ++
+                                  [(x:xs,v) | (",",t) <- lex s,
+                                              (x,u)   <- reads t,
+                                              (xs,v)  <- readl' u]
 
 class Show a where
     show      :: a -> String
@@ -412,8 +412,8 @@ class Show a where
     showsPrec _ x s = show x ++ s
     showList []     = showString "[]"
     showList (x:xs) = showChar '[' . shows x . showl xs
-		      where showl []     = showChar ']'
-			    showl (x:xs) = showChar ',' . shows x . showl xs
+                      where showl []     = showChar ']'
+                            showl (x:xs) = showChar ',' . shows x . showl xs
 
 -- Monad classes ------------------------------------------------------------
 
@@ -880,7 +880,7 @@ instance Enum () where
 
 instance Read () where
     readsPrec p = readParen False (\r -> [((),t) | ("(",s) <- lex r,
-						   (")",t) <- lex s ])
+                                                   (")",t) <- lex s ])
 
 instance Show () where
     showsPrec p () = showString "()"
@@ -892,7 +892,7 @@ instance Bounded () where
 -- Boolean type -------------------------------------------------------------
 
 data Bool    = False | True
-	       deriving (Eq, Ord, Ix, Enum, Read, Show, Bounded)
+               deriving (Eq, Ord, Ix, Enum, Read, Show, Bounded)
 
 (&&), (||)  :: Bool -> Bool -> Bool
 False && x   = False
@@ -934,22 +934,22 @@ instance Ix Char where
 
 instance Read Char where
     readsPrec p      = readParen False
-			    (\r -> [(c,t) | ('\'':s,t) <- lex r,
-					    (c,"\'")   <- readLitChar s ])
+                            (\r -> [(c,t) | ('\'':s,t) <- lex r,
+                                            (c,"\'")   <- readLitChar s ])
     readList = readParen False (\r -> [(l,t) | ('"':s, t) <- lex r,
-					       (l,_)      <- readl s ])
-	       where readl ('"':s)      = [("",s)]
-		     readl ('\\':'&':s) = readl s
-		     readl s            = [(c:cs,u) | (c ,t) <- readLitChar s,
-						      (cs,u) <- readl t ]
+                                               (l,_)      <- readl s ])
+               where readl ('"':s)      = [("",s)]
+                     readl ('\\':'&':s) = readl s
+                     readl s            = [(c:cs,u) | (c ,t) <- readLitChar s,
+                                                      (cs,u) <- readl t ]
 instance Show Char where
     showsPrec p '\'' = showString "'\\''"
     showsPrec p c    = showChar '\'' . showLitChar c . showChar '\''
 
     showList cs   = showChar '"' . showl cs
-		    where showl ""       = showChar '"'
-			  showl ('"':cs) = showString "\\\"" . showl cs
-			  showl (c:cs)   = showLitChar c . showl cs
+                    where showl ""       = showChar '"'
+                          showl ('"':cs) = showString "\\\"" . showl cs
+                          showl (c:cs)   = showLitChar c . showl cs
 
 instance Bounded Char where
     minBound = '\0'
@@ -960,12 +960,12 @@ primitive primMaxChar :: Char
 isSpace, isDigit :: Char -> Bool
 
 isSpace c              =  c == ' '  ||
-			  c == '\t' ||
-			  c == '\n' ||
-			  c == '\r' ||
-			  c == '\f' ||
-			  c == '\v' ||
-			  c == '\xa0'
+                          c == '\t' ||
+                          c == '\n' ||
+                          c == '\r' ||
+                          c == '\f' ||
+                          c == '\v' ||
+                          c == '\xa0'
 
 isDigit c              =  c >= '0'   &&  c <= '9'
 
@@ -977,7 +977,7 @@ primitive isAlphaNum   :: Char -> Bool
 -- Maybe type ---------------------------------------------------------------
 
 data Maybe a = Nothing | Just a
-	       deriving (Eq, Ord, Read, Show)
+               deriving (Eq, Ord, Read, Show)
 
 maybe             :: b -> (a -> b) -> Maybe a -> b
 maybe n f Nothing  = n
@@ -1014,7 +1014,7 @@ instance MonadPlus Maybe
 -- Either type --------------------------------------------------------------
 
 data Either a b = Left a | Right b
-		  deriving (Eq, Ord, Read, Show)
+                  deriving (Eq, Ord, Read, Show)
 
 either              :: (a -> c) -> (b -> c) -> Either a b -> c
 either l r (Left x)  = l x
@@ -1052,7 +1052,7 @@ instance Functor ((,) a) where
 -- Ordering type ------------------------------------------------------------
 
 data Ordering = LT | EQ | GT
-		deriving (Eq, Ord, Ix, Enum, Read, Show, Bounded)
+                deriving (Eq, Ord, Ix, Enum, Read, Show, Bounded)
 
 -- Lists --------------------------------------------------------------------
 
@@ -1118,9 +1118,9 @@ instance Ord Int     where compare = primCmpInt
 instance Ord Integer where compare = primCmpInteger
 
 primitive primPlusInt,
-	  primMinusInt,
-	  primMulInt	   :: Int -> Int -> Int
-primitive primNegInt	   :: Int -> Int
+          primMinusInt,
+          primMulInt       :: Int -> Int -> Int
+primitive primNegInt       :: Int -> Int
 primitive primIntegerToInt :: Integer -> Int
 
 instance Num Int where
@@ -1140,8 +1140,8 @@ instance Bounded Int where
     maxBound = primMaxInt
 
 primitive primPlusInteger,
-	  primMinusInteger,
-	  primMulInteger   :: Integer -> Integer -> Integer
+          primMinusInteger,
+          primMulInteger   :: Integer -> Integer -> Integer
 primitive primNegInteger   :: Integer -> Integer
 primitive primIntToInteger :: Int -> Integer
 
@@ -1156,11 +1156,11 @@ instance Num Integer where
     fromInt       = primIntToInteger
 
 absReal x    | x >= 0    = x
-	     | otherwise = -x
+             | otherwise = -x
 
 signumReal x | x == 0    =  0
-	     | x > 0     =  1
-	     | otherwise = -1
+             | x > 0     =  1
+             | otherwise = -1
 
 instance Real Int where
     toRational x = toInteger x % 1
@@ -1169,9 +1169,9 @@ instance Real Integer where
     toRational x = x % 1
 
 primitive primDivInt,
-	  primQuotInt,
-	  primRemInt,
-	  primModInt  :: Int -> Int -> Int
+          primQuotInt,
+          primRemInt,
+          primModInt  :: Int -> Int -> Int
 primitive primQrmInt  :: Int -> Int -> (Int,Int)
 
 instance Integral Int where
@@ -1262,7 +1262,7 @@ numericEnumFromThenTo n n' m = takeWhile p (numericEnumFromThen n n')
                                where p | n' >= n   = (<= m + (n'-n)/2)
                                        | otherwise = (>= m + (n'-n)/2)
 
-iterate' :: (a -> a) -> a -> [a]	-- strict version of iterate
+iterate' :: (a -> a) -> a -> [a]        -- strict version of iterate
 iterate' f x = x : (iterate' f $! f x)
 
 primitive primShowsInt :: Int -> Int -> ShowS
@@ -1298,8 +1298,8 @@ instance Ord Float  where compare = primCmpFloat
 instance Ord Double where compare = primCmpDouble
 
 primitive primPlusFloat,
-	  primMinusFloat,
-	  primMulFloat       :: Float -> Float -> Float
+          primMinusFloat,
+          primMulFloat       :: Float -> Float -> Float
 primitive primNegFloat       :: Float -> Float
 primitive primIntToFloat     :: Int -> Float
 primitive primIntegerToFloat :: Integer -> Float
@@ -1315,8 +1315,8 @@ instance Num Float where
     fromInt       = primIntToFloat
 
 primitive primPlusDouble,
-	  primMinusDouble,
-	  primMulDouble       :: Double -> Double -> Double
+          primMinusDouble,
+          primMulDouble       :: Double -> Double -> Double
 primitive primNegDouble       :: Double -> Double
 primitive primIntToDouble     :: Int -> Double
 primitive primIntegerToDouble :: Integer -> Double
@@ -1345,12 +1345,12 @@ floatToRational  x = realFloatToRational x
 doubleToRational x = realFloatToRational x
 
 realFloatToRational x = (m%1)*(b%1)^^n
-			where (m,n) = decodeFloat x
-			      b     = floatRadix x
+                        where (m,n) = decodeFloat x
+                              b     = floatRadix x
 
 primitive primDivFloat      :: Float -> Float -> Float
 primitive primDoubleToFloat :: Double -> Float
-primitive primFloatToDouble :: Float -> Double	-- used by runtime optimizer
+primitive primFloatToDouble :: Float -> Double  -- used by runtime optimizer
 
 instance Fractional Float where
     (/)          = primDivFloat
@@ -1380,15 +1380,15 @@ rationalToDouble = rationalToRealFloat
 rationalToRealFloat x = x'
  where x'    = f e
        f e   = if e' == e then y else f e'
-	       where y      = encodeFloat (round (x * (1%b)^^e)) e
-		     (_,e') = decodeFloat y
+               where y      = encodeFloat (round (x * (1%b)^^e)) e
+                     (_,e') = decodeFloat y
        (_,e) = decodeFloat (fromInteger (numerator x) `asTypeOf` x'
-			     / fromInteger (denominator x))
+                             / fromInteger (denominator x))
        b     = floatRadix x'
 
 primitive primSinFloat,  primAsinFloat, primCosFloat,
-	  primAcosFloat, primTanFloat,  primAtanFloat,
-	  primLogFloat,  primExpFloat,  primSqrtFloat :: Float -> Float
+          primAcosFloat, primTanFloat,  primAtanFloat,
+          primLogFloat,  primExpFloat,  primSqrtFloat :: Float -> Float
 
 instance Floating Float where
     exp   = primExpFloat
@@ -1402,8 +1402,8 @@ instance Floating Float where
     atan  = primAtanFloat
 
 primitive primSinDouble,  primAsinDouble, primCosDouble,
-	  primAcosDouble, primTanDouble,  primAtanDouble,
-	  primLogDouble,  primExpDouble,  primSqrtDouble :: Double -> Double
+          primAcosDouble, primTanDouble,  primAtanDouble,
+          primLogDouble,  primExpDouble,  primSqrtDouble :: Double -> Double
 
 instance Floating Double where
     exp   = primExpDouble
@@ -1425,9 +1425,9 @@ instance RealFrac Double where
 floatProperFraction x
    | n >= 0      = (fromInteger m * fromInteger b ^ n, 0)
    | otherwise   = (fromInteger w, encodeFloat r n)
-		   where (m,n) = decodeFloat x
-			 b     = floatRadix x
-			 (w,r) = quotRem m (b^(-n))
+                   where (m,n) = decodeFloat x
+                         b     = floatRadix x
+                         (w,r) = quotRem m (b^(-n))
 
 primitive primFloatRadix  :: Integer
 primitive primFloatDigits :: Int
@@ -1470,22 +1470,22 @@ instance RealFloat Double where
 instance Enum Float where
     succ x                = x+1
     pred x                = x-1
-    toEnum		  = primIntToFloat
-    fromEnum		  = fromInteger . truncate   -- may overflow
-    enumFrom		  = numericEnumFrom
-    enumFromThen	  = numericEnumFromThen
-    enumFromTo		  = numericEnumFromTo
-    enumFromThenTo	  = numericEnumFromThenTo
+    toEnum                = primIntToFloat
+    fromEnum              = fromInteger . truncate   -- may overflow
+    enumFrom              = numericEnumFrom
+    enumFromThen          = numericEnumFromThen
+    enumFromTo            = numericEnumFromTo
+    enumFromThenTo        = numericEnumFromThenTo
 
 instance Enum Double where
     succ x                = x+1
     pred x                = x-1
-    toEnum		  = primIntToDouble
-    fromEnum		  = fromInteger . truncate   -- may overflow
-    enumFrom		  = numericEnumFrom
-    enumFromThen	  = numericEnumFromThen
-    enumFromTo		  = numericEnumFromTo
-    enumFromThenTo	  = numericEnumFromThenTo
+    toEnum                = primIntToDouble
+    fromEnum              = fromInteger . truncate   -- may overflow
+    enumFrom              = numericEnumFrom
+    enumFromThen          = numericEnumFromThen
+    enumFromTo            = numericEnumFromTo
+    enumFromThenTo        = numericEnumFromThenTo
 
 primitive primShowsFloat :: Int -> Float -> ShowS
 
@@ -1556,8 +1556,8 @@ x % y                      = reduce (x * signum y) (abs y)
 
 reduce                    :: Integral a => a -> a -> Ratio a
 reduce x y | y == 0        = error "Ratio.%: zero denominator"
-	   | otherwise     = (x `quot` d) :% (y `quot` d)
-			     where d = gcd x y
+           | otherwise     = (x `quot` d) :% (y `quot` d)
+                             where d = gcd x y
 
 numerator, denominator    :: Integral a => Ratio a -> a
 numerator (x :% y)         = x
@@ -1586,7 +1586,7 @@ instance Integral a => Fractional (Ratio a) where
     (x:%y) / (x':%y')   = (x*y') % (y*x')
     recip (x:%y)        = y % x
     fromRational (x:%y) = fromInteger x :% fromInteger y
-    fromDouble 		= doubleToRatio
+    fromDouble          = doubleToRatio
 
 -- Cupid optimises code of the form fromRational (doubleToRatio x)
 -- Since this function is private, and only used to convert floating point
@@ -1595,16 +1595,16 @@ instance Integral a => Fractional (Ratio a) where
 -- Haskell implementation would use Rational to represent these literals.
 doubleToRatio :: Integral a => Double -> Ratio a
 doubleToRatio x
-	    | n>=0      = (round (x / fromInteger pow) * fromInteger pow) % 1
-	    | otherwise = fromRational (round (x * fromInteger denom) % denom)
-			  where (m,n) = decodeFloat x
-				n_dec = ceiling (logBase 10 (encodeFloat 1 n))
-				denom = 10 ^ (-n_dec)
-				pow   = 10 ^ n_dec
+            | n>=0      = (round (x / fromInteger pow) * fromInteger pow) % 1
+            | otherwise = fromRational (round (x * fromInteger denom) % denom)
+                          where (m,n) = decodeFloat x
+                                n_dec = ceiling (logBase 10 (encodeFloat 1 n))
+                                denom = 10 ^ (-n_dec)
+                                pow   = 10 ^ n_dec
 
 instance Integral a => RealFrac (Ratio a) where
     properFraction (x:%y) = (fromIntegral q, r:%y)
-			    where (q,r) = quotRem x y
+                            where (q,r) = quotRem x y
 
 instance Integral a => Enum (Ratio a) where
     succ x         = x+1
@@ -1618,13 +1618,13 @@ instance Integral a => Enum (Ratio a) where
 
 instance (Read a, Integral a) => Read (Ratio a) where
     readsPrec p = readParen (p > 7)
-			    (\r -> [(x%y,u) | (x,s)   <- readsPrec 8 r,
-					      ("%",t) <- lex s,
-					      (y,u)   <- readsPrec 8 t ])
+                            (\r -> [(x%y,u) | (x,s)   <- readsPrec 8 r,
+                                              ("%",t) <- lex s,
+                                              (y,u)   <- readsPrec 8 t ])
 
 instance Integral a => Show (Ratio a) where
     showsPrec p (x:%y) = showParen (p > 7)
-			     (showsPrec 8 x . showString " % " . showsPrec 8 y)
+                             (showsPrec 8 x . showString " % " . showsPrec 8 y)
 
 -- Standard list functions {PreludeList} ------------------------------------
 
@@ -1679,8 +1679,8 @@ listFoldl1 _ []       = error "Prelude.foldl1: empty list"
 
 scanl            :: (a -> b -> a) -> a -> [b] -> [a]
 scanl f q xs      = q : (case xs of
-			 []   -> []
-			 x:xs -> scanl f (f q x) xs)
+                         []   -> []
+                         x:xs -> scanl f (f q x) xs)
 
 scanl1           :: (a -> a -> a) -> [a] -> [a]
 scanl1 _ []       = []
@@ -1698,13 +1698,13 @@ listFoldr1 _ []       = error "Prelude.foldr1: empty list"
 scanr            :: (a -> b -> b) -> b -> [a] -> [b]
 scanr f q0 []     = [q0]
 scanr f q0 (x:xs) = f x q : qs
-		    where qs@(q:_) = scanr f q0 xs
+                    where qs@(q:_) = scanr f q0 xs
 
 scanr1           :: (a -> a -> a) -> [a] -> [a]
 scanr1 f []       = []
 scanr1 f [x]      = [x]
 scanr1 f (x:xs)   = f x q : qs
-		    where qs@(q:_) = scanr1 f xs
+                    where qs@(q:_) = scanr1 f xs
 
 iterate          :: (a -> a) -> a -> [a]
 iterate f x       = x : iterate f (f x)
@@ -1737,20 +1737,20 @@ splitAt n (x:xs)      = (x:xs',xs'') where (xs',xs'') = splitAt (n-1) xs
 takeWhile           :: (a -> Bool) -> [a] -> [a]
 takeWhile p []       = []
 takeWhile p (x:xs)
-	 | p x       = x : takeWhile p xs
-	 | otherwise = []
+         | p x       = x : takeWhile p xs
+         | otherwise = []
 
 dropWhile           :: (a -> Bool) -> [a] -> [a]
 dropWhile p []       = []
 dropWhile p xs@(x:xs')
-	 | p x       = dropWhile p xs'
-	 | otherwise = xs
+         | p x       = dropWhile p xs'
+         | otherwise = xs
 
 span, break         :: (a -> Bool) -> [a] -> ([a],[a])
 span p []            = ([],[])
 span p xs@(x:xs')
-	 | p x       = (x:ys, zs)
-	 | otherwise = ([],xs)
+         | p x       = (x:ys, zs)
+         | otherwise = ([],xs)
                        where (ys,zs) = span p xs'
 break p              = span (not . p)
 
@@ -1762,18 +1762,18 @@ lines s    = let (l,s') = break ('\n'==) s
 
 words     :: String -> [String]
 words s    = case dropWhile isSpace s of
-		  "" -> []
-		  s' -> w : words s''
-			where (w,s'') = break isSpace s'
+                  "" -> []
+                  s' -> w : words s''
+                        where (w,s'') = break isSpace s'
 
 unlines   :: [String] -> String
 unlines []      = []
 unlines (l:ls)  = l ++ '\n' : unlines ls
 
 unwords   :: [String] -> String
-unwords []	=  ""
-unwords [w]	= w
-unwords (w:ws)	= w ++ ' ' : unwords ws
+unwords []      =  ""
+unwords [w]     = w
+unwords (w:ws)  = w ++ ' ' : unwords ws
 
 reverse   :: [a] -> [a]
 reverse    = foldl (flip (:)) []
@@ -1810,7 +1810,7 @@ zipWith _ _      _        = []
 
 zipWith3                 :: (a->b->c->d) -> [a]->[b]->[c]->[d]
 zipWith3 z (a:as) (b:bs) (c:cs)
-			  = z a b c : zipWith3 z as bs cs
+                          = z a b c : zipWith3 z as bs cs
 zipWith3 _ _ _ _          = []
 
 unzip                    :: [(a,b)] -> ([a],[b])
@@ -1818,7 +1818,7 @@ unzip                     = foldr (\(a,b) ~(as,bs) -> (a:as, b:bs)) ([], [])
 
 unzip3                   :: [(a,b,c)] -> ([a],[b],[c])
 unzip3                    = foldr (\(a,b,c) ~(as,bs,cs) -> (a:as,b:bs,c:cs))
-				  ([],[],[])
+                                  ([],[],[])
 
 -- PreludeText ----------------------------------------------------------------
 
@@ -1830,9 +1830,9 @@ shows         = showsPrec 0
 
 read         :: Read a => String -> a
 read s        =  case [x | (x,t) <- reads s, ("","") <- lex t] of
-		      [x] -> x
-		      []  -> error "Prelude.read: no parse"
-		      _   -> error "Prelude.read: ambiguous parse"
+                      [x] -> x
+                      []  -> error "Prelude.read: no parse"
+                      _   -> error "Prelude.read: ambiguous parse"
 
 showChar     :: Char -> ShowS
 showChar      = (:)
@@ -1850,10 +1850,10 @@ showField m@(c:_) v
 
 readParen    :: Bool -> ReadS a -> ReadS a
 readParen b g = if b then mandatory else optional
-		where optional r  = g r ++ mandatory r
-		      mandatory r = [(x,u) | ("(",s) <- lex r,
-					     (x,t)   <- optional s,
-					     (")",u) <- lex t    ]
+                where optional r  = g r ++ mandatory r
+                      mandatory r = [(x,u) | ("(",s) <- lex r,
+                                             (x,t)   <- optional s,
+                                             (")",u) <- lex t    ]
 
 readField    :: Read a => String -> ReadS a
 readField m s0 = [ r | (t,  s1) <- readFieldName m s0,
@@ -1864,25 +1864,25 @@ readFieldName :: String -> ReadS String
 readFieldName m@(c:_) s0
   | isAlpha c || c == '_' = [ (f,s1) | (f,s1) <- lex s0, f == m ]
   | otherwise = [ (f,s3) | ("(",s1) <- lex s0,
-			   (f,s2)   <- lex s1, f == m,
-			   (")",s3) <- lex s2 ]
+                           (f,s2)   <- lex s1, f == m,
+                           (")",s3) <- lex s2 ]
 
 lex                    :: ReadS String
 lex ""                  = [("","")]
 lex (c:s) | isSpace c   = lex (dropWhile isSpace s)
 lex ('\'':s)            = [('\'':ch++"'", t) | (ch,'\'':t)  <- lexLitChar s,
-					       ch /= "'"                ]
+                                               ch /= "'"                ]
 lex ('"':s)             = [('"':str, t)      | (str,t) <- lexString s]
-			  where
-			  lexString ('"':s) = [("\"",s)]
-			  lexString s = [(ch++str, u)
-						| (ch,t)  <- lexStrItem s,
-						  (str,u) <- lexString t  ]
+                          where
+                          lexString ('"':s) = [("\"",s)]
+                          lexString s = [(ch++str, u)
+                                                | (ch,t)  <- lexStrItem s,
+                                                  (str,u) <- lexString t  ]
 
-			  lexStrItem ('\\':'&':s) = [("\\&",s)]
-			  lexStrItem ('\\':c:s) | isSpace c
-			      = [("",t) | '\\':t <- [dropWhile isSpace s]]
-			  lexStrItem s            = lexLitChar s
+                          lexStrItem ('\\':'&':s) = [("\\&",s)]
+                          lexStrItem ('\\':c:s) | isSpace c
+                              = [("",t) | '\\':t <- [dropWhile isSpace s]]
+                          lexStrItem s            = lexLitChar s
 
 lex (c:s) | isSym c     = [(c:sym,t)         | (sym,t) <- [span isSym s]]
           | isAlpha c   = [(c:nam,t)         | (nam,t) <- [span isIdChar s]]
@@ -1894,21 +1894,21 @@ lex (c:s) | isSym c     = [(c:sym,t)         | (sym,t) <- [span isSym s]]
           | isDigit c   = [(c:ds++fe,t)      | (ds,s)  <- [span isDigit s],
                                                (fe,t)  <- lexFracExp s     ]
           | otherwise   = []    -- bad character
-		where
-		isSingle c  =  c `elem` ",;()[]{}_`"
-		isSym c     =  c `elem` "!@#$%&*+./<=>?\\^|:-~"
-		isIdChar c  =  isAlphaNum c || c `elem` "_'"
+                where
+                isSingle c  =  c `elem` ",;()[]{}_`"
+                isSym c     =  c `elem` "!@#$%&*+./<=>?\\^|:-~"
+                isIdChar c  =  isAlphaNum c || c `elem` "_'"
 
-		lexFracExp ('.':c:cs) | isDigit c 
+                lexFracExp ('.':c:cs) | isDigit c 
                             = [('.':ds++e,u) | (ds,t) <- lexDigits (c:cs),
-					       (e,u)  <- lexExp t    ]
-		lexFracExp s       = lexExp s
+                                               (e,u)  <- lexExp t    ]
+                lexFracExp s       = lexExp s
 
-		lexExp (e:s) | e `elem` "eE"
-			 = [(e:c:ds,u) | (c:t)  <- [s], c `elem` "+-",
-						   (ds,u) <- lexDigits t] ++
-			   [(e:ds,t)   | (ds,t) <- lexDigits s]
-		lexExp s = [("",s)]
+                lexExp (e:s) | e `elem` "eE"
+                         = [(e:c:ds,u) | (c:t)  <- [s], c `elem` "+-",
+                                                   (ds,u) <- lexDigits t] ++
+                           [(e:ds,t)   | (ds,t) <- lexDigits s]
+                lexExp s = [("",s)]
 
 lexDigits               :: ReadS String
 lexDigits               =  nonnull isDigit
@@ -1930,9 +1930,9 @@ lexLitChar (c:s)
    lexEsc s@(c:_) 
      | isDigit c   = [span isDigit s]  
      | isUpper c   = case [(mne,s') | (c, mne) <- table,
-	 	        ([],s') <- [lexmatch mne s]] of
+                        ([],s') <- [lexmatch mne s]] of
                        (pr:_) -> [pr]
-	               []     -> []
+                       []     -> []
    lexEsc _        = []
 
    table = ('\DEL',"DEL") : asciiTab
@@ -1940,18 +1940,18 @@ lexLitChar (c:s)
 
 isOctDigit c  =  c >= '0' && c <= '7'
 isHexDigit c  =  isDigit c || c >= 'A' && c <= 'F'
-			   || c >= 'a' && c <= 'f'
+                           || c >= 'a' && c <= 'f'
 
 lexmatch                   :: (Eq a) => [a] -> [a] -> ([a],[a])
 lexmatch (x:xs) (y:ys) | x == y  =  lexmatch xs ys
 lexmatch xs     ys               =  (xs,ys)
 
 asciiTab = zip ['\NUL'..' ']
-	   ["NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
-	    "BS",  "HT",  "LF",  "VT",  "FF",  "CR",  "SO",  "SI",
-	    "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
-	    "CAN", "EM",  "SUB", "ESC", "FS",  "GS",  "RS",  "US",
-	    "SP"]
+           ["NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
+            "BS",  "HT",  "LF",  "VT",  "FF",  "CR",  "SO",  "SI",
+            "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
+            "CAN", "EM",  "SUB", "ESC", "FS",  "GS",  "RS",  "US",
+            "SP"]
 
 readLitChar            :: ReadS Char
 readLitChar ('\\':s)    = readEsc s
@@ -1967,23 +1967,23 @@ readLitChar ('\\':s)    = readEsc s
        readEsc ('"':s)  = [('"',s)]
        readEsc ('\'':s) = [('\'',s)]
        readEsc ('^':c:s) | c >= '@' && c <= '_'
-			= [(toEnum (fromEnum c - fromEnum '@'), s)]
+                        = [(toEnum (fromEnum c - fromEnum '@'), s)]
        readEsc s@(d:_) | isDigit d
-			= [(toEnum n, t) | (n,t) <- readDec s]
+                        = [(toEnum n, t) | (n,t) <- readDec s]
        readEsc ('o':s)  = [(toEnum n, t) | (n,t) <- readOct s]
        readEsc ('x':s)  = [(toEnum n, t) | (n,t) <- readHex s]
        readEsc s@(c:_) | isUpper c
-			= let table = ('\DEL',"DEL") : asciiTab
-			  in case [(c,s') | (c, mne) <- table,
-					    ([],s') <- [lexmatch mne s]]
-			     of (pr:_) -> [pr]
-				[]     -> []
+                        = let table = ('\DEL',"DEL") : asciiTab
+                          in case [(c,s') | (c, mne) <- table,
+                                            ([],s') <- [lexmatch mne s]]
+                             of (pr:_) -> [pr]
+                                []     -> []
        readEsc _        = []
 readLitChar (c:s)       = [(c,s)]
 
 showLitChar               :: Char -> ShowS
 showLitChar c | c > '\DEL' = showChar '\\' .
-			     protectEsc isDigit (shows (fromEnum c))
+                             protectEsc isDigit (shows (fromEnum c))
 showLitChar '\DEL'         = showString "\\DEL"
 showLitChar '\\'           = showString "\\\\"
 showLitChar c | c >= ' '   = showChar c
@@ -2006,8 +2006,8 @@ readDec, readOct, readHex :: Integral a => ReadS a
 readDec = readInt 10 isDigit    (\ d -> fromEnum d - fromEnum_0)
 readOct = readInt  8 isOctDigit (\ d -> fromEnum d - fromEnum_0)
 readHex = readInt 16 isHexDigit hex
-	    where hex d = fromEnum d - (if isDigit d then fromEnum_0
-				       else fromEnum (if isUpper d then 'A' else 'a') - 10)
+            where hex d = fromEnum d - (if isDigit d then fromEnum_0
+                                       else fromEnum (if isUpper d then 'A' else 'a') - 10)
 
 fromEnum_0 :: Int
 fromEnum_0 = fromEnum '0'
@@ -2018,36 +2018,36 @@ fromEnum_0 = fromEnum '0'
 readInt :: Integral a => a -> (Char -> Bool) -> (Char -> Int) -> ReadS a
 readInt radix isDig digToInt s =
     [(foldl1 (\n d -> n * radix + d) (map (fromIntegral . digToInt) ds), r)
-	| (ds,r) <- nonnull isDig s ]
+        | (ds,r) <- nonnull isDig s ]
 
 readSigned:: Real a => ReadS a -> ReadS a
 readSigned readPos = readParen False read'
-		     where read' r  = read'' r ++
-				      [(-x,t) | ("-",s) <- lex r,
-						(x,t)   <- read'' s]
-			   read'' r = [(n,s)  | (str,s) <- lex r,
-						(n,"")  <- readPos str]
+                     where read' r  = read'' r ++
+                                      [(-x,t) | ("-",s) <- lex r,
+                                                (x,t)   <- read'' s]
+                           read'' r = [(n,s)  | (str,s) <- lex r,
+                                                (n,"")  <- readPos str]
 
 -- This floating point reader uses a less restrictive syntax for floating
 -- point than the Haskell lexer.  The `.' is optional.
 readFloat     :: RealFrac a => ReadS a
 readFloat r    = [(fromRational ((n%1)*10^^(k-d)),t) | (n,d,s) <- readFix r,
-						       (k,t)   <- readExp s] ++
+                                                       (k,t)   <- readExp s] ++
                  [ (0/0, t) | ("NaN",t)      <- lex r] ++
                  [ (1/0, t) | ("Infinity",t) <- lex r]
-		 where readFix r = [(read (ds++ds'), length ds', t)
-					| (ds, d) <- lexDigits r
+                 where readFix r = [(read (ds++ds'), length ds', t)
+                                        | (ds, d) <- lexDigits r
                                         , (ds',t) <- lexFrac d   ]
 
                        lexFrac ('.':s) = lexDigits s
-		       lexFrac s       = [("",s)]
+                       lexFrac s       = [("",s)]
 
-		       readExp (e:s) | e `elem` "eE" = readExp' s
-		       readExp s                     = [(0,s)]
+                       readExp (e:s) | e `elem` "eE" = readExp' s
+                       readExp s                     = [(0,s)]
 
-		       readExp' ('-':s) = [(-k,t) | (k,t) <- readDec s]
-		       readExp' ('+':s) = readDec s
-		       readExp' s       = readDec s
+                       readExp' ('-':s) = [(-k,t) | (k,t) <- readDec s]
+                       readExp' ('+':s) = readDec s
+                       readExp' s       = readDec s
 
 ----------------------------------------------------------------
 -- Exception datatype and operations
@@ -2063,7 +2063,7 @@ data Exception
   | DynException        Dynamic
   | ErrorCall           String
   | ExitException       ExitCode
-  | IOException 	IOException	-- IO exceptions (from 'ioError')
+  | IOException         IOException     -- IO exceptions (from 'ioError')
   | NoMethodError       String
   | NonTermination
   | PatternMatchFail    String
@@ -2084,9 +2084,9 @@ instance Show Exception where
   showsPrec _ (DynException _)    = showString "unknown exception"
   showsPrec _ (ErrorCall s)       = showString s
   showsPrec _ (ExitException err) = showString "exit: " . shows err
-  showsPrec _ (IOException err)	  = shows err
+  showsPrec _ (IOException err)   = shows err
   showsPrec _ (NoMethodError s)   = showException "undefined member" s
-  showsPrec _ NonTermination	  = showString "<<loop>>"
+  showsPrec _ NonTermination      = showString "<<loop>>"
   showsPrec _ (PatternMatchFail s) = showException "pattern match failure" s
   showsPrec _ (RecConError s)     = showException "undefined field" s
   showsPrec _ (RecSelError s)     = showException "select of missing field" s
@@ -2143,7 +2143,7 @@ type IOError = IOException
 data IOException
   = IOError
       { ioe_handle      :: Maybe Handle   -- the handle used by the action
-					  -- flagging the error
+                                          -- flagging the error
       , ioe_type        :: IOErrorType    -- what kind of (std) error
       , ioe_location    :: String         -- location of the error
       , ioe_description :: String         -- error-specific string
@@ -2185,8 +2185,8 @@ instance Show IOException where
   showsPrec p (IOError hdl iot loc s fn) =
     (case fn of
        Nothing -> case hdl of
-		      Nothing -> id
-		      Just h  -> showsPrec p h . showString ": "
+                      Nothing -> id
+                      Just h  -> showsPrec p h . showString ": "
        Just name -> showString name . showString ": ") .
     (case loc of
        "" -> id
@@ -2202,8 +2202,8 @@ instance Show IOException where
 
 type FilePath = String  -- file pathnames are represented by strings
 
-primitive primbindIO		 :: IO a -> (a -> IO b) -> IO b
-primitive primretIO		 :: a -> IO a
+primitive primbindIO             :: IO a -> (a -> IO b) -> IO b
+primitive primretIO              :: a -> IO a
 
 ioError :: IOError -> IO a
 ioError e = IO (\ s -> throw (IOException e))
@@ -2213,8 +2213,8 @@ userError str = IOError Nothing UserError "" str Nothing
 
 catch :: IO a -> (IOError -> IO a) -> IO a
 catch m h = catchException m $ \e -> case e of
-		IOException err -> h err
-		_ -> throw e
+                IOException err -> h err
+                _ -> throw e
 
 putChar   :: Char -> IO ()
 putChar    = hPutChar stdout
@@ -2227,7 +2227,7 @@ print      = putStrLn . show
 
 putStrLn  :: String -> IO ()
 putStrLn s = do putStr s
-		putChar '\n'
+                putChar '\n'
 
 getChar   :: IO Char
 getChar    = hGetChar stdin
@@ -2249,9 +2249,9 @@ hGetLine h = do
      return (c:cs)
    getRest = do
      c <- catch (hGetChar h) $ \ ex ->
-	if isEOFError ex then return '\n' else ioError ex
+        if isEOFError ex then return '\n' else ioError ex
      hGetLine' c
-   isEOFError ex = ioe_type ex == EOF	-- defined in System.IO.Error
+   isEOFError ex = ioe_type ex == EOF   -- defined in System.IO.Error
 
 -- raises an exception instead of an error
 readIO          :: Read a => String -> IO a
@@ -2269,10 +2269,10 @@ readLn           = do l <- getLine
 data IOMode      =  ReadMode | WriteMode | AppendMode | ReadWriteMode
                     deriving (Eq, Ord, Ix, Bounded, Enum, Read, Show)
 
-writeFile	:: FilePath -> String -> IO ()
+writeFile       :: FilePath -> String -> IO ()
 writeFile        = writeFile' WriteMode
 
-appendFile	:: FilePath -> String -> IO ()
+appendFile      :: FilePath -> String -> IO ()
 appendFile       = writeFile' AppendMode
 
 writeFile'      :: IOMode -> FilePath -> String -> IO ()
@@ -2281,7 +2281,7 @@ writeFile' mode name s = do
   catchException (hPutStr h s) (\e -> hClose h >> throw e)
   hClose h
 
-readFile	:: FilePath -> IO String
+readFile        :: FilePath -> IO String
 readFile name    = openFile name ReadMode >>= hGetContents
 
 interact  :: (String -> String) -> IO ()
@@ -2379,16 +2379,16 @@ instance Show Word where
 primitive primEqWord        :: Word -> Word -> Bool
 primitive primCmpWord       :: Word -> Word -> Ordering
 primitive primPlusWord,
-	  primMinusWord,
-	  primMulWord	    :: Word -> Word -> Word
+          primMinusWord,
+          primMulWord       :: Word -> Word -> Word
 primitive primNegateWord    :: Word -> Word
 primitive primIntToWord     :: Int -> Word
 primitive primIntegerToWord :: Integer -> Word
 primitive primMaxWord       :: Word
 primitive primDivWord,
-	  primQuotWord,
-	  primRemWord,
-	  primModWord       :: Word -> Word -> Word
+          primQuotWord,
+          primRemWord,
+          primModWord       :: Word -> Word -> Word
 primitive primQrmWord       :: Word -> Word -> (Word,Word)
 primitive primWordToInt     :: Word -> Int
 primitive primWordToInteger :: Word -> Integer
@@ -2411,10 +2411,10 @@ primitive primEqHandle :: Handle -> Handle -> Bool
 
 instance Show Handle where
     showsPrec _ h = case primGetHandleNumber h of
-	0 -> showString "<stdin>"
-	1 -> showString "<stdout>"
-	2 -> showString "<stderr>"
-	_ -> showString "<handle>"
+        0 -> showString "<stdin>"
+        1 -> showString "<stdout>"
+        2 -> showString "<stderr>"
+        _ -> showString "<handle>"
 
 primitive primGetHandleNumber :: Handle -> Int
 
@@ -2493,12 +2493,12 @@ cupidIORun m =
   exceptionHandler err = report `catchException` reportFailed
    where
     report = do
-	hFlush stdout `catchException` \_ -> return ()
-	hPutChar stderr '\n'
-	hPutStr stderr "Program error: "
-	hPutStr stderr (show err)
-	hPutChar stderr '\n'
-	primExitWith 1
+        hFlush stdout `catchException` \_ -> return ()
+        hPutChar stderr '\n'
+        hPutStr stderr "Program error: "
+        hPutStr stderr (show err)
+        hPutChar stderr '\n'
+        primExitWith 1
     reportFailed (IOException _) = primExitWith 1
     reportFailed e               = exceptionHandler e
 
@@ -2554,7 +2554,7 @@ primPmFlt n x     = fromDouble n == x
 
 primPmNpk        :: Integral a => Int -> a -> Maybe a
 primPmNpk n x     = if n'<=x then Just (x-n') else Nothing
-		    where n' = fromInt n
+                    where n' = fromInt n
 
 primPmSub        :: Integral a => Int -> a -> a
 primPmSub n x     = x - fromInt n

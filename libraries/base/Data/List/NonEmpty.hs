@@ -11,36 +11,36 @@
 -- so the module is meant to be imported qualified.
 
 module Data.List.NonEmpty (
-	NonEmpty(..),
-	-- * Non-empty stream transformations
-	map, intersperse, scanl, scanr, scanl1, scanr1,
-	transpose, sortBy, sortWith, sortOn,
-	-- * Basic functions
-	length, head, tail, last, init, singleton, (<|), cons,
-	uncons, unfoldr, sort, reverse, inits, tails, append, appendList,
-	prependList,
-	-- * Building streams
-	iterate, repeat, cycle, insert, some1,
-	-- * Extracting sublists
-	take, drop, splitAt, takeWhile, dropWhile, span, break,
-	filter, partition, group, groupBy, groupWith, groupAllWith,
-	group1, groupBy1, groupWith1, groupAllWith1,
-	-- * Sublist predicates
-	isPrefixOf,
-	-- * Set operations
-	nub, nubBy,
-	-- * Indexing streams
-	(!!),
-	-- * Zipping and unzipping streams
-	zip, zipWith, unzip,
-	-- * Converting to and from a list
-	fromList, toList, nonEmpty, xor
-	) where
+        NonEmpty(..),
+        -- * Non-empty stream transformations
+        map, intersperse, scanl, scanr, scanl1, scanr1,
+        transpose, sortBy, sortWith, sortOn,
+        -- * Basic functions
+        length, head, tail, last, init, singleton, (<|), cons,
+        uncons, unfoldr, sort, reverse, inits, tails, append, appendList,
+        prependList,
+        -- * Building streams
+        iterate, repeat, cycle, insert, some1,
+        -- * Extracting sublists
+        take, drop, splitAt, takeWhile, dropWhile, span, break,
+        filter, partition, group, groupBy, groupWith, groupAllWith,
+        group1, groupBy1, groupWith1, groupAllWith1,
+        -- * Sublist predicates
+        isPrefixOf,
+        -- * Set operations
+        nub, nubBy,
+        -- * Indexing streams
+        (!!),
+        -- * Zipping and unzipping streams
+        zip, zipWith, unzip,
+        -- * Converting to and from a list
+        fromList, toList, nonEmpty, xor
+        ) where
 
 import Prelude hiding (map, scanl, scanr, scanl1, scanr1, length, head,
-	tail, last, init, reverse, iterate, repeat, cycle, take, drop,
-	splitAt, takeWhile, dropWhile, span, break, filter, (!!), zip,
-	zipWith, unzip)
+        tail, last, init, reverse, iterate, repeat, cycle, take, drop,
+        splitAt, takeWhile, dropWhile, span, break, filter, (!!), zip,
+        zipWith, unzip)
 import qualified Prelude
 import qualified Data.List as List
 import Data.Ord (comparing)
@@ -95,10 +95,10 @@ uncons (a :| as) = (a, nonEmpty as)
 
 unfoldr :: (a -> (b, Maybe a)) -> a -> NonEmpty b
 unfoldr f a = case f a of
-	(b, mc) -> b :| maybe [] go mc
+        (b, mc) -> b :| maybe [] go mc
   where
-	go c = case f c of
-		(d, me) -> d : maybe [] go me
+        go c = case f c of
+                (d, me) -> d : maybe [] go me
 
 sort :: Ord a => NonEmpty a -> NonEmpty a
 sort = lift List.sort
@@ -129,8 +129,8 @@ appendList (x :| xs) ys = x :| xs ++ ys
 
 prependList :: [a] -> NonEmpty a -> NonEmpty a
 prependList ls ne = case ls of
-	[]     -> ne
-	(x:xs) -> x :| xs ++ toList ne
+        []     -> ne
+        (x:xs) -> x :| xs ++ toList ne
 
 -- | Apply a list function to a non-empty list, whose result must not be
 -- empty.
@@ -207,9 +207,9 @@ group = groupBy (==)
 groupBy :: Foldable f => (a -> a -> Bool) -> f a -> [NonEmpty a]
 groupBy eq0 = go eq0 . P.toList
   where
-	go _  [] = []
-	go eq (x : xs) = (x :| ys) : groupBy eq zs
-	  where (ys, zs) = Prelude.span (eq x) xs
+        go _  [] = []
+        go eq (x : xs) = (x :| ys) : groupBy eq zs
+          where (ys, zs) = Prelude.span (eq x) xs
 
 groupWith :: (Foldable f, Eq b) => (a -> b) -> f a -> [NonEmpty a]
 groupWith f = groupBy (\x y -> f x == f y)
@@ -242,9 +242,9 @@ nubBy eq (a :| as) = a :| List.nubBy eq (Prelude.filter (\b -> not (eq a b)) as)
 -- | The element at an index, counting from zero.
 (!!) :: NonEmpty a -> Int -> a
 (!!) (x :| xs) n
-	| n == 0    = x
-	| n > 0     = xs Prelude.!! (n - 1)
-	| otherwise = error "NonEmpty.!! negative index"
+        | n == 0    = x
+        | n > 0     = xs Prelude.!! (n - 1)
+        | otherwise = error "NonEmpty.!! negative index"
 infixl 9 !!
 
 zip :: NonEmpty a -> NonEmpty b -> NonEmpty (a, b)
@@ -260,4 +260,4 @@ unzip xs = (fst <$> xs, snd <$> xs)
 xor :: NonEmpty Bool -> Bool
 xor (x :| xs) = foldr xor' x xs
   where xor' True y  = not y
-	xor' False y = y
+        xor' False y = y

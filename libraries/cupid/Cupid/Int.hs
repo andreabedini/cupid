@@ -3,16 +3,16 @@
 -----------------------------------------------------------------------------
 
 module Cupid.Int
-	( Int8
-	, Int16
-	, Int32
-	, Int64
-	-- plus Eq, Ord, Num, Bounded, Real, Integral, Ix, Enum, Read,
-	--  Show and Bits instances for each of Int8, Int16, Int32 and Int64
-	) where
+        ( Int8
+        , Int16
+        , Int32
+        , Int64
+        -- plus Eq, Ord, Num, Bounded, Real, Integral, Ix, Enum, Read,
+        --  Show and Bits instances for each of Int8, Int16, Int32 and Int64
+        ) where
 
 import Cupid.Prelude ( Int8, Int16, Int32, Int64,
-		      boundedSucc, boundedPred,
+                      boundedSucc, boundedPred,
                       boundedEnumFrom, boundedEnumFromTo,
                       boundedEnumFromThen, boundedEnumFromThenTo )
 import Cupid.Prelude ( Ix(..) )
@@ -259,7 +259,7 @@ integerToI64 x = case x `divMod` 0x100000000 of
 i64ToInteger :: Int64 -> Integer
 i64ToInteger x = case int64ToInt32 x of
     (hi,lo) -> (if lo<0 then toInteger hi+1 else toInteger hi)*0x100000000 +
-	toInteger lo
+        toInteger lo
 
 instance Eq Int64 where
     x == y = int64ToInt32 x == int64ToInt32 y
@@ -307,7 +307,7 @@ instance Enum Int64 where
 
 instance Integral Int64 where
     x `quotRem` y = (fromInteger q, fromInteger r)
-	where (q,r) = toInteger x `quotRem` toInteger y
+        where (q,r) = toInteger x `quotRem` toInteger y
     toInteger     = i64ToInteger
 
 instance FiniteBits Int64 where
@@ -327,12 +327,12 @@ instance Bits Int64 where
 
 liftBinary :: (Int32 -> Int32 -> Int32) -> Int64 -> Int64 -> Int64
 liftBinary op x y = int32ToInt64 (op xhi yhi) (op xlo ylo)
-	where	(xhi,xlo) = int64ToInt32 x
-		(yhi,ylo) = int64ToInt32 y
+        where   (xhi,xlo) = int64ToInt32 x
+                (yhi,ylo) = int64ToInt32 y
 
 liftUnary :: (Int32 -> Int32) -> Int64 -> Int64
 liftUnary op x = int32ToInt64 (op xhi) (op xlo)
-	where	(xhi,xlo) = int64ToInt32 x
+        where   (xhi,xlo) = int64ToInt32 x
 
 rotateSigned :: (Bits a, Ord a) => a -> Int -> a
 rotateSigned x i | i<0 && x<0
@@ -367,8 +367,8 @@ to2 (x,y) = (fromInt x, fromInt y)
 -----------------------------------------------------------------------------
 
 absReal x    | x >= 0    = x
-	     | otherwise = -x
+             | otherwise = -x
 
 signumReal x | x == 0    =  0
-	     | x > 0     =  1
-	     | otherwise = -1
+             | x > 0     =  1
+             | otherwise = -1

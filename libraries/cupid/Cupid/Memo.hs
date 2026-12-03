@@ -4,8 +4,8 @@
 
                             15th September 1999
 
-	                         Byron Cook
-			            OGI
+                                 Byron Cook
+                                    OGI
 
 This Hugs module implements several flavors of memoization functions,
 as described in Haskell Workshop 1997.
