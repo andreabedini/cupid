@@ -233,6 +233,12 @@ set module for evaluating expressions.
 \fIexpr\fP
 evaluate expression.
 .TP
+\fIdefinitions\fP
+define names for the expressions that follow.
+.TP
+.B :{
+start input over several lines, which a line \fB:}\fP ends.
+.TP
 \fB:type\fP \fIexpr\fP
 print type of expression.
 .TP

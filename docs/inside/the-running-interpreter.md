@@ -15,15 +15,18 @@ compiles a module's foreign-import stubs.  `-i` and `--ffi` count only
 before the first file and stay out of `CUPIDFLAGS` and `:set`, where they
 would apply to every file.
 
-`interpreter` in `cupid.c` is the prompt: the loop that reads a line,
+`interpreter` in `cupid.c` is the prompt: the loop that reads an input,
 decides whether it is a command, an expression or a definition, and
-acts.  The parser tells an expression from a definition, and
-`evaluator` in `evaluator.c` evaluates the one and keeps the other.
-`input.c` keeps each definition as the text that was typed and reads
-it again for every later line, which goes inside the definitions it
-uses as a `let`.  Text and not cells, because the names and strings
-read at the prompt are dropped with the rest of its storage before the
-next line.  `edit.c`
+acts.  `consoleInput` in `input.c` reads the whole input before the
+lexer sees any of it: a line, the lines the line editor gives, or a
+`:{ ... :}` block.  The lexer gives what is read at the prompt a layout
+context of its own, as a module's body has.  The parser tells an
+expression from a definition, and `evaluator` in `evaluator.c`
+evaluates the one and keeps the other.  `input.c` keeps each definition
+as the text that was typed and reads it again for every later input,
+which goes inside the definitions it uses as a `let`.  Text and not
+cells, because the names and strings read at the prompt are dropped
+with the rest of its storage before the next input.  `edit.c`
 starts the external editor for `:edit` and `:find`; line editing through
 isocline, in every build but one with `-Dline-editor=none`, is in
 `input.c`, and Tab completion is in `cupid.c`.

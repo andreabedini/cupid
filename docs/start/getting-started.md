@@ -65,8 +65,8 @@ map (flip (*) 2) :: Num a => [a] -> [a]
 Cupid prints the expression back in its own form, so the section `(*2)`
 comes back as `flip (*) 2`.
 
-An expression must fit on one line, but it can have local definitions
-of its own, with `let` or `where`:
+An expression can have local definitions of its own, with `let` or
+`where`:
 
 ```
 Cupid> let n = 10 in sum [1..n]
