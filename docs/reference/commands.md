@@ -15,11 +15,11 @@ prompt.  Without `-i`, a name on the command line is a program to run;
 see [Running cupid](cupid.md).  The prompt names the current module; at
 the start this is the empty module `Cupid`, so the prompt is `Cupid>`.
 
-At the prompt, a line is a Haskell expression, a definition or a
-command.  Commands begin with `:` and are written in full: `:load`, not
-`:l`.  Tab completes a command's name.  A word that is only the start of
-a command is not taken as that command; Cupid names the commands it
-could be:
+At the prompt, the input is a Haskell expression, a definition or a
+command, usually on one line.  Commands begin with `:` and are written
+in full: `:load`, not `:l`.  Tab completes a command's name.  A word
+that is only the start of a command is not taken as that command; Cupid
+names the commands it could be:
 
 ```
 Cupid> :l
@@ -32,11 +32,47 @@ Ctrl-C interrupts a load or an evaluation; Cupid prints
 `{Interrupted!}` and returns to the prompt.  Ctrl-D at the prompt
 leaves the interpreter.
 
+## Input over several lines
+
+An input can span several lines, in two ways:
+
+- In the line editor, at a terminal, Shift-Tab or Ctrl-J starts a new
+  line, and so does Enter after a `\` at the end of a line, which is
+  dropped.  Enter anywhere else submits the whole input.
+- A line that is `:{` starts a block, and a line that is `:}` ends it.
+  The lines between are one input.  This also works when the prompt
+  reads from a pipe.  Ctrl-D on an empty line, or the end of the input,
+  abandons the block.
+
+```
+Cupid> :{
+Cupid| fact :: Integer -> Integer
+Cupid| fact 0 = 1
+Cupid| fact n = n * fact (n - 1)
+Cupid| :}
+Cupid> fact 20
+2432902008176640000
+```
+
+The input follows the layout rule, as the top level of a module does: a
+line that starts in the column of the first line starts a new
+definition, and a line that continues one, or continues an expression,
+is indented further:
+
+```
+Cupid> :{
+Cupid| map (\x -> x * 2)
+Cupid|     [1, 2, 3]
+Cupid| :}
+[2,4,6]
+```
+
 ## Evaluation
 
 ### *expr*
 
-Evaluate a Haskell expression.  The expression must fit on one line.
+Evaluate a Haskell expression, which may span several lines; see
+[Input over several lines](#input-over-several-lines).
 
 The value is converted to a string with `show` and printed:
 
@@ -85,20 +121,23 @@ Cupid> half (fromInteger (fact 5))
 60.0
 ```
 
-A definition must fit on one line; separate the equations of a function
-with `;`.  Start the line with `let` to give a type signature or a
-fixity declaration, since `f :: Int -> Int` on its own is an expression.
+Separate the equations of a function with `;`, or put them on lines of
+their own in one input; see
+[Input over several lines](#input-over-several-lines).  A type signature
+may come first, `f :: Int -> Int; f x = x + 1`, though on its own it is
+an expression.  A fixity declaration, or a signature for several names
+or with `forall`, needs `let`.
 
 Each definition is checked when you type it, and one that fails is not
 kept.  A later definition of a name hides the earlier one, but a
 definition made before it keeps the one it saw, as in GHCi.  So the
-equations of one function must be on the same line: `fact n = ...` on a
-line after `fact 0 = 1` replaces it.
+equations of one function must be in the same input: `fact n = ...`
+typed after `fact 0 = 1` replaces it.
 
 The prompt reads each expression inside the definitions it uses, as if
 they were written `let ... in` round it.  Two things follow:
 
-- A value is not kept from one line to the next: `xs = [1..10^6]` is
+- A value is not kept from one input to the next: `xs = [1..10^6]` is
   built again for every expression that uses `xs`.
 - A variable defined without arguments gets the most general type, as in
   GHCi: after `x = 1`, `x` has type `Num a => a`.  The monomorphism
@@ -331,7 +370,7 @@ are the places where a GHCi habit does not carry over:
 | In GHCi | In Cupid |
 |---|---|
 | `x = 1` or `let x = 1` defines `x` for the session | The same, but only values: no `data`, `class` or `instance`.  `:load`, `:reload` and `:module` forget the definitions, and each expression evaluates afresh the ones it uses.  See [*definition*](#definition) |
-| `:{` and `:}` enter several lines | Not available: an expression must fit on one line |
+| `:{` and `:}` enter several lines | The same.  The line editor also starts a new line with Shift-Tab or Ctrl-J |
 | `it` is the last value | `$$` is the last expression, evaluated again; see [`-r`](options.md#-rstr) |
 | An `IO` action's result is shown unless it is `()` | The result is discarded unless `+I` is set |
 | `import M` at the prompt puts `M` in scope | A syntax error.  `:add M` loads `M` and makes it the current module; to keep your own module's names in scope too, import `M` in your module |
