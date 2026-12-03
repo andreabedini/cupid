@@ -1,7 +1,7 @@
 /* --------------------------------------------------------------------------
  * Type constructor declarations (tycon.c), as the rest of the static
- * analysis sees them.  tyconDefn, setTypeIns, clearTypeIns, fullExpand and
- * hasIOResultType are declared in connect.h.
+ * analysis sees them.  tyconDefn, setTypeIns, clearTypeIns and fullExpand
+ * are declared in connect.h.
  * ------------------------------------------------------------------------*/
 #ifndef __TYCON_H__
 #define __TYCON_H__

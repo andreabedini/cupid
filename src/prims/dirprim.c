@@ -46,7 +46,7 @@ PROTO_PRIM(primSetPermissions);
 PROTO_PRIM(primGetDirContents);
 PROTO_PRIM(primGetModTime);
 
-static struct primitive dirPrimTable[] = {
+static struct cupid_primitive dirPrimTable[] = {
     {"createDirectory", 1 + IOArity, primCreateDirectory},
     {"removeDirectory", 1 + IOArity, primRemoveDirectory},
     {"removeFile", 1 + IOArity, primRemoveFile},
@@ -63,7 +63,7 @@ static struct primitive dirPrimTable[] = {
 
     {0, 0, 0}};
 
-struct primInfo dirPrims = {NULL, dirPrimTable, 0};
+struct cupid_primInfo dirPrims = {NULL, dirPrimTable, 0};
 
 static bool isDirectory(char *);
 

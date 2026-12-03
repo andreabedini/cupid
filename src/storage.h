@@ -13,6 +13,8 @@
 #include "prelude.h"
 #include <limits.h> /* UCHAR_MAX, for the assertions at the end */
 
+#include "HsFFI.h" /* the stack pointer and primitive types stubs share */
+
 /* --------------------------------------------------------------------------
  * Typedefs for main data types:
  * Many of these type names are used to indicate the intended use of a data
@@ -27,7 +29,7 @@ typedef int Addr;               /* address of code         */
 typedef int Cell;               /* general cell value      */
 typedef Cell *Heap;             /* storage of heap         */
 typedef Cell Pair;              /* pair cell               */
-typedef int StackPtr;           /* stack pointer           */
+typedef CupidStackPtr StackPtr; /* stack pointer           */
 typedef Cell Offset;            /* offset/generic variable*/
 typedef int Script;             /* script file number      */
 typedef int Module;             /* module                  */
@@ -37,7 +39,7 @@ typedef Cell Kind;              /* kind expression         */
 typedef Cell Kinds;             /* list of kinds           */
 typedef Cell Constr;            /* constructor expression */
 typedef Cell Name;              /* named value     */
-typedef void (*Prim)(StackPtr); /* primitive function      */
+typedef CupidPrim Prim;         /* primitive function      */
 typedef Cell Class;             /* type class              */
 typedef Cell Inst;              /* instance of type class */
 typedef Cell Triple;            /* triple of cell values  */
@@ -107,30 +109,15 @@ CUPID_inline Syntax mkSyntax(Syntax a, int p) {
  * Primitive functions:
  * ------------------------------------------------------------------------*/
 
-struct primitive { /* entry in table of primitives         */
-    char *ref;     /* primitive reference string           */
-    int arity;     /* primitive function arity     */
-    Prim imp;      /* primitive implementation     */
-};
-
-/* Modules that define new primitive functions may register a Subsystem
- * of lifecycle hooks (connect.h; a null pointer here means it has none)
- * and a (null-terminated) table of primitive functions.
- *
- * They are stored as a linked list - so there are no wired-in limits.
- * A phase's hooks are called in the order the modules were registered, when
- * that phase reaches the controlFuns row of the subsystems table (evaluator.c).
- * Dropping a script unregisters the module its DLL registered.
+/* A module that defines primitives registers a struct cupid_primInfo
+ * (HsFFI.h): its lifecycle hooks and its table of primitives.  The
+ * registered ones are kept in a list, so there are no wired-in limits.  A
+ * phase's hooks are called in the order the modules were registered, when
+ * that phase reaches the controlFuns row of the subsystems table
+ * (evaluator.c).  Dropping a script unregisters the module its DLL
+ * registered.
  */
-struct Subsystem; /* connect.h; storage.h only needs a pointer to it */
-
-struct primInfo {
-    const struct Subsystem *hooks;
-    struct primitive *primFuns;
-    struct primInfo *nextPrimInfo;
-};
-
-extern void registerPrims(struct primInfo *);
+extern void registerPrims(struct cupid_primInfo *);
 extern void installControlFuns(void); /* call every registered module's */
 extern void resetControlFuns(void);   /* hook for the phase named, in   */
 extern void markControlFuns(void);    /* registration order, skipping   */
@@ -590,7 +577,6 @@ extern Name findQualFun(Text, Text);
 extern void addPrim(int, Name, char *, Module, Type);
 extern Name addPrimCfun(Text, int, int, Cell);
 extern int sfunPos(Name, Name);
-extern bool setOldDLLFlag(bool);
 
 /* --------------------------------------------------------------------------
  * Type class values:
@@ -1271,8 +1257,6 @@ typedef void (*CFinalizerEnv)(void *, void *);
 
 extern struct strMallocPtr mallocPtrs[];
 extern Cell newMallocPtr(void *);
-extern Cell mkMallocPtr(void *, CFinalizer);
-extern void freeMallocPtr(Cell);
 extern void incMallocPtrRefCnt(int, int);
 
 extern int mallocPtr_hw;
@@ -1293,8 +1277,6 @@ extern List liveWeakPtrs;
 /* --------------------------------------------------------------------------
  * Foreign Function Interface
  * ------------------------------------------------------------------------*/
-
-#include "HsFFI.h"
 
 extern int part1Int64(HsInt64);
 extern int part2Int64(HsInt64);

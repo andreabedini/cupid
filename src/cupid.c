@@ -292,10 +292,7 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
-    if (!initSystem()) {
-        Printf("%0: failed to initialize, exiting\n", (argv ? argv[0] : ""));
-        return 1;
-    }
+    initSystem();
     installSignalHandlers();
 
     if (mode != PROMPT_MODE)
@@ -1235,7 +1232,7 @@ static void describe(Text t) {
             List fds = cclassRec(cl)->fds;
             char *pre = " | ";
             for (; nonNull(fds); fds = tl(fds)) {
-                Printf(pre);
+                Printf("%s", pre);
                 printFD(stdout, hd(fds));
                 pre = ", ";
             }

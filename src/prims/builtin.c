@@ -286,7 +286,7 @@ PROTO_PRIM(primUnsafePtrToInt);
  * Table of primitive/built-in values:
  * ------------------------------------------------------------------------*/
 
-static struct primitive builtinPrimTable[] = {
+static struct cupid_primitive builtinPrimTable[] = {
     {"fatbar", 2, primFatbar},
     {"fail", 0, primFail},
     {"catchError", 1, primCatchError},
@@ -1456,16 +1456,43 @@ primFun(primUnsafePtrToInt) {
  *
  * The stubs ffi.c generates access Cupid data structures and functions
  * (only) via these functions (which are stored in the virtual function
- * table cupidAPI4).
+ * table cupidAPI).
  *-------------------------------------------------------------------------*/
+
+/* Only C code uses HsFFI.h's range macros, so check here that each names
+ * something C defines, and that the Int and Char ones agree with Cupid */
+static_assert(HS_INT_MIN == -2147483647 - 1 && HS_INT_MAX == 2147483647,
+              "Cupid's Int is 32 bits");
+static_assert(HS_CHAR_MIN == 0 && HS_CHAR_MAX == MAXCHARVAL,
+              "HsChar holds every Char");
+static_assert(HS_BOOL_MIN == HS_BOOL_FALSE && HS_BOOL_MAX == HS_BOOL_TRUE,
+              "HsBool is False or True");
+static_assert(HS_INT64_MIN < HS_INT32_MIN && HS_INT32_MIN < HS_INT16_MIN &&
+                  HS_INT16_MIN < HS_INT8_MIN,
+              "the HsIntN minima");
+static_assert(HS_INT8_MAX < HS_INT16_MAX && HS_INT16_MAX < HS_INT32_MAX &&
+                  HS_INT32_MAX < HS_INT64_MAX,
+              "the HsIntN maxima");
+static_assert(HS_WORD8_MAX < HS_WORD16_MAX && HS_WORD16_MAX < HS_WORD32_MAX &&
+                  HS_WORD32_MAX < HS_WORD64_MAX,
+              "the HsWordN maxima");
+static_assert(HS_FLOAT_RADIX == 2 && HS_FLOAT_DIG > 0 &&
+                  HS_FLOAT_MANT_DIG > 0 && HS_FLOAT_MIN_EXP < 0 &&
+                  HS_FLOAT_MIN_10_EXP < 0 && HS_FLOAT_MAX_EXP > 0 &&
+                  HS_FLOAT_MAX_10_EXP > 0,
+              "the HsFloat ranges");
+static_assert(HS_DOUBLE_DIG > HS_FLOAT_DIG &&
+                  HS_DOUBLE_MANT_DIG > HS_FLOAT_MANT_DIG &&
+                  HS_DOUBLE_MIN_EXP < HS_FLOAT_MIN_EXP &&
+                  HS_DOUBLE_MIN_10_EXP < HS_FLOAT_MIN_10_EXP &&
+                  HS_DOUBLE_MAX_EXP > HS_FLOAT_MAX_EXP &&
+                  HS_DOUBLE_MAX_10_EXP > HS_FLOAT_MAX_10_EXP,
+              "the HsDouble ranges");
 
 static void getUnit(void);
 static HsInt getInt(void);
 static HsWord getWord(void);
-static HsAddr getAddr(void);
-static char getChar4(void);
 static HsChar getChar(void);
-static CupidForeign getForeign(void);
 static HsBool getBool(void);
 static HsInt8 getInt8(void);
 static HsInt16 getInt16(void);
@@ -1477,20 +1504,16 @@ static HsWord32 getWord32(void);
 static HsWord64 getWord64(void);
 static HsPtr getPtr(void);
 static HsFunPtr getFunPtr(void);
-static HsForeignPtr getForeignPtr(void);
-static HsStablePtr getStablePtr4(void);
+static HsStablePtr getStablePtr(void);
 static HsFloat getFloat(void);
 static HsDouble getDouble(void);
 
-static CupidStablePtr getStablePtr(void);
+static CupidStablePtr makeStablePtrArg(void);
 
 static void putInt(HsInt);
 static void putWord(HsWord);
-static void putAddr(HsAddr);
-static void putChar4(char);
 static void putChar(HsChar);
-static void putForeign(CupidForeign, void (*)(void *));
-static void putStablePtr4(HsStablePtr);
+static void putStablePtr(HsStablePtr);
 static void putBool(HsBool);
 static void putInt8(HsInt8);
 static void putInt16(HsInt16);
@@ -1502,11 +1525,10 @@ static void putWord32(HsWord32);
 static void putWord64(HsWord64);
 static void putPtr(HsPtr);
 static void putFunPtr(HsFunPtr);
-static void putForeignPtr(HsForeignPtr);
 static void putFloat(HsFloat);
 static void putDouble(HsDouble);
 
-static void freeStablePtr4(HsStablePtr);
+static void freeHsStablePtr(HsStablePtr);
 
 static void returnIO(CupidStackPtr, int);
 static void returnId(CupidStackPtr, int);
@@ -1526,24 +1548,10 @@ static HsWord getWord(void) {
     checkWord();
     return (unsigned int)whnfInt;
 }
-static HsAddr getAddr(void) {
-    eval(pop());
-    checkPtr();
-    return ptrOf(whnfHead);
-}
-static char getChar4(void) {
-    eval(pop());
-    checkChar();
-    return (char)charOf(whnfHead);
-}
 static HsChar getChar(void) {
     eval(pop());
     checkChar();
     return charOf(whnfHead);
-}
-static CupidForeign getForeign(void) {
-    eval(pop());
-    return derefMP(whnfHead);
 }
 static HsBool getBool(void) {
     eval(pop());
@@ -1599,14 +1607,7 @@ static HsFunPtr getFunPtr(void) {
     return (HsFunPtr)ptrOf(whnfHead);
 }
 
-static HsForeignPtr getForeignPtr(void) {
-    errHead(0);
-    errPrintf("getForeignPtr: not implemented in Cupid");
-    errFail();
-    return 0;
-}
-
-static CupidStablePtr getStablePtr(void) {
+static CupidStablePtr makeStablePtrArg(void) {
     Cell c = mkStablePtr(pop());
     if (isNull(c)) {
         errHead(0);
@@ -1641,19 +1642,10 @@ static void putInt(HsInt x) {
 static void putWord(HsWord x) {
     push(mkInt((int)x));
 }
-static void putAddr(HsAddr x) {
-    push(mkPtr(x));
-}
-static void putChar4(char x) {
-    push(mkChar(x));
-}
 static void putChar(HsChar x) {
     push(mkChar(x));
 }
-static void putForeign(CupidForeign x, void (*f)(CupidForeign)) {
-    push(mkMallocPtr(x, f));
-}
-static void putStablePtr(CupidStablePtr x) {
+static void pushStablePtr(CupidStablePtr x) {
     push(derefStablePtr(x));
 }
 static void putBool(HsBool x) {
@@ -1698,17 +1690,17 @@ static void putFunPtr(HsFunPtr x) {
  * must be boxed with mkInt() on the way out, and evaluated (it may still
  * be an unevaluated thunk) and unboxed with checkInt()/whnfInt on the way
  * in, exactly like every other get()/put() pair here.                    */
-static void putStablePtr4(HsStablePtr x) {
+static void putStablePtr(HsStablePtr x) {
     push(mkInt((CupidStablePtr)(intptr_t)x));
 }
 
-static HsStablePtr getStablePtr4(void) {
+static HsStablePtr getStablePtr(void) {
     eval(pop());
     checkInt();
     return (HsStablePtr)(intptr_t)(CupidStablePtr)whnfInt;
 }
 
-static void freeStablePtr4(HsStablePtr x) {
+static void freeHsStablePtr(HsStablePtr x) {
     if (x)
         freeStablePtr((CupidStablePtr)(intptr_t)x);
 }
@@ -1732,13 +1724,6 @@ static void putDouble(HsDouble x) {
     push(mkDouble(x));
 }
 
-static void putForeignPtr(HsForeignPtr x) {
-    errHead(0);
-    errPrintf("putForeignPtr: not implemented in Cupid");
-    errFail();
-}
-
-/* Return in IO monad */
 static void returnIO(CupidStackPtr root, int n) {
     /* There should be n return values on the top of the stack */
     if (n == 0) {
@@ -1810,7 +1795,7 @@ static int runIO(int n) {
     }
     if (sp != old_sp + 1) {
         errHead(0);
-        errPrintf("runIO: unbalanced stack (%d)", sp - old_sp);
+        errPrintf("runIO: unbalanced stack (%ld)", sp - old_sp);
         errFail();
     }
     if (whnfHead == nameRight) {
@@ -1904,105 +1889,16 @@ primFun(primFreeHFunPtr) {
 }
 
 /* Build virtual function table */
-CupidAPI4 *cupidAPI4(void) {
-    static CupidAPI4 api;
-    static bool initialised = false;
-
-    if (!initialised) {
-
-        /* evaluate next argument */
-        api.getInt = getInt;
-        api.getWord = getWord;
-        api.getAddr = getAddr;
-        api.getFloat = getFloat;
-        api.getDouble = getDouble;
-        api.getChar = getChar4;
-        api.getForeign = getForeign;
-        api.getStablePtr = getStablePtr;
-
-        /* push part of result   */
-        api.putInt = putInt;
-        api.putWord = putWord;
-        api.putAddr = putAddr;
-        api.putFloat = putFloat;
-        api.putDouble = putDouble;
-        api.putChar = putChar4;
-        api.putForeign = putForeign;
-        api.putStablePtr = putStablePtr;
-
-        /* return n values in IO monad or Id monad */
-        api.returnIO = returnIO;
-        api.returnId = returnId;
-        api.runIO = runIO;
-
-        /* free a stable pointer */
-        api.freeStablePtr = freeStablePtr;
-
-        /* register the prim table */
-        api.registerPrims = registerPrims;
-
-        /* garbage collect */
-        api.garbageCollect = garbageCollect;
-
-        /* API3 additions follow */
-        api.lookupName = lookupName;
-        api.ap = apMany;
-        api.getUnit = getUnit;
-        api.mkThunk = mkThunk;
-        api.freeThunk = freeHaskellFunctionPtr;
-        api.getBool = getBool;
-        api.putBool = putBool;
-
-        /* API4 additions follow */
-        api.getInt8 = getInt8;
-        api.getInt16 = getInt16;
-        api.getInt32 = getInt32;
-        api.getInt64 = getInt64;
-        api.getWord8 = getWord8;
-        api.getWord16 = getWord16;
-        api.getWord32 = getWord32;
-        api.getWord64 = getWord64;
-        api.getPtr = getPtr;
-        api.getFunPtr = getFunPtr;
-        api.getForeignPtr = getForeignPtr;
-
-        api.putInt8 = putInt8;
-        api.putInt16 = putInt16;
-        api.putInt32 = putInt32;
-        api.putInt64 = putInt64;
-        api.putWord8 = putWord8;
-        api.putWord16 = putWord16;
-        api.putWord32 = putWord32;
-        api.putWord64 = putWord64;
-        api.putPtr = putPtr;
-        api.putFunPtr = putFunPtr;
-        api.putForeignPtr = putForeignPtr;
-
-        api.makeStablePtr4 = getStablePtr;
-        api.derefStablePtr4 = putStablePtr;
-
-        api.putStablePtr4 = putStablePtr4;
-        api.getStablePtr4 = getStablePtr4;
-        api.freeStablePtr4 = freeStablePtr4;
-
-        api.runId = runId;
-    }
-    return &api;
-}
-
-/* Build virtual function table */
-CupidAPI5 *cupidAPI5(void) {
-    static CupidAPI5 api;
+CupidAPI *cupidAPI(void) {
+    static CupidAPI api;
     static bool initialised = false;
     if (!initialised) {
         api.getBool = getBool;
         api.getInt = getInt;
         api.getWord = getWord;
-        api.getAddr = getAddr;
         api.getFloat = getFloat;
         api.getDouble = getDouble;
         api.getChar = getChar;
-        api.getForeign = getForeign;
         api.getInt8 = getInt8;
         api.getInt16 = getInt16;
         api.getInt32 = getInt32;
@@ -2013,17 +1909,14 @@ CupidAPI5 *cupidAPI5(void) {
         api.getWord64 = getWord64;
         api.getPtr = getPtr;
         api.getFunPtr = getFunPtr;
-        api.getForeignPtr = getForeignPtr;
-        api.getStablePtr4 = getStablePtr4;
+        api.getStablePtr = getStablePtr;
 
         api.putBool = putBool;
         api.putInt = putInt;
         api.putWord = putWord;
-        api.putAddr = putAddr;
         api.putFloat = putFloat;
         api.putDouble = putDouble;
         api.putChar = putChar;
-        api.putForeign = putForeign;
         api.putInt8 = putInt8;
         api.putInt16 = putInt16;
         api.putInt32 = putInt32;
@@ -2034,8 +1927,7 @@ CupidAPI5 *cupidAPI5(void) {
         api.putWord64 = putWord64;
         api.putPtr = putPtr;
         api.putFunPtr = putFunPtr;
-        api.putForeignPtr = putForeignPtr;
-        api.putStablePtr4 = putStablePtr4;
+        api.putStablePtr = putStablePtr;
 
         api.returnIO = returnIO;
         api.runIO = runIO;
@@ -2050,9 +1942,10 @@ CupidAPI5 *cupidAPI5(void) {
         api.mkThunk = mkThunk;
         api.freeThunk = freeHaskellFunctionPtr;
 
-        api.makeStablePtr4 = getStablePtr;
-        api.derefStablePtr4 = putStablePtr;
-        api.freeStablePtr4 = freeStablePtr4;
+        api.makeStablePtr = makeStablePtrArg;
+        api.derefStablePtr = pushStablePtr;
+        api.freeStablePtr = freeHsStablePtr;
+        initialised = true;
     }
     return &api;
 }
@@ -2062,7 +1955,7 @@ void hs_perform_gc(void) {
 }
 
 void hs_free_stable_ptr(HsStablePtr sp) {
-    freeStablePtr4(sp);
+    freeHsStablePtr(sp);
 }
 
 void hs_free_fun_ptr(HsFunPtr fp) {
@@ -2073,7 +1966,7 @@ void hs_free_fun_ptr(HsFunPtr fp) {
  * Built-in control:
  * ------------------------------------------------------------------------*/
 
-static struct primInfo builtinPrims = {NULL, builtinPrimTable, 0};
+static struct cupid_primInfo builtinPrims = {NULL, builtinPrimTable, 0};
 
 /* Register every primitive module, and predefine the primitive and
  * derived names the rest of the interpreter refers to by global; done

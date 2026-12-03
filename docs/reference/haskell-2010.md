@@ -479,9 +479,8 @@ generated stub undefines the `errno` macro before taking its address,
 and glibc's `errno` is a macro.
 
 **`HsFFI.h` is incomplete** (8.7, read from the installed header):
-`HS_FLOAT_ROUND` is spelled `HS_FLOAT_ROUNDS`, and `hs_init`, `hs_exit`
-and `hs_set_argv` are not declared, since nothing can be exported for
-C to call.
+`hs_init`, `hs_exit` and `hs_set_argv` are not declared, since nothing
+can be exported for C to call.
 
 Unspecified: `HsInt` is `int`, matching the 32-bit `Int`.
 

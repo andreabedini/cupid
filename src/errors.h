@@ -34,12 +34,12 @@ typedef struct OutputSink {
 
 extern void setOutputSink(const OutputSink *); /* NULL: the streams again */
 
-extern void cupidPrintf(const char *, ...);
+extern void cupidPrintf(const char *, ...) CUPID_printf(1, 2);
 extern void cupidPutchar(int);
 extern void cupidFlushStdout(void);
 
 extern void cupidFFlush(FILE *);
-extern void cupidFPrintf(FILE *, const char *, ...);
+extern void cupidFPrintf(FILE *, const char *, ...) CUPID_printf(2, 3);
 extern void cupidPutc(int, FILE *);
 
 #define Printf cupidPrintf

@@ -35,7 +35,7 @@ PROTO_PRIM(primIntegerToDouble);
 PROTO_PRIM(primEqInteger);
 PROTO_PRIM(primCmpInteger);
 
-static struct primitive bignumPrimTable[] = {
+static struct cupid_primitive bignumPrimTable[] = {
     {"primFloatRadix", 0, primFloatRadix},
     {"primDoubleRadix", 0, primFloatRadix},
     {"primPlusInteger", 2, primPlusInteger},
@@ -81,7 +81,7 @@ static const Subsystem bignumSubsystem = {
     "bignum", installBignum, resetBignum, NULL, NULL, NULL,
 };
 
-struct primInfo bignumPrims = {&bignumSubsystem, bignumPrimTable, 0};
+struct cupid_primInfo bignumPrims = {&bignumSubsystem, bignumPrimTable, 0};
 
 static int digitsCmp(List, List);
 static Bignum bigAdd(Bignum, Bignum);

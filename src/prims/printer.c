@@ -78,7 +78,7 @@ PROTO_PRIM(primNLPrint);
 PROTO_PRIM(primSPrint);
 PROTO_PRIM(primNSPrint);
 
-static struct primitive printerPrimTable[] = {
+static struct cupid_primitive printerPrimTable[] = {
     {"print", 3, primPrint},
     {"nprint", 3, primNPrint},
     {"lprint", 2, primLPrint},
@@ -92,7 +92,7 @@ static struct primitive printerPrimTable[] = {
     {"primShowsDouble", 3, primBPrint},
     {0, 0, 0}};
 
-struct primInfo printerPrims = {&printerSubsystem, printerPrimTable, 0};
+struct cupid_primInfo printerPrims = {&printerSubsystem, printerPrimTable, 0};
 
 /*-------------------------------------------------------------------------*/
 

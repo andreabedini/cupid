@@ -201,11 +201,7 @@ static char *matchFname(char *s) {
  * comes back has been through fullerExpand, so the caller sees no synonyms
  * and no newtypes; a type that is not a function gives the empty list and
  * itself as the result.  The three foreign declaration checks below all
- * start this way.
- *
- * hasIOResultType in tycon.c has the same loop head but expands only the
- * result, so it cannot share this: expanding the argument types too can
- * raise an error on a polymorphic newtype, which it does not raise today. */
+ * start this way. */
 static List peelArgTypes(Type t, Type *resultTy) {
     List argTys = NIL;
     while (getHead(t) == typeArrow && argCount == 2) {
@@ -521,7 +517,7 @@ void foreignHeader(char *fn) {
     fprintf(out, "#include <stdlib.h>\n");
     fprintf(out, "#include \"HsFFI.h\"\n");
     fprintf(out, "\n");
-    fprintf(out, "static CupidAPI5 *cupid = 0;\n");
+    fprintf(out, "static CupidAPI *cupid = 0;\n");
 }
 
 void foreignFooter(char *fn, Text mn, List is, List es) {
@@ -610,8 +606,8 @@ void foreignFooter(char *fn, Text mn, List is, List es) {
         "DLLEXPORT(int)  CupidAPIVersion(void);\n"
         "#endif\n"
         "DLLEXPORT(int)  CupidAPIVersion() {return (%d);}\n"
-        "DLLEXPORT(void) initModule(CupidAPI5 *);\n"
-        "DLLEXPORT(void) initModule(CupidAPI5 *cupidAPI) {\n"
+        "DLLEXPORT(void) initModule(CupidAPI *);\n"
+        "DLLEXPORT(void) initModule(CupidAPI *cupidAPI) {\n"
         "    cupid = cupidAPI;\n"
         "    cupid->registerPrims(&cupid_prims);\n",
         CUPID_API_VERSION);
@@ -669,7 +665,7 @@ static const struct ffiType ffiTypes[] = {
     {&typeBool, false, "HsBool", "Bool"},
     {&typePtr, true, "HsPtr", "Ptr"},
     {&typeFunPtr, true, "HsFunPtr", "FunPtr"},
-    {&typeStable, true, "HsStablePtr", "StablePtr4"},
+    {&typeStable, true, "HsStablePtr", "StablePtr"},
     {0, false, 0, 0}};
 
 /* The row for t, or 0 if the stub generator cannot marshal it.  getHead is
@@ -987,7 +983,7 @@ void implementForeignImportDynamic(int line, int id, Text e, List argTys,
  *     static HsChar wrapper(CupidStablePtr arg1, HsInt arg2, HsFloat arg3);
  *     {
  *         HsChar res1;
- *         cupid->derefStablePtr4(arg1);                             
+ *         cupid->derefStablePtr(arg1);                             
  *         cupid->putInt(arg2);                             
  *         cupid->putFloat(arg3);
  *         if (cupid->runIO(2)) {
@@ -1000,9 +996,9 @@ void implementForeignImportDynamic(int line, int id, Text e, List argTys,
  *     static void cupidprim_name(CupidStackPtr cupid_root);
  *     static void cupidprim_name(CupidStackPtr cupid_root)
  *     {
- *         CupidStablePtr arg1 = cupid->makeStablePtr4();    
+ *         CupidStablePtr arg1 = cupid->makeStablePtr();    
  *         void* thunk = cupid->mkThunk(&wrapper,arg1);
- *         cupid->putAddr(thunk);
+ *         cupid->putPtr(thunk);
  *         cupid->returnIO(cupid_root,1);
  *     }
  */
@@ -1020,7 +1016,7 @@ void implementForeignImportWrapper(int line, int id, Text e, List argTys,
     ffiDeclare(line, resultTy, "res", 1);
 
     /* Push function pointer and arguments */
-    fprintf(out, "    cupid->derefStablePtr4(fun1);\n");
+    fprintf(out, "    cupid->derefStablePtr(fun1);\n");
     ffiPutList(line, argTys, "arg");
 
     /* Make the call and check for uncaught exception */
@@ -1042,10 +1038,10 @@ void implementForeignImportWrapper(int line, int id, Text e, List argTys,
     ffiPrimHeader(e, id);
     fprintf(out,
             "{\n"
-            "    CupidStablePtr arg1 = cupid->makeStablePtr4();\n"
+            "    CupidStablePtr arg1 = cupid->makeStablePtr();\n"
             "    void* thunk = cupid->mkThunk((HsFunPtr)%s,arg1);\n",
             textToStr(e));
-    fprintf(out, "    cupid->putAddr(thunk);\n"
+    fprintf(out, "    cupid->putPtr(thunk);\n"
                  "    cupid->returnIO(cupid_root,1);\n"
                  "}\n");
 }

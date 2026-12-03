@@ -209,19 +209,9 @@ extern bool preludeLoaded;           /* true => prelude has been loaded */
  * Function prototypes etc...
  * ------------------------------------------------------------------------*/
 
-/* The hooks a subsystem offers to the interpreter's lifecycle; a null
- * hook means the subsystem has nothing to do in that phase.  The mark
- * hook is named gcMark, not mark: storage.h's `mark(v)` macro expands
- * any token sequence "mark(" it sees, plain struct-member access
- * included, so a field literally called `mark` cannot be called. */
-typedef struct Subsystem {
-    const char *name;
-    void (*install)(void); /* once, before the Prelude is read */
-    void (*reset)(void);   /* before each script load or evaluation */
-    void (*gcMark)(void);  /* garbage collection: mark structured data */
-    void (*atExit)(void);  /* before exit() */
-    void (*onBreak)(void); /* after an interrupt */
-} Subsystem;
+/* The lifecycle hooks of a subsystem of the interpreter, the same record a
+ * module of primitives registers (HsFFI.h) */
+typedef cupid_subsystem Subsystem;
 
 /* cupid.c exports: */
 extern void shutdownCupid(void);
@@ -269,7 +259,6 @@ extern void ambigError(int, char *, Cell, Type);
 extern void classDefn(int, Cell, List, List);
 extern void instDefn(int, Cell, Cell);
 extern void addTupInst(Class, int);
-extern bool hasIOResultType(Type);
 extern List oclose(List, List);
 extern List zonkTyvarsIn(Type, List);
 extern Type zonkTyvar(int);
