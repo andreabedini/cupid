@@ -13,6 +13,22 @@ Options start at their defaults and are then read, in this order, from:
 Later settings override earlier ones.  Most options can also be
 changed while the interpreter is running with the `:set` command.
 
+A word that begins with `+` or `-` but names no option, such as
+`--bogus` or `-Z`, is an error on the command line, and so is an
+option whose value cannot be used, such as `-hx`, `-c0`, or a `-P`
+path that does not reach the `Prelude`.  `cupid` says which word it
+was on standard error and exits with status 2 before it does anything
+else:
+
+```
+cupid: -hx: a number was expected
+Run cupid --help for the usage and options.
+```
+
+In `CUPIDFLAGS` or after `:set` such a word gives a warning on
+standard error and has no effect, and the other options still apply.
+A word that begins with `--` is never taken apart into toggles.
+
 The mode flags `-i` and `--ffi` are not options in this sense: they are
 read from the command line only, as described in
 [Running cupid](cupid.md).
@@ -50,7 +66,8 @@ overlapping instances, which need `+o` (or `+O`).
 ### `-c`*num*
 
 The constraint cutoff in the type checker.  Default: 40.  Range: 1 to
-1024; a value outside it is ignored without a message.  With flexible
+1024; a value outside it is a mistake, as described in
+[Where options come from](#where-options-come-from).  With flexible
 contexts and instances, constraint checking need not terminate; Cupid
 gives up when the depth reaches this limit.
 Hitting it usually means the type checker would not have terminated.
@@ -301,10 +318,11 @@ built with `-Dprofiling=true`.
 ## Obsolete options
 
 `+98`, `-98`, `-e`, `-f`, `-N`, `-W`, `-G` and `+L` from older
-releases are accepted with a message and ignored.  `+H`, `+R` and `+l`
-from the 2006 release are now unknown toggles, which give a warning:
-here documents are gone, root optimisation is always on, and only a
-`.lhs` file is literate.
+releases are accepted with a warning on standard error and ignored,
+on the command line too.
+`+H`, `+R` and `+l` from the 2006 release are now unknown toggles: here
+documents are gone, root optimisation is always on, and only a `.lhs`
+file is literate.
 
 ## See also
 

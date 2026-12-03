@@ -57,7 +57,7 @@ char *getLastEdit(int *pLastLine) {
  * Setting of command line options:
  * ------------------------------------------------------------------------*/
 
-static void toggleSet(Char, bool);
+static bool toggleSet(Char, bool);
 static void togglesIn(bool);
 
 struct options toggle[] =
@@ -98,15 +98,15 @@ void setOptions(void) {
     }
 }
 
-/* Set command line toggle */
-static void toggleSet(Char c, bool state) {
+/* Set command line toggle; false if there is no toggle c */
+static bool toggleSet(Char c, bool state) {
     int i;
     for (i = 0; toggle[i].c; ++i)
         if (toggle[i].c == c) {
             *toggle[i].flag = state;
-            return;
+            return true;
         }
-    Printf("Warning: unknown toggle `%c'; ignoring.\n", c);
+    return false;
 }
 
 /* Print current list of toggles in given state */
@@ -124,8 +124,8 @@ static void togglesIn(bool state) {
         Putchar(' ');
 }
 
-/* Print information about command line settings */
-void optionInfo(void) {
+/* Print the options and what they do: for :set and for cupid --help */
+void optionList(void) {
     static char *fmts = "%-5s%s\n";
     static char *fmtc = "%-5c%s\n";
     int i;
@@ -144,11 +144,16 @@ void optionInfo(void) {
     Printf(fmts, "Estr", "Use editor setting given by str");
     Printf(fmts, "cnum", "Set constraint cutoff limit");
     Printf(fmts, "Fstr", "Set preprocessor filter to str");
+    Printf(fmts, "Xstr", "Read str as more options (for #! lines)");
 #if PROFILING
     Printf(fmts, "dnum",
            "Gather profiling statistics every <num> reductions\n");
 #endif
+}
 
+/* Print information about command line settings */
+void optionInfo(void) {
+    optionList();
     Printf("\nCurrent settings: ");
     togglesIn(true);
     togglesIn(false);
@@ -285,8 +290,16 @@ static char *optWord(struct optScan *sc) {
     return sc->word;
 }
 
+static bool readOptionsIn(char *, bool);
+static bool processOptionIn(char *, bool);
+
 /* Read options from string */
 bool readOptions2(char *options) {
+    return readOptionsIn(options, false);
+}
+
+/* Read options from string; strict as for processOptionIn() */
+static bool readOptionsIn(char *options, bool strict) {
     struct optScan sc;
     char *s;
     bool ok = true;
@@ -303,15 +316,90 @@ bool readOptions2(char *options) {
         sc.rest = options;
         optSkip(&sc); /* prime the scan with the first character */
         while (ok && (s = optWord(&sc)) != 0)
-            if (*s && !processOption(s))
+            if (*s && !processOptionIn(s, strict))
                 ok = false;
         free(sc.word);
     }
     return ok;
 }
 
+/* --------------------------------------------------------------------------
+ * Options that cannot be used:
+ *
+ * A word on cupid's command line that looks like an option but names none
+ * is an error, and cupid stops before it does anything else.  Otherwise a
+ * mistyped option would be taken apart into toggles: --bogus would warn
+ * about - and b, then turn off o, g, u and s.  In CUPIDFLAGS or after :set
+ * the same word gives a warning, and the other options still apply.
+ *
+ * These messages, like the other complaints about options below, go to
+ * the standard error.  The standard output is flushed first, so that a
+ * message comes after the prompt it answers when both go to one pipe.
+ * ------------------------------------------------------------------------*/
+
+/* End cupid over a mistake on its command line: say what it is, point to
+ * cupid --help, and exit with status 2, which tells it apart from a
+ * program that failed to load (1).  A program's own exitWith can still
+ * give 2.  The message goes straight to the standard error, past any
+ * output sink, as it is about how cupid was started. */
+void commandLineError(const char *fmt, ...) {
+    va_list ap;
+
+    FlushStdout();
+    fflush(stdout);
+    fputs("cupid: ", stderr);
+    va_start(ap, fmt);
+    vfprintf(stderr, fmt, ap);
+    va_end(ap);
+    fputs("\nRun cupid --help for the usage and options.\n", stderr);
+    fflush(stderr);
+    exit(2);
+}
+
+/* word names no option: c is the toggle in it that does not exist, or 0
+ * if word is not an option at all */
+static void unknownOption(const char *word, char c, bool strict) {
+    FlushStdout();
+    if (strict) {
+        if (c)
+            commandLineError("unknown toggle `%c' in %s", c, word);
+        commandLineError("unknown option %s", word);
+    }
+    if (c)
+        FPrintf(stderr, "Warning: unknown toggle `%c'; ignoring.\n", c);
+    else
+        FPrintf(stderr, "Warning: unknown option %s; ignoring.\n", word);
+    FFlush(stderr);
+}
+
+/* The option word cannot be used, for the reason why: an error that ends
+ * cupid if strict is true, and otherwise a warning, after which the word
+ * has no effect */
+static void badOption(const char *word, const char *why, bool strict) {
+    if (strict)
+        commandLineError("%s: %s", word, why);
+    FlushStdout();
+    FPrintf(stderr, "Warning: %s: %s; ignoring it.\n", word, why);
+    FFlush(stderr);
+}
+
+static bool optionNumber(const char *, const char *, bool, int *);
+
 /* Process string s for options, return false if none found. */
 bool processOption(char *s) {
+    return processOptionIn(s, false);
+}
+
+/* Process s, a word of cupid's command line, as processOption() does, but
+ * end cupid with a message if s looks like an option and is not one. */
+bool processCommandLineOption(char *s) {
+    return processOptionIn(s, true);
+}
+
+/* Process string s for options, return false if none found.  An unknown
+ * option ends cupid if strict is true, and gives a warning if not. */
+static bool processOptionIn(char *s, bool strict) {
+    char *word = s;
     bool state;
 
     if (s[0] == '-')
@@ -320,6 +408,12 @@ bool processOption(char *s) {
         state = true;
     else
         return false;
+
+    /* There are no long options here, and a sign alone sets nothing */
+    if ((s[0] == '-' && s[1] == '-') || s[1] == '\0') {
+        unknownOption(word, 0, strict);
+        return true;
+    }
 
     while (*++s)
         switch (*s) {
@@ -341,7 +435,9 @@ bool processOption(char *s) {
 
 #if PROFILING
         case 'd': { /* random choice of letter - ADR   */
-            int i = argToInt(s + 1);
+            int i;
+            if (!optionNumber(word, s + 1, strict, &i))
+                return true;
             if (i > 0) {
                 profiling = true;
                 profInterval = i;
@@ -371,12 +467,11 @@ bool processOption(char *s) {
             prelLoc = findMPathname(STD_PRELUDE);
             /* prelLoc points to static storage, don't free. */
             if (!prelLoc) {
-                Printf(
-                    "ERROR: unable to locate Prelude along new path: \"%s\" - ignoring it.\n",
-                    cupidPath);
                 if (cupidPath)
                     free(cupidPath);
                 cupidPath = savedPath;
+                badOption(word, "the Prelude is not on this search path",
+                          strict);
             } else {
                 if (savedPath)
                     free(savedPath);
@@ -391,11 +486,9 @@ bool processOption(char *s) {
             else
                 cupidSuffixes = substPath(s + 1, cupidSuffixes);
             if (!findMPathname(STD_PRELUDE)) {
-                Printf(
-                    "ERROR: unable to locate Prelude with new suffix list: \"%s\" - ignoring it.\n",
-                    cupidSuffixes);
                 free(cupidSuffixes);
                 cupidSuffixes = saveSuffixes;
+                badOption(word, "no Prelude file has these suffixes", strict);
             } else {
                 free(saveSuffixes);
             }
@@ -420,16 +513,23 @@ bool processOption(char *s) {
 
             /* re-parse options (useful with #!) */
         case 'X':
-            return readOptions2(s + 1);
+            return readOptionsIn(s + 1, strict);
 
-        case 'h':
-            setHeapSize(s + 1);
+        case 'h': {
+            int n;
+            if (optionNumber(word, s + 1, strict, &n))
+                setHeapSize(n);
+        }
             return true;
 
         case 'c': {
-            int cutcand = argToInt(s + 1);
+            int cutcand;
+            if (!optionNumber(word, s + 1, strict, &cutcand))
+                return true;
             if (cutcand >= 1 && cutcand <= 1024)
                 cutoff = cutcand;
+            else
+                badOption(word, "the cutoff must be from 1 to 1024", strict);
         }
             return true;
 
@@ -440,23 +540,28 @@ bool processOption(char *s) {
         case 'N':
         case 'W':
         case 'G':
-            Printf("ERROR: ignoring obsolete %c%c option.\n", state ? '+' : '-',
-                   *s);
+            FlushStdout();
+            FPrintf(stderr, "Warning: ignoring obsolete %c%c option.\n",
+                    state ? '+' : '-', *s);
             return true;
 
         case 'L':
-            Printf(
-                "ERROR: +L is no longer supported for cupid --ffi - put the argument (without +L) *after* the module - ignoring it.\n");
+            FlushStdout();
+            FPrintf(
+                stderr,
+                "Warning: +L is no longer supported for cupid --ffi - put the argument (without +L) *after* the module - ignoring it.\n");
             return true;
 
         default:
             if (strcmp("98", s) == 0) {
                 /* the extensions are always enabled */
-                Printf("ERROR: ignoring obsolete %c98 option.\n",
-                       state ? '+' : '-');
+                FlushStdout();
+                FPrintf(stderr, "Warning: ignoring obsolete %c98 option.\n",
+                        state ? '+' : '-');
                 return true;
             }
-            toggleSet(*s, state);
+            if (!toggleSet(*s, state))
+                unknownOption(word, *s, strict);
             break;
         }
     return true;
@@ -467,84 +572,72 @@ bool isOption(char *s) {
     return (s && (s[0] == '-' || s[0] == '+'));
 }
 
-void setHeapSize(char *s) {
-    if (s) {
-        hpSize = argToInt(s);
-        if (hpSize < MINIMUMHEAP)
-            hpSize = MINIMUMHEAP;
-        else if (MAXIMUMHEAP && hpSize > MAXIMUMHEAP)
-            hpSize = MAXIMUMHEAP;
-        if (heapBuilt() && hpSize != heapSize) {
-            FPrintf(stderr, "Cannot change heap size\n");
-            FFlush(stderr);
-        } else {
-            heapSize = hpSize;
-        }
+void setHeapSize(int n) {
+    hpSize = n;
+    if (hpSize < MINIMUMHEAP)
+        hpSize = MINIMUMHEAP;
+    else if (MAXIMUMHEAP && hpSize > MAXIMUMHEAP)
+        hpSize = MAXIMUMHEAP;
+    if (heapBuilt() && hpSize != heapSize) {
+        FPrintf(stderr, "Cannot change heap size\n");
+        FFlush(stderr);
+    } else {
+        heapSize = hpSize;
     }
 }
 
-/* Read integer from argument str */
-int argToInt(char *s) {
-    int n = 0;
-    char *t = s;
+/* Read the number s, the value in the option word, into *n.  It may end
+ * in one of the multipliers k, M and G, in either case.  If it is not a
+ * number, report that with badOption() and return false. */
+static bool optionNumber(const char *word, const char *s, bool strict, int *n) {
+    int value = 0, scale = 1;
 
-    if (*s == '\0' || !isascii(*s) || !isdigit(*s)) {
-        errHead(0);
-        errPrintf("Missing integer in option setting \"%s\"", t);
-        errFail();
+    if (!isascii(*s) || !isdigit((unsigned char)*s)) {
+        badOption(word, "a number was expected", strict);
+        return false;
     }
-
     do {
-        int d = (*s++) - '0';
-        if (n > ((MAXPOSINT - d) / 10)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
+        int d = *s++ - '0';
+        if (value > (MAXPOSINT - d) / 10) {
+            badOption(word, "the number is too large", strict);
+            return false;
         }
-        n = 10 * n + d;
-    } while (isascii(*s) && isdigit(*s));
+        value = 10 * value + d;
+    } while (isascii(*s) && isdigit((unsigned char)*s));
 
-    if (*s == 'K' || *s == 'k') {
-        if (n > (MAXPOSINT / 1000)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
-        }
-        n *= 1000;
-        s++;
-    }
-
+    switch (*s) {
+    case 'k':
+    case 'K':
+        scale = 1000;
+        ++s;
+        break;
 #if MAXPOSINT > 1000000 /* waste of time on 16 bit systems */
-    if (*s == 'M' || *s == 'm') {
-        if (n > (MAXPOSINT / 1000000)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
-        }
-        n *= 1000000;
-        s++;
-    }
+    case 'm':
+    case 'M':
+        scale = 1000000;
+        ++s;
+        break;
 #endif
-
 #if MAXPOSINT > 1000000000
-    if (*s == 'G' || *s == 'g') {
-        if (n > (MAXPOSINT / 1000000000)) {
-            errHead(0);
-            errPrintf("Option setting \"%s\" is too large", t);
-            errFail();
-        }
-        n *= 1000000000;
-        s++;
-    }
+    case 'g':
+    case 'G':
+        scale = 1000000000;
+        ++s;
+        break;
 #endif
-
-    if (*s != '\0') {
-        errHead(0);
-        errPrintf("Unwanted characters after option setting \"%s\"", t);
-        errFail();
+    default: /* no multiplier */
+        break;
     }
-
-    return n;
+    if (*s != '\0') {
+        badOption(word, "the number is followed by something else", strict);
+        return false;
+    }
+    if (value > MAXPOSINT / scale) {
+        badOption(word, "the number is too large", strict);
+        return false;
+    }
+    *n = value * scale;
+    return true;
 }
 
 /* --------------------------------------------------------------------------
@@ -555,10 +648,9 @@ void processOptionVector(int argc, char *argv[]) {
 
     for (i = 1; i < argc; ++i) { /* process command line arguments  */
         if (argv[i] && argv[i][0]) {
-            /* Willfully ignore the bool returned by processOption();
-           * non-options (i.e., scripts) will be handled later on.
-           */
-            processOption(argv[i]);
+            /* Willfully ignore the bool returned: non-options (i.e.,
+             * scripts) will be handled later on. */
+            processCommandLineOption(argv[i]);
         }
     }
 }

@@ -1020,7 +1020,9 @@ static sigProto(panic);
  * A signal sent to ask the process to stop is not unexpected and is not
  * reported. */
 static sigHandler(panic) {
-    static const char msg[] = "\nUnexpected signal\n";
+    static const char msg[] =
+        "\ncupid: crashed on an unexpected signal.  This is a bug in Cupid;"
+        " please report it at " CUPID_ISSUES "\n";
     int savedErrno = errno;
 
 #if HAVE_TERMIOS_H

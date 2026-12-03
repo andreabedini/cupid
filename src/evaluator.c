@@ -132,11 +132,22 @@ int runProgram(Module m) {
     return exitCode;
 }
 
-/* Evaluate expr and print value */
-void evaluator(Module m) {
+/* After cupidIORun has given Left n, with n on the stack: n */
+static int exitCodeOnStack(void) {
+    Cell temp;
+
+    if (nonNull(temp = evalWithNoError(pop())))
+        abandon("Program execution", temp);
+    return whnfInt;
+}
+
+/* Evaluate expr and print value; return the exit code it asked for, 1
+ * after an uncaught exception and 0 when it ran to the end */
+int evaluator(Module m) {
     Type type, bd, t;
     Kinds ks = NIL;
     Cell temp = NIL;
+    int exitCode = 0;
 
     type = typeInputExpr(m);
     if (isPolyType(type)) {
@@ -221,17 +232,21 @@ void evaluator(Module m) {
         if (nonNull(temp = evalWithNoError(pop()))) {
             abandon("Program execution", temp);
         }
-        drop();
         if (whnfHead == nameRight) {
+            drop();
             Printf(" :: ");
             printType(stdout, pop());
-        }
+        } else
+            exitCode = exitCodeOnStack();
     } else {
         if (nonNull(temp = evalWithNoError(pop()))) {
             abandon("Program execution", temp);
         }
+        if (whnfHead == nameLeft)
+            exitCode = exitCodeOnStack();
     }
     stopAnyPrinting();
+    return exitCode;
 }
 
 /* --------------------------------------------------------------------------

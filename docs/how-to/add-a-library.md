@@ -64,7 +64,7 @@ My.Module>
 
 ## Troubleshooting
 
-### `unable to locate Prelude along new path`
+### `the Prelude is not on this search path`
 
 **Cause**: a `-P` argument without a leading `:` replaced the whole
 path, and the new path does not reach the Cupid libraries.

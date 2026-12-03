@@ -12,8 +12,12 @@
  * Functions for processing and displaying Cupid options:
  * ------------------------------------------------------------------------*/
 extern bool processOption(char *);
+extern bool processCommandLineOption(char *);
+extern void commandLineError(const char *, ...) CUPID_noreturn
+    CUPID_printf(1, 2);
 extern void readOptions(char *, bool);
 extern bool readOptions2(char *);
+extern void optionList(void);
 extern void optionInfo(void);
 extern bool isOption(char *);
 extern void setOptions(void);
@@ -22,8 +26,7 @@ extern void readOptionSettings(void);
 
 extern void setLastEdit(char *, int);
 extern char *getLastEdit(int *);
-extern int argToInt(char *);
-extern void setHeapSize(char *);
+extern void setHeapSize(int);
 
 /* --------------------------------------------------------------------------
  * Interpreter flags and options:

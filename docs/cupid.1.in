@@ -38,6 +38,10 @@ cupid \- Cupid, a Haskell interpreter
 [
 .I compiler_argument
 ] ...
+.br
+.B cupid \-\-help
+.br
+.B cupid \-\-version
 .SH DESCRIPTION
 Cupid is an interpreter for Haskell, a standard non-strict functional
 programming language.  Cupid implements Haskell 2010 with the
@@ -62,12 +66,29 @@ running \fBmain\fP.
 With \fB\-\-ffi\fP, it compiles the C stubs for the foreign imports of the
 \fIfile\fP (see \fBC INTERFACE\fP).
 The file is the first argument that does not begin with \fB+\fP or
-\fB\-\fP, and \fB\-i\fP and \fB\-\-ffi\fP are recognised only before
-it.
+\fB\-\fP, or the argument after \fB\-\-\fP, which ends the options;
+\fB\-i\fP and \fB\-\-ffi\fP are recognised only before it.
 They are read from the command line only, not from \fBCUPIDFLAGS\fP or
 \fB:set\fP, and cannot be used together.
+With \fB\-\-help\fP, or \fB\-h\fP on its own, it prints a summary of its
+usage and options and exits; with \fB\-\-version\fP it prints its version
+and exits.
+When a file is run, these count only before it, as the arguments after
+it are the program's.
 When it is given no file, \fIcupid\fP also reads commands from its
-standard input if that is not a terminal.
+standard input if that is not a terminal, and then exits with status 1
+if any of them failed: an error, an unknown command, or an expression
+that raised an exception or called \fBexitWith\fP with a failure.
+.PP
+An argument for the interpreter that begins with \fB+\fP or \fB\-\fP but
+names no option is an error, as are an option whose value cannot be
+used (\fB\-hx\fP, \fB\-c0\fP, a \fB\-P\fP path without the Prelude),
+\fB\-i\fP with \fB\-\-ffi\fP,
+\fB\-\-ffi\fP with no file, and \fB\-\fP on its own, as \fIcupid\fP does
+not read a program from standard input: \fIcupid\fP says what is wrong
+and exits with status 2 before it loads anything.
+In \fBCUPIDFLAGS\fP or after \fB:set\fP it gives a warning and is
+ignored.
 .PP
 Each Haskell module is stored in a separate file.
 When loading a module \fIname\fP, \fICupid\fP replaces each `\fB.\fP'
@@ -264,10 +285,9 @@ print Cupid version.
 .B :quit
 exit Cupid interpreter.
 .PP
-Any command may be abbreviated to \fB:\fIc\fR where
-\fIc\fP is the first character in the full name,
-except \fB:main\fP and \fB:show\fP, because \fB:m\fP means \fB:module\fP
-and \fB:s\fP means \fB:set\fP.
+Commands are written in full; Tab completes a command's name.
+A word that is only the start of a command, such as \fB:l\fP, is not
+taken as that command: \fICupid\fP names the commands it could be.
 On most systems, you can also
 exit from \fICupid\fP by typing the end-of-file character (^D).
 .PP
@@ -302,8 +322,11 @@ Any arguments given on the command line will be available through
 .BR getArgs ,
 and the name of the file through
 .BR getProgName .
+An exception that \fBmain\fP does not catch is printed on standard error
+after \fBProgram error:\fP.
 The exit status is 0 when \fBmain\fP completes, 1 when the file cannot be
-loaded or \fBmain\fP raises an error, and \fIn\fP when \fBmain\fP calls
+loaded or \fBmain\fP raises an error, 2 for a mistake on the command
+line, and \fIn\fP when \fBmain\fP calls
 \fBexitWith (ExitFailure \fIn\fB)\fR.
 .LP
 On Linux, \fB#!\fP passes only one argument to \fIcupid\fP.

@@ -16,10 +16,17 @@ see [Running cupid](cupid.md).  The prompt names the current module; at
 the start this is the empty module `Cupid`, so the prompt is `Cupid>`.
 
 At the prompt, a line is either a Haskell expression or a command.
-Commands begin with `:` and may be abbreviated to their first letter:
-`:l` for `:load`, `:t` for `:type`, and so on.  Where two commands
-share a first letter, the one listed first in `:help` wins: `:m` is
-`:module` and `:s` is `:set`, so write `:main` and `:show` in full.
+Commands begin with `:` and are written in full: `:load`, not `:l`.
+Tab completes a command's name.  A word that is only the start of a
+command is not taken as that command; Cupid names the commands it
+could be:
+
+```
+Cupid> :l
+Unknown command :l; did you mean :load?
+```
+
+`:?` and `:also` are other names for `:help` and `:add`.
 
 Ctrl-C interrupts a load or an evaluation; Cupid prints
 `{Interrupted!}` and returns to the prompt.  Ctrl-D at the prompt

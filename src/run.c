@@ -58,21 +58,32 @@ static void captureWrite(void *ctx, const char *text, size_t len) {
 
 static const OutputSink captureSink = {captureWrite, NULL, NULL};
 
+/* Show the captured messages, which say what went wrong and where,
+ * without the blank lines the prompt puts around them. */
 static void reportError(void) {
+    const char *text = captured.text;
+    size_t len = captured.len;
+
     normalTerminal();
-    fprintf(stderr, "%s: Error occurred\n", progName);
-    fprintf(stderr, "%s\n", captured.len > 0 ? captured.text : "");
-    fprintf(stderr, "\n");
+    while (len > 0 && *text == '\n')
+        ++text, --len;
+    while (len > 0 && (text[len - 1] == '\n' || text[len - 1] == ' '))
+        --len;
+    if (len == 0)
+        fprintf(stderr, "%s: the file could not be loaded\n", progName);
+    else
+        fprintf(stderr, "%.*s\n", (int)len, text);
     fflush(stderr);
 }
 
-static void usageError(const char *message, char *arg) {
+/* The file loaded but cannot be run */
+static void runError(const char *message, char *arg) {
     fprintf(stderr, "%s: %s%s\n", progName, message, arg ? arg : "");
     fflush(stderr);
     exit(1);
 }
 
-int runFile(int argc, char *argv[], bool ffi) {
+int runFile(int argc, char *argv[], int plain, bool ffi) {
     int exitCode = 0;
     int i;
 
@@ -88,15 +99,14 @@ int runFile(int argc, char *argv[], bool ffi) {
 
     /* The options come before the module name; everything after it belongs
      * to the program, or, with --ffi, to the C compiler.              */
-    for (i = 1; i < argc && argv[i] && (argv[i][0] == '+' || argv[i][0] == '-');
-         ++i)
-        if (!processOption(argv[i]))
-            usageError("unrecognised option ", argv[i]);
-    argv += i;
-    argc -= i;
+    for (i = 1; i < plain; ++i)
+        if (!processCommandLineOption(argv[i]))
+            commandLineError("unknown option %s", argv[i]);
+    argv += plain;
+    argc -= plain;
 
-    if (argc < 1)
-        usageError("missing file argument", 0);
+    if (argc < 1) /* chooseMode() has seen to it that there is a file */
+        commandLineError("no file to run");
 
     setOutputSink(&captureSink);
     if (!loadPrelude()) {
@@ -115,7 +125,7 @@ int runFile(int argc, char *argv[], bool ffi) {
     if (!ffi) {
         Module main = findModule(findText("Main"));
         if (isNull(main))
-            usageError(
+            runError(
                 "can't find \"Main\" module; to load the file at the prompt instead, use cupid -i ",
                 argv[0]);
         setCupidArgs(argc, argv); /* what getArgs returns */

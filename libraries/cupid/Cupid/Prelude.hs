@@ -2298,6 +2298,7 @@ primitive hGetContents :: Handle -> IO String
 primitive hGetChar    :: Handle -> IO Char
 primitive hPutChar    :: Handle -> Char -> IO ()
 primitive hPutStr     :: Handle -> String -> IO ()
+primitive hFlush      :: Handle -> IO ()  -- not exported; Cupid.IO has it
 
 instance Functor IO where
     fmap f x = x `primbindIO` (primretIO . f)
@@ -2487,10 +2488,14 @@ cupidIORun m =
   exceptionHandler :: Exception -> IO a
   exceptionHandler (ExitException ExitSuccess) = primExitWith 0
   exceptionHandler (ExitException (ExitFailure n)) = primExitWith n
+  -- The report goes to stderr, after what the program wrote to stdout, so
+  -- that it does not end up in a file or pipe meant for the output.
   exceptionHandler err = runAndShowError $ do
-	putChar '\n'
-	putStr "Program error: "
-	putStrLn (show err)
+	hFlush stdout `catchException` \_ -> return ()
+	hPutChar stderr '\n'
+	hPutStr stderr "Program error: "
+	hPutStr stderr (show err)
+	hPutChar stderr '\n'
 	primExitWith 1
 
 basicIORun :: IO a -> IOFinished a

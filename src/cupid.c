@@ -30,7 +30,7 @@
 
 #include <stdio.h>
 
-static void interpreter(int, char *[]);
+static void interpreter(int, char *[], int);
 static void initInterpreter(void);
 static void menu(void);
 static void guidance(void);
@@ -51,7 +51,8 @@ static void describe(Text);
 static void listNames(void);
 static void expandPath(char *, char *, unsigned int);
 static void browse(void);
-static void initialize(int, char *[]);
+static void initialize(int, char *[], int);
+static void printBanner(void);
 static void clearEvalModule(void);
 #if USE_ISOCLINE
 static void completeInput(ic_completion_env_t *, const char *);
@@ -62,12 +63,17 @@ static void highlightInput(ic_highlight_env_t *, const char *, void *);
  * Local data areas:
  * ------------------------------------------------------------------------*/
 static Text evalModule = 0;             /* Name of module we eval exprs in */
+static bool commandFailed = false;      /* a command at the prompt failed  */
 static char *defaultArgv[] = {"Cupid"}; /* program name */
 
 /* --------------------------------------------------------------------------
  * UI interpreter initialization:
  * ------------------------------------------------------------------------*/
-static void initialize(int argc, char *argv[]) {
+/* argv holds the options, then from plain on the files to load; see
+ * chooseMode() */
+static void initialize(int argc, char *argv[], int plain) {
+    int i;
+
     startEvaluator();
 
     setLastEdit((char *)0, 0);
@@ -76,7 +82,8 @@ static void initialize(int argc, char *argv[]) {
 
     readOptions("-p\"%s> \" -r$$", false);
     readOptionSettings();
-    processOptionVector(argc, argv);
+    processOptionVector(plain, argv); /* ends cupid on an unknown option */
+    printBanner();
 
     /* Figure out what Prelude module we're using + hoist it in. */
     if (!loadPrelude())
@@ -87,7 +94,8 @@ static void initialize(int argc, char *argv[]) {
 
     setScriptStableMark();
 
-    addScriptsFromArgs(argc, argv);
+    for (i = plain; i < argc; ++i)
+        addScriptName(argv[i], true);
     setCupidArgs(1, defaultArgv);
 
     clearEvalModule(); /* evaluate wrt last module by default */
@@ -102,8 +110,6 @@ static void initialize(int argc, char *argv[]) {
 /* --------------------------------------------------------------------------
  * Printing the banner
  * ------------------------------------------------------------------------*/
-static void printBanner(void);
-
 static void printBanner(void) {
     Printf("Cupid %s, a Haskell interpreter based on Hugs 98\n", versionString);
 
@@ -120,34 +126,145 @@ static void printBanner(void) {
  * they are taken out of argv here, so nothing else sees them: they are not
  * options that CUPIDFLAGS or :set could hold, where they would apply to
  * every file.
+ *
+ * --help (or -h on its own, as -h with a number is the heap size) and
+ * --version print and exit, whatever else is on the command line.  When
+ * a file is run they too count only before it, since the words after it
+ * are the program's; at the prompt they count anywhere.
  * ------------------------------------------------------------------------*/
-typedef enum { PROMPT_MODE, RUN_MODE, FFI_MODE } Mode;
+typedef enum { PROMPT_MODE, RUN_MODE, FFI_MODE, HELP_MODE, VERSION_MODE } Mode;
 
-static bool chooseMode(int *, char *[], Mode *);
+static void chooseMode(int *, char *[], Mode *, int *);
+static void printUsage(void);
 
-static bool chooseMode(int *argc, char *argv[], Mode *mode) {
-    bool interactive = false, ffi = false, file = false;
+static bool isHelp(const char *arg) {
+    return strcmp(arg, "--help") == 0 || strcmp(arg, "-h") == 0;
+}
+
+/* Put the options of argv, from its second word, before the other words,
+ * keeping the order within each group, and return where the others
+ * start.  Only the words before end can be options. */
+static int optionsFirst(int argc, char *argv[], int end) {
+    char **others = malloc(sizeof(char *) * (size_t)argc);
+    int i, nopts = 1, nothers = 0;
+
+    if (!others)
+        fatal("Out of memory reading the command line");
+    for (i = 1; i < argc; ++i)
+        if (i < end && isOption(argv[i]))
+            argv[nopts++] = argv[i];
+        else
+            others[nothers++] = argv[i];
+    memcpy(argv + nopts, others, sizeof(char *) * (size_t)nothers);
+    free(others);
+    return nopts;
+}
+
+/* Choose the mode, and arrange argv as the rest of cupid reads it: its
+ * own name, the options, then from *plain on the files to load, or the
+ * file to run and the program's arguments.  -- ends the options, so that
+ * a file whose name begins with - or + can be given; it is taken out of
+ * argv with -i and --ffi.  - on its own is refused rather than read as
+ * standard input, as cupid does not read a program from there. */
+static void chooseMode(int *argc, char *argv[], Mode *mode, int *plain) {
+    bool interactive = false, ffi = false, help = false, version = false;
+    bool stdinDash = false;
+    int fileAt = 0;  /* where the first file is in the new argv, or 0 */
+    int endOpts = 0; /* where the words after -- start, or 0 */
     int i, j;
 
     for (i = j = 1; i < *argc; ++i) {
-        if (!file && strcmp(argv[i], "-i") == 0)
-            interactive = true;
-        else if (!file && strcmp(argv[i], "--ffi") == 0)
-            ffi = true;
-        else {
-            file = file || !isOption(argv[i]);
-            argv[j++] = argv[i];
+        char *arg = argv[i];
+        /* With -i, options may follow files, and so may -- */
+        if (endOpts == 0 && (fileAt == 0 || interactive) &&
+            strcmp(arg, "--") == 0) {
+            endOpts = j;
+            continue;
         }
+        if (fileAt == 0 && endOpts == 0) {
+            if (strcmp(arg, "-i") == 0) {
+                interactive = true;
+                continue;
+            }
+            if (strcmp(arg, "--ffi") == 0) {
+                ffi = true;
+                continue;
+            }
+            stdinDash = stdinDash || strcmp(arg, "-") == 0;
+            help = help || isHelp(arg);
+            version = version || strcmp(arg, "--version") == 0;
+            if (!isOption(arg))
+                fileAt = j;
+        } else if (fileAt == 0) /* the first word after -- */
+            fileAt = j;
+        else if (endOpts == 0 && interactive && strcmp(arg, "-") == 0)
+            stdinDash = true; /* among the options after a file */
+        argv[j++] = arg;
     }
     argv[j] = NULL;
     *argc = j;
+    if (endOpts == 0)
+        endOpts = j;
 
-    if (interactive && ffi) {
-        fprintf(stderr, "cupid: -i and --ffi cannot be used together\n");
-        return false;
+    if (ffi || (fileAt != 0 && !interactive)) /* run, or compile stubs */
+        *plain = fileAt != 0 ? fileAt : j;
+    else { /* the prompt: the words after a file are not a program's */
+        for (i = fileAt; i != 0 && i < endOpts; ++i) {
+            help = help || isHelp(argv[i]);
+            version = version || strcmp(argv[i], "--version") == 0;
+        }
+        *plain = optionsFirst(j, argv, endOpts);
     }
-    *mode = ffi ? FFI_MODE : interactive || !file ? PROMPT_MODE : RUN_MODE;
-    return true;
+
+    if (help)
+        *mode = HELP_MODE;
+    else if (version)
+        *mode = VERSION_MODE;
+    else if (stdinDash)
+        commandLineError(
+            "reading a program from standard input (-) is not supported; give a file");
+    else if (interactive && ffi)
+        commandLineError("-i and --ffi cannot be used together");
+    else if (ffi && fileAt == 0)
+        commandLineError("--ffi needs a file");
+    else
+        *mode = ffi                          ? FFI_MODE
+                : interactive || fileAt == 0 ? PROMPT_MODE
+                                             : RUN_MODE;
+}
+
+/* --------------------------------------------------------------------------
+ * cupid --help: what the command line can hold.  The options are listed
+ * by optionList(), which :set also uses, so the two cannot disagree.
+ * ------------------------------------------------------------------------*/
+static void printUsage(void) {
+    Printf(
+        "Usage: cupid [option ...]                        start the prompt\n"
+        "       cupid [option ...] file [argument ...]    run main in file\n"
+        "       cupid [option ...] -i file-or-module ...  load them at the prompt\n"
+        "       cupid [option ...] --ffi file [compiler-argument ...]\n"
+        "                          compile the C stubs for the foreign imports of file\n"
+        "\n"
+        "Examples:\n"
+        "  cupid hello.hs         run main in hello.hs\n"
+        "  cupid -i hello.hs      load hello.hs and give the prompt\n"
+        "  cupid +t -h4M          give the prompt, showing types, with a bigger heap\n"
+        "\n"
+        "MODES: before the file, and only on the command line\n"
+        "-i          Load the files at the prompt instead of running main\n"
+        "--ffi       Compile the stubs for the foreign imports of the file\n"
+        "-h, --help  Show this help and exit\n"
+        "--version   Show the version and exit\n"
+        "\n");
+    optionList();
+    Printf(
+        "\n"
+        "Options are read from CUPIDFLAGS first, then from the command line.\n"
+        "When a file is run, the words after it are the program's arguments.\n"
+        "\n"
+        "Documentation: man cupid, or https://cupid-haskell.org/docs/reference/cupid/\n"
+        "Report bugs at " CUPID_ISSUES "\n");
+    FlushStdout();
 }
 
 /* --------------------------------------------------------------------------
@@ -158,11 +275,20 @@ int main(int, char *[]);
 
 int main(int argc, char *argv[]) {
     Mode mode;
+    int plain; /* where the files, or the program's arguments, start */
 
     CStackBase = &argc; /* Save stack base for use in gc   */
 
-    if (!chooseMode(&argc, argv, &mode))
-        exit(1);
+    chooseMode(&argc, argv, &mode, &plain); /* exits over a mistake */
+    if (mode == HELP_MODE) {
+        printUsage();
+        return 0;
+    }
+    if (mode == VERSION_MODE) {
+        Printf("cupid %s\n", versionString);
+        FlushStdout();
+        return 0;
+    }
 
     if (!initSystem()) {
         Printf("%0: failed to initialize, exiting\n", (argv ? argv[0] : ""));
@@ -171,16 +297,17 @@ int main(int argc, char *argv[]) {
     installSignalHandlers();
 
     if (mode != PROMPT_MODE)
-        exit(runFile(argc, argv, mode == FFI_MODE));
+        exit(runFile(argc, argv, plain, mode == FFI_MODE));
 
-    printBanner();
-
-    interpreter(argc, argv);
+    interpreter(argc, argv, plain); /* prints the banner after the options */
     Printf("[Leaving Cupid]\n");
     exitSubsystems();
     shutdownCupid();
 
-    return 0;
+    /* Commands read from a file or a pipe are a script, whose caller needs
+     * to know whether every command worked; a person at the terminal has
+     * seen the errors already, so leaving the prompt is not a failure. */
+    return commandFailed && !isatty(fileno(stdin)) ? 1 : 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -229,8 +356,11 @@ static struct cmd cmds[] = {
 };
 
 static void menu(void) {
-    Printf("LIST OF COMMANDS:  Any command may be abbreviated to :c where\n");
-    Printf("c is the first character in the full name.\n\n");
+#if USE_ISOCLINE
+    Printf("LIST OF COMMANDS:  Write each name in full; Tab completes it.\n\n");
+#else
+    Printf("LIST OF COMMANDS:  Write each name in full.\n\n");
+#endif
     Printf(":load <filenames>   load modules from specified files\n");
     Printf(":load               clear all files except prelude\n");
     Printf(":add <filenames>    read additional modules\n");
@@ -257,9 +387,41 @@ static void menu(void) {
     Printf(":quit               exit Cupid interpreter\n");
 }
 
+/* Whether command c starts with the len characters of word, and no
+ * entry before it for the same command does: an alias such as :also is
+ * offered only when :add is not */
+static bool firstStartingWith(const struct cmd *c, const char *word,
+                              size_t len) {
+    const struct cmd *d;
+    if (c->cmdString[0] == '\0' || strlen(c->cmdString) <= len ||
+        strncmp(c->cmdString, word, len) != 0)
+        return false;
+    for (d = cmds; d != c; ++d)
+        if (d->cmdCode == c->cmdCode && d->cmdString[0] != '\0' &&
+            strncmp(d->cmdString, word, len) == 0)
+            return false;
+    return true;
+}
+
+/* An unknown command: name the commands it is the start of, as commands
+ * are not abbreviated */
 static void guidance(void) {
-    Printf("Command not recognised.  ");
-    forHelp();
+    const char *word = commandWord();
+    size_t len = strlen(word);
+    const struct cmd *c;
+    int found = 0;
+
+    Printf("Unknown command %s", word);
+    for (c = cmds; c->cmdString; ++c)
+        if (firstStartingWith(c, word, len))
+            Printf("%s %s", found++ == 0 ? "; did you mean" : " or",
+                   c->cmdString);
+    if (found > 0)
+        Printf("?\n");
+    else {
+        Printf(".  ");
+        forHelp();
+    }
 }
 
 static void forHelp(void) {
@@ -506,7 +668,7 @@ static void show(void) {
  * ------------------------------------------------------------------------*/
 
 /* The command that the first word of line, of length len, names, by the
- * rules readCommand uses: the whole name, or its first letter */
+ * rule readCommand uses: the whole name only */
 static Command commandNamed(const char *word, size_t len) {
     struct cmd *c;
     for (c = cmds; c->cmdString; ++c) {
@@ -514,9 +676,6 @@ static Command commandNamed(const char *word, size_t len) {
             continue;
         if (strlen(c->cmdString) == len &&
             strncmp(c->cmdString, word, len) == 0)
-            return c->cmdCode;
-        if (len == 2 && word[0] == ':' &&
-            tolower((unsigned char)word[1]) == c->cmdString[1])
             return c->cmdCode;
     }
     return BADCMD;
@@ -1179,16 +1338,18 @@ void promptForInput(char *moduleName) {
  * ------------------------------------------------------------------------*/
 
 /* Main interpreter loop */
-static void interpreter(int argc, char *argv[]) {
+static void interpreter(int argc, char *argv[], int plain) {
     int errorNumber = setjmp(catch_error);
 
     breakOn(true);                 /* enable break trapping           */
     if (numLoadedScripts() == 0) { /* only succeeds on first time,    */
         if (errorNumber)           /* before Prelude has been loaded  */
             fatal("Unable to load Prelude");
-        initialize(argc, argv);
+        initialize(argc, argv, plain);
         forHelp();
     }
+    if (errorNumber) /* an error, or an interrupt, ended the last command */
+        commandFailed = true;
 
     for (;;) {
         initInterpreter();
@@ -1232,8 +1393,9 @@ bool doCommand(void) {
     case SETMODULE:
         setModule();
         break;
-    case EVAL:
-        evaluator(findEvalModule());
+    case EVAL: /* an uncaught exception or exitWith (ExitFailure n) */
+        if (evaluator(findEvalModule()) != 0)
+            commandFailed = true;
         break;
     case TYPEOF:
         showtype();
@@ -1252,6 +1414,7 @@ bool doCommand(void) {
         break;
     case BADCMD:
         guidance();
+        commandFailed = true;
         break;
     case SET:
         setOptions();

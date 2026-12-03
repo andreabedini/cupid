@@ -10,6 +10,8 @@ cupid [option ...]
 cupid [option ...] file [argument ...]
 cupid [option ...] -i file-or-module ...
 cupid [option ...] --ffi file [compiler-argument ...]
+cupid --help
+cupid --version
 ```
 
 ## Description
@@ -18,14 +20,25 @@ cupid [option ...] --ffi file [compiler-argument ...]
 
 **With no file**, `cupid` loads the `Prelude` and shows the prompt, as
 described in [Interpreter commands](commands.md).  It still reads
-commands from standard input when that is not a terminal.
+commands from standard input when that is not a terminal, and then
+exits with status 1 if any of them failed: a command that gave an
+error, an unknown command, or an expression that raised an exception or
+called `exitWith` with a failure.  So a script of commands can be
+checked like any other program.  At a terminal, leaving the prompt
+gives 0 whatever happened before.
 
 **With a file**, `cupid` loads *file*, which must contain a `Main`
 module, runs `main`, and exits with the exit code of the action.  The
 interpreter's own output about loading is suppressed.  An error in
-loading goes to standard error, headed `cupid: Error occurred`.  An
-exception that `main` does not catch is printed on standard output
-after `Program error:`.  Either gives an exit code of 1.  A file without
+loading goes to standard error, as it would be shown at the prompt:
+
+```
+ERROR "Main.hs":3 - Undefined variable "mian"
+```
+
+An exception that `main` does not catch also goes to standard error, after
+`Program error:` and after what the program wrote to standard output.
+Either gives an exit code of 1.  A file without
 a `Main` module is an error:
 
 ```
@@ -65,35 +78,68 @@ so an import of a named function needs a header that declares it, unless
 it is in `<stdlib.h>`, which the generated C always includes.  `wrapper`
 and `dynamic` imports name no function.
 
+**With `--help`**, or `-h` on its own, `cupid` prints a summary of
+its usage and options on standard output and exits with status 0,
+whatever else is on the command line.  `-h` followed by a number is the
+heap size, as in [Options](options.md#-hnum).  **With `--version`**,
+`cupid` prints `cupid` followed by its version number and exits with
+status 0.  When a file is run, both count only before it, as the words
+after it are the program's arguments.
+
 `-i` and `--ffi` count only among the options before *file*, and are
 read from the command line only: in `CUPIDFLAGS` or after `:set` the
 word `-i` is an unknown toggle and gives a warning.  Giving both is an
-error:
-
-```
-cupid: -i and --ffi cannot be used together
-```
+error, as is `--ffi` with no file; see
+[Mistakes on the command line](#mistakes-on-the-command-line).
 
 ## Arguments
 
 | Position | Meaning |
 |---|---|
 | Before *file*, beginning with `+` or `-` | Options for the interpreter, as in [Options](options.md), and the mode flags `-i` and `--ffi` |
-| *file* | The first argument that does not begin with `+` or `-` |
+| `--` | Ends the options: the next argument is *file*, even if it begins with `+` or `-`.  `--` itself is dropped |
+| *file* | The first argument that does not begin with `+` or `-`, or the one after `--` |
 | After *file* | With no mode flag: arguments for the program, which `getArgs` returns. With `--ffi`: passed unchanged to the C compiler, such as extra sources, `-I`, `-l`, `-L` |
 
 With `-i` every argument that does not begin with `+` or `-` is a file
-or module to load.
+or module to load, and options may come between them; after `--`,
+every argument is one.  A `--` after the file to run is passed to the
+program like any other argument.
 
 When a program runs, `getProgName` returns *file*.
+
+## Mistakes on the command line
+
+These stop `cupid` before it loads anything:
+
+- an argument for the interpreter that begins with `+` or `-` but names
+  no option, such as `--bogus` or `-Z`
+- an option whose value cannot be used, such as `-hx`, `-c0` or a `-P`
+  path that does not reach the `Prelude`; see
+  [Options](options.md#where-options-come-from)
+- `-i` together with `--ffi`
+- `--ffi` with no file
+- `-` on its own, which elsewhere would mean standard input: `cupid`
+  does not read a program from there, so give the file's name
+
+`cupid` says what is wrong on standard error and exits with status 2:
+
+```
+cupid: unknown option --bogus
+Run cupid --help for the usage and options.
+```
 
 ## Exit status
 
 | Status | Condition |
 |---|---|
-| 0 | `main` completed, or the prompt was left, or the stubs were compiled |
-| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed |
+| 0 | `main` completed, or the prompt was left, or the stubs were compiled, or `--help` or `--version` printed |
+| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed, or a command read from standard input that is not a terminal failed |
+| 2 | A [mistake on the command line](#mistakes-on-the-command-line) |
 | *n* | `main` called `exitWith (ExitFailure n)` |
+
+A program can exit with 1 or 2 itself, so these statuses tell `cupid`'s
+own failures apart only from each other, not from the program's.
 
 ## Environment
 
