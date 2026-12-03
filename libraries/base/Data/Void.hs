@@ -14,16 +14,16 @@ module Data.Void (Void, absurd, vacuous) where
 data Void
 
 instance Eq Void where
-	_ == _ = True
+        _ == _ = True
 
 instance Ord Void where
-	compare _ _ = EQ
+        compare _ _ = EQ
 
 instance Show Void where
-	showsPrec _ = absurd
+        showsPrec _ = absurd
 
 instance Semigroup Void where
-	a <> _ = a
+        a <> _ = a
 
 -- | Since there are no values of 'Void', anything follows from one.
 absurd :: Void -> a

@@ -10,10 +10,10 @@
 -- defined in the Prelude.
 
 module Data.Functor (
-	Functor(..),
-	(<$>), ($>), (<&>),
-	void
-	) where
+        Functor(..),
+        (<$>), ($>), (<&>),
+        void
+        ) where
 
 import Control.Monad (void)
 

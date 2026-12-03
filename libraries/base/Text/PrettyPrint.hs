@@ -15,7 +15,7 @@
 -----------------------------------------------------------------------------
 
 module Text.PrettyPrint ( 
- 	module Text.PrettyPrint.HughesPJ
+        module Text.PrettyPrint.HughesPJ
  ) where
 
 import Prelude

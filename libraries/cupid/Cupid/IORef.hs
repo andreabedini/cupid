@@ -1,9 +1,9 @@
 module Cupid.IORef
-	( IORef		      -- abstract, instance of: Eq
-        , newIORef	      -- :: a -> IO (IORef a)
-        , readIORef	      -- :: IORef a -> IO a
-        , writeIORef	      -- :: IORef a -> a -> IO ()
-	) where
+        ( IORef               -- abstract, instance of: Eq
+        , newIORef            -- :: a -> IO (IORef a)
+        , readIORef           -- :: IORef a -> IO a
+        , writeIORef          -- :: IORef a -> a -> IO ()
+        ) where
 
 data IORef a        -- mutable variables containing values of type a
 

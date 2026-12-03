@@ -16,39 +16,39 @@
 -- modules as well causes no ambiguity.
 
 module Data.Foldable (
-	-- * Folds
-	Foldable(..),
-	-- ** Special biased folds
-	foldrM,
-	foldlM,
-	-- ** Folding actions
-	-- *** Applicative actions
-	traverse_,
-	for_,
-	sequenceA_,
-	asum,
-	-- *** Monadic actions
-	mapM_,
-	forM_,
-	sequence_,
-	msum,
-	-- ** Specialized folds
-	concat,
-	concatMap,
-	and,
-	or,
-	any,
-	all,
-	maximumBy,
-	minimumBy,
-	-- ** Searches
-	notElem,
-	find
-	) where
+        -- * Folds
+        Foldable(..),
+        -- ** Special biased folds
+        foldrM,
+        foldlM,
+        -- ** Folding actions
+        -- *** Applicative actions
+        traverse_,
+        for_,
+        sequenceA_,
+        asum,
+        -- *** Monadic actions
+        mapM_,
+        forM_,
+        sequence_,
+        msum,
+        -- ** Specialized folds
+        concat,
+        concatMap,
+        and,
+        or,
+        any,
+        all,
+        maximumBy,
+        minimumBy,
+        -- ** Searches
+        notElem,
+        find
+        ) where
 
 import Prelude
 import Cupid.Prelude (Foldable(..), Alternative(..), MonadPlus(..),
-	find, maximumBy, minimumBy, forM_, msum)
+        find, maximumBy, minimumBy, forM_, msum)
 
 -- 'Foldable' is defined in the Prelude, with its instances for lists,
 -- 'Maybe', 'Either' and pairs; the instance for arrays is in "Data.Array".

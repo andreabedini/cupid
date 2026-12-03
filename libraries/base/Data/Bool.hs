@@ -17,11 +17,11 @@ module Data.Bool (
    -- * Booleans
    Bool(..),
    -- ** Operations 
-   (&&),	-- :: Bool -> Bool -> Bool
-   (||),	-- :: Bool -> Bool -> Bool
-   not,		-- :: Bool -> Bool
-   otherwise,	-- :: Bool
-   bool,	-- :: a -> a -> Bool -> a
+   (&&),        -- :: Bool -> Bool -> Bool
+   (||),        -- :: Bool -> Bool -> Bool
+   not,         -- :: Bool -> Bool
+   otherwise,   -- :: Bool
+   bool,        -- :: a -> a -> Bool -> a
   ) where
 
 -- | Case analysis for 'Bool': @'bool' f t p@ is @t@ if @p@ holds and

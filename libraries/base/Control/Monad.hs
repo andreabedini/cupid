@@ -147,15 +147,15 @@ encapsulated in a monad. Note that 'foldM' works from left-to-right over
 the list arguments. This could be an issue where '(>>)' and the `folded
 function' are not commutative.
 
->	foldM f a1 [x1, x2, ..., xm ]
+>       foldM f a1 [x1, x2, ..., xm ]
 
 ==  
 
->	do
->	  a2 <- f a1 x1
->	  a3 <- f a2 x2
->	  ...
->	  f am xm
+>       do
+>         a2 <- f a1 x1
+>         a3 <- f a2 x2
+>         ...
+>         f am xm
 
 If right-to-left evaluation is required, the input list should be reversed.
 -}
@@ -183,7 +183,7 @@ replicateM_ n x   = loop n
 
 {- | Conditional execution of applicative expressions. For example, 
 
->	when debug (putStr "Debugging\n")
+>       when debug (putStr "Debugging\n")
 
 will output the string @Debugging\\n@ if the Boolean value @debug@ is 'True',
 and otherwise do nothing.
@@ -228,11 +228,11 @@ liftM5 f m1 m2 m3 m4 m5 = do { x1 <- m1; x2 <- m2; x3 <- m3; x4 <- m4; x5 <- m5;
 {- | In many situations, the 'liftM' operations can be replaced by uses of
 'ap', which promotes function application. 
 
->	return f `ap` x1 `ap` ... `ap` xn
+>       return f `ap` x1 `ap` ... `ap` xn
 
 is equivalent to 
 
->	liftMn f x1 x2 ... xn
+>       liftMn f x1 x2 ... xn
 
 -}
 

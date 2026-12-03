@@ -2,26 +2,26 @@
 -- Machine addresses.
 -----------------------------------------------------------------------------
 module Cupid.Ptr
-	( Ptr
-	, nullPtr          -- :: Ptr a
- 	, plusPtr          -- :: Ptr a -> Int -> Ptr b
+        ( Ptr
+        , nullPtr          -- :: Ptr a
+        , plusPtr          -- :: Ptr a -> Int -> Ptr b
         , castPtr          -- :: Ptr a -> Ptr b
-	, alignPtr         -- :: Ptr a -> Int -> Ptr a
-	, minusPtr         -- :: Ptr a -> Ptr b -> Int
-	-- instance Eq   (Ptr a)
-	-- instance Ord  (Ptr a)
-	-- instance Show (Ptr a)
+        , alignPtr         -- :: Ptr a -> Int -> Ptr a
+        , minusPtr         -- :: Ptr a -> Ptr b -> Int
+        -- instance Eq   (Ptr a)
+        -- instance Ord  (Ptr a)
+        -- instance Show (Ptr a)
 
         , FunPtr
-	, nullFunPtr        -- :: FunPtr a
-	, castFunPtr        -- :: FunPtr a -> FunPtr b
-	, castFunPtrToPtr   -- :: FunPtr a -> Ptr b
-	, castPtrToFunPtr   -- :: Ptr a -> FunPtr b
+        , nullFunPtr        -- :: FunPtr a
+        , castFunPtr        -- :: FunPtr a -> FunPtr b
+        , castFunPtrToPtr   -- :: FunPtr a -> Ptr b
+        , castPtrToFunPtr   -- :: Ptr a -> FunPtr b
         , freeHaskellFunPtr -- :: FunPtr a -> IO ()
-	-- instance Eq   (FunPtr a)
-	-- instance Ord  (FunPtr a)
-	-- instance Show (FunPtr a)
-	) where
+        -- instance Eq   (FunPtr a)
+        -- instance Ord  (FunPtr a)
+        -- instance Show (FunPtr a)
+        ) where
 
 import Cupid.Prelude ( Ptr, FunPtr )
 

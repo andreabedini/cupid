@@ -2,17 +2,17 @@
 -- Unsigned Integers
 -----------------------------------------------------------------------------
 module Cupid.Word
-	( Word
-	, Word8
-	, Word16
-	, Word32
-	, Word64
-	) where
+        ( Word
+        , Word8
+        , Word16
+        , Word32
+        , Word64
+        ) where
 
 import Cupid.Prelude ( Word, Word8, Word16, Word32, Word64,
                       boundedSucc, boundedPred,
-		      boundedEnumFrom, boundedEnumFromTo,
-		      boundedEnumFromThen, boundedEnumFromThenTo )
+                      boundedEnumFrom, boundedEnumFromTo,
+                      boundedEnumFromThen, boundedEnumFromThenTo )
 import Cupid.Prelude ( Ix(..) )
 import Cupid.Prelude ( (%) )
 import Cupid.Prelude ( readDec )
@@ -256,11 +256,11 @@ primitive word32ToWord64 "primWord32ToWord64" :: Word32 -> Word32 -> Word64
 
 integerToW64 :: Integer -> Word64
 integerToW64 x = case x `divMod` 0x100000000 of
-	(hi,lo) -> word32ToWord64 (fromInteger hi) (fromInteger lo)
+        (hi,lo) -> word32ToWord64 (fromInteger hi) (fromInteger lo)
 
 w64ToInteger :: Word64 -> Integer
 w64ToInteger x = case word64ToWord32 x of
-	(hi,lo) -> toInteger hi * 0x100000000 + toInteger lo
+        (hi,lo) -> toInteger hi * 0x100000000 + toInteger lo
 
 instance Eq Word64 where
     x == y = word64ToWord32 x == word64ToWord32 y
@@ -308,7 +308,7 @@ instance Enum Word64 where
 
 instance Integral Word64 where
     x `quotRem` y = (fromInteger q, fromInteger r)
-	where (q,r) = toInteger x `quotRem` toInteger y
+        where (q,r) = toInteger x `quotRem` toInteger y
     toInteger     = w64ToInteger
 
 instance FiniteBits Word64 where
@@ -320,10 +320,10 @@ instance Bits Word64 where
     x `xor` y     = liftBinary xor x y
     complement    = liftUnary complement
     x `shift` i   = fromInteger ((toInteger x `shift` i) `mod`
-				 0x10000000000000000)
+                                 0x10000000000000000)
     x `rotate` i  | i<0  = (x `shift` i) .|. (x `shift` (i+bitSize x))
-		  | i==0 = x
-		  | i>0  = (x `shift` i) .|. (x `shift` (i-bitSize x))
+                  | i==0 = x
+                  | i>0  = (x `shift` i) .|. (x `shift` (i-bitSize x))
     bit i | i `mod` 64 < 32 = word32ToWord64 0 (bit i)
           | otherwise       = word32ToWord64 (bit i) 0
     bitSize  _    = 64
@@ -331,12 +331,12 @@ instance Bits Word64 where
 
 liftBinary :: (Word32 -> Word32 -> Word32) -> Word64 -> Word64 -> Word64
 liftBinary op x y = word32ToWord64 (op xhi yhi) (op xlo ylo)
-	where	(xhi,xlo) = word64ToWord32 x
-		(yhi,ylo) = word64ToWord32 y
+        where   (xhi,xlo) = word64ToWord32 x
+                (yhi,ylo) = word64ToWord32 y
 
 liftUnary :: (Word32 -> Word32) -> Word64 -> Word64
 liftUnary op x = word32ToWord64 (op xhi) (op xlo)
-	where	(xhi,xlo) = word64ToWord32 x
+        where   (xhi,xlo) = word64ToWord32 x
 
 -----------------------------------------------------------------------------
 -- End of exported definitions
@@ -387,16 +387,16 @@ to2 (x,y) = (to x, to y)
 primitive primEqWord        :: Word -> Word -> Bool
 primitive primCmpWord       :: Word -> Word -> Ordering
 primitive primPlusWord,
-	  primMinusWord,
-	  primMulWord	    :: Word -> Word -> Word
+          primMinusWord,
+          primMulWord       :: Word -> Word -> Word
 primitive primNegateWord    :: Word -> Word
 primitive primIntToWord     :: Int -> Word
 primitive primIntegerToWord :: Integer -> Word
 primitive primMaxWord       :: Word
 primitive primDivWord,
-	  primQuotWord,
-	  primRemWord,
-	  primModWord       :: Word -> Word -> Word
+          primQuotWord,
+          primRemWord,
+          primModWord       :: Word -> Word -> Word
 primitive primQrmWord       :: Word -> Word -> (Word,Word)
 primitive primWordToInt     :: Word -> Int
 primitive primWordToInteger :: Word -> Integer
@@ -414,8 +414,8 @@ primitive primTestWord      :: Word -> Int -> Bool
 -----------------------------------------------------------------------------
 
 absReal x    | x >= 0    = x
-	     | otherwise = -x
+             | otherwise = -x
 
 signumReal x | x == 0    =  0
-	     | x > 0     =  1
-	     | otherwise = -1
+             | x > 0     =  1
+             | otherwise = -1

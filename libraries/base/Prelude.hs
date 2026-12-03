@@ -35,7 +35,7 @@ module Prelude (
     -- *** Tuples
     fst, snd, curry, uncurry,
 
-    (:),		-- Not legal Haskell 98
+    (:),                -- Not legal Haskell 98
 
     -- ** Basic type classes
     Eq((==), (/=)),

@@ -15,9 +15,9 @@
 
 -- #hide
 module Data.Array.IO.Internals (
-   IOArray(..),		-- instance of: Eq, Typeable
-   IOUArray(..),	-- instance of: Eq, Typeable
-   castIOUArray,	-- :: IOUArray ix a -> IO (IOUArray ix b)
+   IOArray(..),         -- instance of: Eq, Typeable
+   IOUArray(..),        -- instance of: Eq, Typeable
+   castIOUArray,        -- :: IOUArray ix a -> IO (IOUArray ix b)
  ) where
 
 import Prelude
@@ -29,9 +29,9 @@ import Data.Typeable
 
 import Cupid.IOArray
 
-import Control.Monad.ST		( RealWorld, stToIO )
-import Foreign.Ptr		( Ptr, FunPtr )
-import Foreign.StablePtr	( StablePtr )
+import Control.Monad.ST         ( RealWorld, stToIO )
+import Foreign.Ptr              ( Ptr, FunPtr )
+import Foreign.StablePtr        ( StablePtr )
 import Data.Array.Base
 
 iOArrayTc = mkTyCon "IOArray"; instance Typeable2 IOArray where { typeOf2 _ = mkTyConApp iOArrayTc [] }; instance Typeable a => Typeable1 (IOArray a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable (IOArray a b) where {   typeOf = typeOfDefault }

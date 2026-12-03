@@ -9,45 +9,45 @@
 -- Structures of two kinds of elements that can be folded.
 
 module Data.Bifoldable (
-	Bifoldable(..),
-	bifoldr', bifoldl', bifoldrM, bifoldlM,
-	bitraverse_, bifor_, bisequence_, bisum, biproduct,
-	biconcat, biconcatMap, biany, biall, bielem, binull, bilength,
-	bitoList
-	) where
+        Bifoldable(..),
+        bifoldr', bifoldl', bifoldrM, bifoldlM,
+        bitraverse_, bifor_, bisequence_, bisum, biproduct,
+        biconcat, biconcatMap, biany, biall, bielem, binull, bilength,
+        bitoList
+        ) where
 
 import Control.Applicative (Const(..))
 import Data.Monoid
 
 -- | Minimal complete definition: 'bifoldMap' or 'bifoldr'.
 class Bifoldable p where
-	bifold :: Monoid m => p m m -> m
-	bifold = bifoldMap id id
+        bifold :: Monoid m => p m m -> m
+        bifold = bifoldMap id id
 
-	bifoldMap :: Monoid m => (a -> m) -> (b -> m) -> p a b -> m
-	bifoldMap f g = bifoldr (mappend . f) (mappend . g) mempty
+        bifoldMap :: Monoid m => (a -> m) -> (b -> m) -> p a b -> m
+        bifoldMap f g = bifoldr (mappend . f) (mappend . g) mempty
 
-	bifoldr :: (a -> c -> c) -> (b -> c -> c) -> c -> p a b -> c
-	bifoldr f g z t = appEndo (bifoldMap (Endo . f) (Endo . g) t) z
+        bifoldr :: (a -> c -> c) -> (b -> c -> c) -> c -> p a b -> c
+        bifoldr f g z t = appEndo (bifoldMap (Endo . f) (Endo . g) t) z
 
-	bifoldl :: (c -> a -> c) -> (c -> b -> c) -> c -> p a b -> c
-	bifoldl f g z t = bifoldr (\x k acc -> k (f acc x)) (\y k acc -> k (g acc y)) id t z
+        bifoldl :: (c -> a -> c) -> (c -> b -> c) -> c -> p a b -> c
+        bifoldl f g z t = bifoldr (\x k acc -> k (f acc x)) (\y k acc -> k (g acc y)) id t z
 
 instance Bifoldable (,) where
-	bifoldMap f g ~(a, b) = f a `mappend` g b
+        bifoldMap f g ~(a, b) = f a `mappend` g b
 
 instance Bifoldable Const where
-	bifoldMap f _ (Const a) = f a
+        bifoldMap f _ (Const a) = f a
 
 instance Bifoldable ((,,) x) where
-	bifoldMap f g ~(_, a, b) = f a `mappend` g b
+        bifoldMap f g ~(_, a, b) = f a `mappend` g b
 
 instance Bifoldable ((,,,) x y) where
-	bifoldMap f g ~(_, _, a, b) = f a `mappend` g b
+        bifoldMap f g ~(_, _, a, b) = f a `mappend` g b
 
 instance Bifoldable Either where
-	bifoldMap f _ (Left a) = f a
-	bifoldMap _ g (Right b) = g b
+        bifoldMap f _ (Left a) = f a
+        bifoldMap _ g (Right b) = g b
 
 bifoldr' :: Bifoldable t => (a -> c -> c) -> (b -> c -> c) -> c -> t a b -> c
 bifoldr' f g z0 xs = bifoldl (\k x z -> k $! f x z) (\k x z -> k $! g x z) id xs z0

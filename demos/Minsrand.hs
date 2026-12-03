@@ -21,9 +21,9 @@ module Minsrand where
 
 min_stand_test  :: Int -> Int
 min_stand_test n = if test > 0 then test else test + 2147483647
-		   where test = 16807 * lo - 2836 * hi
-		         hi   = n `div` 127773
-		         lo   = n `rem` 127773
+                   where test = 16807 * lo - 2836 * hi
+                         hi   = n `div` 127773
+                         lo   = n `rem` 127773
 
 min_stand_randoms :: Int -> [Int]
 min_stand_randoms  = iterate min_stand_test
@@ -79,7 +79,7 @@ strictIterate f x = x : (strictIterate f $! f x)
 -- var seed : real;
 -- ...
 -- function Random : real;
--- 	(* Real Version 1 *)
+--      (* Real Version 1 *)
 -- const
 --    a = 16807.0;
 --    m = 2147483647.0;
@@ -97,12 +97,12 @@ strictIterate f x = x : (strictIterate f $! f x)
 -- var seed : integer;
 -- ...
 -- function Random : real;
--- 	(* Integer Version 2 *)
+--      (* Integer Version 2 *)
 -- const
 --    a = 16807;
 --    m = 2147483647;
---    q = 127773;	(* m div a *)
---    r = 2836;	(* m mod a *)
+--    q = 127773;       (* m div a *)
+--    r = 2836; (* m mod a *)
 -- var
 --    lo, hi, test : integer;
 -- begin

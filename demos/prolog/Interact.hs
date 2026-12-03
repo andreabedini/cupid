@@ -5,12 +5,12 @@
 -----------------------------------------------------------------------------
 
 module Interact(
-	Interact(..),
-	end,
-	readChar,
-	writeStr,
-	readLine
-	) where
+        Interact(..),
+        end,
+        readChar,
+        writeStr,
+        readLine
+        ) where
 
 --- Interactive program combining forms:
 

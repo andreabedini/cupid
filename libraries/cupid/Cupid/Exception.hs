@@ -5,24 +5,24 @@
 
 module Cupid.Exception(
         Exception(..),
-	IOException(..),
-	ArithException(..),
-	ArrayException(..),
-	AsyncException(..),
+        IOException(..),
+        ArithException(..),
+        ArrayException(..),
+        AsyncException(..),
 
-	catchException,		-- :: IO a -> (Exception -> IO a) -> IO a
+        catchException,         -- :: IO a -> (Exception -> IO a) -> IO a
 
-	-- Throwing exceptions
+        -- Throwing exceptions
 
-	throwIO,		-- :: Exception -> IO a
-	throw,			-- :: Exception -> a
+        throwIO,                -- :: Exception -> IO a
+        throw,                  -- :: Exception -> a
 
-	evaluate,		-- :: a -> IO a
+        evaluate,               -- :: a -> IO a
 
-	-- Async exception control
+        -- Async exception control
 
-        block,			-- :: IO a -> IO a
-        unblock,		-- :: IO a -> IO a
+        block,                  -- :: IO a -> IO a
+        unblock,                -- :: IO a -> IO a
   ) where
 
 import Cupid.Prelude
