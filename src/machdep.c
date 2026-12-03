@@ -1673,7 +1673,7 @@ void needPrims(void) {
     void *dll = getModDLL(scriptFile);
     APIVersionFun versionFun =
         (APIVersionFun)getDLLSymbol(dll, API_VERSION_FUN);
-    InitModuleFun5 initModule;
+    InitModuleFun initModule;
     int version;
 
     if (!versionFun) {
@@ -1688,13 +1688,13 @@ void needPrims(void) {
                   version);
         errFail();
     }
-    initModule = (InitModuleFun5)getDLLSymbol(dll, INIT_MODULE_FUN);
+    initModule = (InitModuleFun)getDLLSymbol(dll, INIT_MODULE_FUN);
     if (!initModule) {
         errHead(0);
         errPrintf("Unable to load FFI primitives\n");
         errFail();
     }
-    (*initModule)(cupidAPI5());
+    (*initModule)(cupidAPI());
     setScriptPrims(setPrimInfoDll(dll));
 }
 

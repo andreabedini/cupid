@@ -1456,15 +1456,13 @@ primFun(primUnsafePtrToInt) {
  *
  * The stubs ffi.c generates access Cupid data structures and functions
  * (only) via these functions (which are stored in the virtual function
- * table cupidAPI5).
+ * table cupidAPI).
  *-------------------------------------------------------------------------*/
 
 static void getUnit(void);
 static HsInt getInt(void);
 static HsWord getWord(void);
-static HsAddr getAddr(void);
 static HsChar getChar(void);
-static CupidForeign getForeign(void);
 static HsBool getBool(void);
 static HsInt8 getInt8(void);
 static HsInt16 getInt16(void);
@@ -1476,19 +1474,16 @@ static HsWord32 getWord32(void);
 static HsWord64 getWord64(void);
 static HsPtr getPtr(void);
 static HsFunPtr getFunPtr(void);
-static HsForeignPtr getForeignPtr(void);
-static HsStablePtr getStablePtr4(void);
+static HsStablePtr getStablePtr(void);
 static HsFloat getFloat(void);
 static HsDouble getDouble(void);
 
-static CupidStablePtr getStablePtr(void);
+static CupidStablePtr makeStablePtrArg(void);
 
 static void putInt(HsInt);
 static void putWord(HsWord);
-static void putAddr(HsAddr);
 static void putChar(HsChar);
-static void putForeign(CupidForeign, void (*)(void *));
-static void putStablePtr4(HsStablePtr);
+static void putStablePtr(HsStablePtr);
 static void putBool(HsBool);
 static void putInt8(HsInt8);
 static void putInt16(HsInt16);
@@ -1500,11 +1495,10 @@ static void putWord32(HsWord32);
 static void putWord64(HsWord64);
 static void putPtr(HsPtr);
 static void putFunPtr(HsFunPtr);
-static void putForeignPtr(HsForeignPtr);
 static void putFloat(HsFloat);
 static void putDouble(HsDouble);
 
-static void freeStablePtr4(HsStablePtr);
+static void freeHsStablePtr(HsStablePtr);
 
 static void returnIO(CupidStackPtr, int);
 static void returnId(CupidStackPtr, int);
@@ -1524,19 +1518,10 @@ static HsWord getWord(void) {
     checkWord();
     return (unsigned int)whnfInt;
 }
-static HsAddr getAddr(void) {
-    eval(pop());
-    checkPtr();
-    return ptrOf(whnfHead);
-}
 static HsChar getChar(void) {
     eval(pop());
     checkChar();
     return charOf(whnfHead);
-}
-static CupidForeign getForeign(void) {
-    eval(pop());
-    return derefMP(whnfHead);
 }
 static HsBool getBool(void) {
     eval(pop());
@@ -1592,14 +1577,7 @@ static HsFunPtr getFunPtr(void) {
     return (HsFunPtr)ptrOf(whnfHead);
 }
 
-static HsForeignPtr getForeignPtr(void) {
-    errHead(0);
-    errPrintf("getForeignPtr: not implemented in Cupid");
-    errFail();
-    return 0;
-}
-
-static CupidStablePtr getStablePtr(void) {
+static CupidStablePtr makeStablePtrArg(void) {
     Cell c = mkStablePtr(pop());
     if (isNull(c)) {
         errHead(0);
@@ -1634,16 +1612,10 @@ static void putInt(HsInt x) {
 static void putWord(HsWord x) {
     push(mkInt((int)x));
 }
-static void putAddr(HsAddr x) {
-    push(mkPtr(x));
-}
 static void putChar(HsChar x) {
     push(mkChar(x));
 }
-static void putForeign(CupidForeign x, void (*f)(CupidForeign)) {
-    push(mkMallocPtr(x, f));
-}
-static void putStablePtr(CupidStablePtr x) {
+static void pushStablePtr(CupidStablePtr x) {
     push(derefStablePtr(x));
 }
 static void putBool(HsBool x) {
@@ -1688,17 +1660,17 @@ static void putFunPtr(HsFunPtr x) {
  * must be boxed with mkInt() on the way out, and evaluated (it may still
  * be an unevaluated thunk) and unboxed with checkInt()/whnfInt on the way
  * in, exactly like every other get()/put() pair here.                    */
-static void putStablePtr4(HsStablePtr x) {
+static void putStablePtr(HsStablePtr x) {
     push(mkInt((CupidStablePtr)(intptr_t)x));
 }
 
-static HsStablePtr getStablePtr4(void) {
+static HsStablePtr getStablePtr(void) {
     eval(pop());
     checkInt();
     return (HsStablePtr)(intptr_t)(CupidStablePtr)whnfInt;
 }
 
-static void freeStablePtr4(HsStablePtr x) {
+static void freeHsStablePtr(HsStablePtr x) {
     if (x)
         freeStablePtr((CupidStablePtr)(intptr_t)x);
 }
@@ -1722,13 +1694,6 @@ static void putDouble(HsDouble x) {
     push(mkDouble(x));
 }
 
-static void putForeignPtr(HsForeignPtr x) {
-    errHead(0);
-    errPrintf("putForeignPtr: not implemented in Cupid");
-    errFail();
-}
-
-/* Return in IO monad */
 static void returnIO(CupidStackPtr root, int n) {
     /* There should be n return values on the top of the stack */
     if (n == 0) {
@@ -1894,18 +1859,16 @@ primFun(primFreeHFunPtr) {
 }
 
 /* Build virtual function table */
-CupidAPI5 *cupidAPI5(void) {
-    static CupidAPI5 api;
+CupidAPI *cupidAPI(void) {
+    static CupidAPI api;
     static bool initialised = false;
     if (!initialised) {
         api.getBool = getBool;
         api.getInt = getInt;
         api.getWord = getWord;
-        api.getAddr = getAddr;
         api.getFloat = getFloat;
         api.getDouble = getDouble;
         api.getChar = getChar;
-        api.getForeign = getForeign;
         api.getInt8 = getInt8;
         api.getInt16 = getInt16;
         api.getInt32 = getInt32;
@@ -1916,17 +1879,14 @@ CupidAPI5 *cupidAPI5(void) {
         api.getWord64 = getWord64;
         api.getPtr = getPtr;
         api.getFunPtr = getFunPtr;
-        api.getForeignPtr = getForeignPtr;
-        api.getStablePtr4 = getStablePtr4;
+        api.getStablePtr = getStablePtr;
 
         api.putBool = putBool;
         api.putInt = putInt;
         api.putWord = putWord;
-        api.putAddr = putAddr;
         api.putFloat = putFloat;
         api.putDouble = putDouble;
         api.putChar = putChar;
-        api.putForeign = putForeign;
         api.putInt8 = putInt8;
         api.putInt16 = putInt16;
         api.putInt32 = putInt32;
@@ -1937,8 +1897,7 @@ CupidAPI5 *cupidAPI5(void) {
         api.putWord64 = putWord64;
         api.putPtr = putPtr;
         api.putFunPtr = putFunPtr;
-        api.putForeignPtr = putForeignPtr;
-        api.putStablePtr4 = putStablePtr4;
+        api.putStablePtr = putStablePtr;
 
         api.returnIO = returnIO;
         api.runIO = runIO;
@@ -1953,9 +1912,9 @@ CupidAPI5 *cupidAPI5(void) {
         api.mkThunk = mkThunk;
         api.freeThunk = freeHaskellFunctionPtr;
 
-        api.makeStablePtr4 = getStablePtr;
-        api.derefStablePtr4 = putStablePtr;
-        api.freeStablePtr4 = freeStablePtr4;
+        api.makeStablePtr = makeStablePtrArg;
+        api.derefStablePtr = pushStablePtr;
+        api.freeStablePtr = freeHsStablePtr;
         initialised = true;
     }
     return &api;
@@ -1966,7 +1925,7 @@ void hs_perform_gc(void) {
 }
 
 void hs_free_stable_ptr(HsStablePtr sp) {
-    freeStablePtr4(sp);
+    freeHsStablePtr(sp);
 }
 
 void hs_free_fun_ptr(HsFunPtr fp) {
