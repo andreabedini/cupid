@@ -233,6 +233,12 @@ set module for evaluating expressions.
 \fIexpr\fP
 evaluate expression.
 .TP
+\fIdefinitions\fP
+define names for the expressions that follow.
+.TP
+.B :{
+start input over several lines, which a line \fB:}\fP ends.
+.TP
 \fB:type\fP \fIexpr\fP
 print type of expression.
 .TP
@@ -245,6 +251,9 @@ set command line options.
 .TP
 .B :set
 help on command line options.
+.TP
+.B :show bindings
+list the definitions made at the prompt.
 .TP
 .B :show modules
 list the loaded modules and their files.

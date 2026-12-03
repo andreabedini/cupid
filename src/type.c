@@ -186,6 +186,23 @@ static Tycon linkTycon(char *);
 static Class linkClass(char *);
 
 /* --------------------------------------------------------------------------
+ * Definitions made at the prompt:
+ *
+ * The prompt puts an expression inside the lets of the definitions it
+ * uses; promptLets counts those, the outermost lets of the expression.
+ * In their bindings, as in GHCi, a variable bound without arguments or a
+ * signature is generalised like a function (no monomorphism restriction),
+ * so that x = 1 has type Num a => a.  The restriction is there to keep the
+ * value shared, and the prompt reads its definitions again for each
+ * expression, so it shares nothing anyway.  A pattern binding is still
+ * restricted, and so is any let the user writes.  promptGroup is set for
+ * typeBindings while it decides about one group of a prompt let.
+ * ------------------------------------------------------------------------*/
+
+static int promptLets = 0;
+static bool promptGroup = false;
+
+/* --------------------------------------------------------------------------
  * Frequently used type skeletons:
  * ------------------------------------------------------------------------*/
 
@@ -735,14 +752,21 @@ static Cell typeExpr(int l, Cell e, Typing *ty) {
         *ty = tyvarType(beta);
     } break;
 
-    case LETREC:
+    case LETREC: {
+        int outer = promptLets; /* is this let one of the prompt's? */
+        List bs;
         enterBindings();
         enterScope();
-        mapProc(typeBindings, fst(snd(e)));
+        promptLets = 0; /* the lets inside its bindings are not */
+        for (bs = fst(snd(e)); nonNull(bs); bs = tl(bs)) {
+            promptGroup = outer > 0;
+            typeBindings(hd(bs));
+        }
+        promptLets = outer > 0 ? outer - 1 : 0;
         snd(snd(e)) = typeExpr(l, snd(snd(e)), ty);
         leaveBindings();
         leaveScope(l, ty->type, ty->offs, 0);
-        break;
+    } break;
 
     case FINLIST: {
         int beta = newTyvars(1);
@@ -1446,7 +1470,10 @@ static Cell typeFreshPat(int l, Cell p, Typing *ty) {
 static void typeBindings(List bs) {
     bool usesPatBindings = false; /* true => pattern binding in bs   */
     bool usesUntypedVar = false;  /* true => var bind w/o type decl  */
+    bool atPrompt = promptGroup;  /* true => a prompt definition     */
     List bs1;
+
+    promptGroup = false;
 
     /* The following loop is used to determine whether the monomorphism    */
     /* restriction should be applied.                                      */
@@ -1455,8 +1482,8 @@ static void typeBindings(List bs) {
         Cell b = hd(bs1);
         if (!isVar(fst(b)))
             usesPatBindings = true;
-        else if (isNull(fst(hd(snd(snd(b)))))       /* no arguments        */
-                 && whatIs(fst(snd(b))) == IMPDEPS) /* implicitly typed*/
+        else if (!atPrompt && isNull(fst(hd(snd(snd(b))))) /* no args */
+                 && whatIs(fst(snd(b))) == IMPDEPS)        /* implicitly typed*/
             usesUntypedVar = true;
     }
 
@@ -2280,13 +2307,16 @@ et:
  * Entry points to type checker:
  * ------------------------------------------------------------------------*/
 
-Type typeCheckExp(bool useDefs) {
+/* Type check inputExpr, whose outermost prompt lets are definitions made
+ * at the prompt (see promptLets) */
+Type typeCheckExp(bool useDefs, int prompt) {
     Typing ty;
     Type type;
     List ctxt;
     int beta;
 
     resetTypeChecker();
+    promptLets = prompt;
     emptySubstitution();
     enterBindings();
     inputExpr = typeExpr(0, inputExpr, &ty);
@@ -2510,6 +2540,8 @@ static Cell *const typeRoots[] = {
 };
 
 void resetTypeChecker(void) {
+    promptLets = 0;
+    promptGroup = false;
     tcMode = EXPRESSION;
     preds = NIL;
     pendingBtyvs = NIL;

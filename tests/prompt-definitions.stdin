@@ -1,0 +1,35 @@
+f x = x + 3
+f 4
+:type f
+fact 0 = 1; fact n = n * fact (n - 1)
+fact 20
+let g :: Int -> Int; g y = double y + 1
+g 5
+sign n | n < 0 = "neg" | n == 0 = "zero" | otherwise = "pos"
+map sign [-2, 0, 2]
+h = k * 2 where k = 21
+h
+xs <+> ys = xs ++ reverse ys
+"ab" <+> "cd"
+(a, b) = (10, 20)
+a + b
+x = 1
+x / 4
+addX y = x + y
+x = 100
+addX 1
+x
+:type \y -> y
+bad = not 3
+bad
+1 + 2
+y = $$
+$$ * 10
+:type z = 1
+:show bindings
+:module Main
+f 4
+:show bindings
+q = 7
+:reload
+q

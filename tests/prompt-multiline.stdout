@@ -1,0 +1,21 @@
+Main> Main| Main| Main| Main| Main> 2432902008176640000
+Main> Main| Main| Main| Main| Main| Main> 14
+Main> Main| Main| Main| Main> 3
+Main> Main| Main| Main| [2,4,6]
+Main> Main| Main| Main| ERROR - Syntax error in expression (unexpected new line; indent the lines that continue it)
+Main> Main| Main| Main| foldr (+) :: (Foldable a, Num b) => b -> a b -> b
+Main> Main| Main| Main| Main| Main> one
+two
+
+Main> fact :: Integer -> Integer
+fact 0 = 1
+fact n = n * fact (n - 1)
+sumSq xs = sum (map sq xs)
+  where
+    sq x = x * x
+let a = 1
+    b = 2
+twice = do
+  putStrLn "one"
+  putStrLn "two"
+Main> Main| Main| Main> [Leaving Cupid]

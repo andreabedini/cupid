@@ -30,6 +30,9 @@ static Cell grded(List);
 static Cell bang(Type);
 static Cell only(Cell);
 static Cell letrec(List, Cell);
+static Cell promptBind(Cell, Cell, List);
+static void checkPromptSig(Cell);
+static Cell promptSig(Cell);
 static Cell qualType(List, Type);
 static List exportSelf(void);
 #define yyerror(s)		 /* errors handled elsewhere */
@@ -96,6 +99,21 @@ static Cell namedKind(Cell);
 /*- Top level script/module structure -------------------------------------*/
 
 start	  : EXPR exp wherePart		{inputExpr = letrec($3,$2); sp-=2;}
+	  | EXPR LET decls		{inputBinds = $3;	    sp-=2;}
+	  | EXPR exp rhs1 wherePart	{inputBinds = singleton(promptBind($2,$3,$4));
+					 sp-=3;}
+	  | EXPR exp rhs1 wherePart ';' decls0
+					{inputBinds = appendOnto($6,
+						singleton(promptBind($2,$3,$4)));
+					 sp-=5;}
+	  | EXPR exp rhs1 wherePart ';' decls1
+					{inputBinds = appendOnto($6,
+						singleton(promptBind($2,$3,$4)));
+					 sp-=5;}
+	  | EXPR exp ';'		{checkPromptSig($2);}
+	    decls1			{inputBinds = appendOnto($5,
+						singleton(promptSig($2)));
+					 sp-=3;}
 	  | CTXT classContext		{inputContext = $2;	    sp-=1;}
 	  | SCRIPT topModule		{valDefns  = $2;	    sp-=1;}
 	  | error			{syntaxError("input");}
@@ -1476,6 +1494,44 @@ static Cell only (Cell t)    { return ap(ONLY,t); }
 /* Wrap e in bs, if any */
 static Cell letrec(List bs, Cell e) {
     return nonNull(bs) ? ap(LETREC,pair(bs,e)) : e;
+}
+
+/* The equation lhs rhs where ws typed at the prompt.  The prompt cannot
+ * tell a definition from an expression until it reaches the `=' or `|',
+ * so lhs was read as an expression; the expression grammar admits the
+ * pattern forms (`_', `x@p', `~p') for the same reason in a `do'.  An
+ * application of a variable, or a single varop between two operands, is
+ * a function binding, as funlhs reads it; anything else is a pattern
+ * binding, and checking it as a pattern rejects what is not one. */
+static Cell promptBind(Cell lhs, Cell rhs, List ws) {
+    rhs = letrec(ws,rhs);
+    if (whatIs(lhs)==INFIX) {
+	Cell e = snd(lhs);
+	if (isAp(e) && isAp(fun(e)) && isVar(fun(fun(e)))
+		    && whatIs(arg(fun(e)))==ONLY)
+	    return ap(FUNBIND,pair(ap2(fun(fun(e)),snd(arg(fun(e))),arg(e)),
+				   rhs));
+    } else if (isAp(lhs) && isVar(getHead(lhs)))
+	return ap(FUNBIND,pair(lhs,rhs));
+    return ap(PATBIND,pair(lhs,rhs));
+}
+
+/* The first line of definitions typed at the prompt, when it is not an
+ * equation: it was read as an expression, and must be a variable with a
+ * type annotation, which is a type signature.  Other declarations, and a
+ * signature for several variables or with a forall, need `let'.  Checked
+ * as soon as the line ends, since an expression whose next line starts
+ * in its column is the likelier mistake. */
+static void checkPromptSig(Cell e) {
+    if (whatIs(e)!=ESIGN || !isVar(fst(snd(e)))) {
+	errHead(row);
+	errPrintf("Syntax error in expression (unexpected new line; indent the lines that continue it)");
+	errFail();
+    }
+}
+
+static Cell promptSig(Cell e) {
+    return sigdecl(mkInt(row),singleton(fst(snd(e))),snd(snd(e)));
 }
 
 /* Qualify t by ps, if any */

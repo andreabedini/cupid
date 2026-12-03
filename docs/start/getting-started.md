@@ -65,8 +65,8 @@ map (flip (*) 2) :: Num a => [a] -> [a]
 Cupid prints the expression back in its own form, so the section `(*2)`
 comes back as `flip (*) 2`.
 
-An expression must fit on one line, but it can have local definitions
-of its own, with `let` or `where`:
+An expression can have local definitions of its own, with `let` or
+`where`:
 
 ```
 Cupid> let n = 10 in sum [1..n]
@@ -75,7 +75,14 @@ Cupid> take 5 squares where squares = [ x * x | x <- [1..] ]
 [1,4,9,16,25]
 ```
 
-Those names last only for the one expression.
+Those names last only for the one expression.  A definition on a line
+of its own lasts longer:
+
+```
+Cupid> double x = 2 * x
+Cupid> double 21
+42
+```
 
 Expressions of type `IO` are run rather than shown:
 
@@ -93,11 +100,10 @@ Cupid> :quit
 
 ## Step 2: Write a module
 
-The prompt accepts expressions, not definitions.  If you are used to
-GHCi, this is the first difference you will meet: `x = 1` and
-`let x = 1` are syntax errors at Cupid's prompt.  Definitions that
-last go in a file.  Create a file called `Stats.hs` in the current directory with
-this content:
+Definitions at the prompt are forgotten when you load a file, and they
+cannot declare types or classes.  Definitions that last go in a file.
+Create a file called `Stats.hs` in the current directory with this
+content:
 
 ```haskell
 module Stats where

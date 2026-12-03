@@ -369,6 +369,9 @@ static void menu(void) {
     Printf(":edit               edit last module\n");
     Printf(":module <module>    set module for evaluating expressions\n");
     Printf("<expr>              evaluate expression\n");
+    Printf(
+        "<definitions>       define names for the expressions that follow\n");
+    Printf(":{ ... :}           input over several lines\n");
     Printf(":type <expr>        print type of expression\n");
     Printf(":help               display this list of commands\n");
     Printf(":set <options>      set command line options\n");
@@ -592,10 +595,12 @@ static void setModule(void) {
             errFail();
         } else {
             evalModule = t;
+            forgetPromptDefns();
             setLastEdit(fileOfModule(m), 0);
         }
     } else { /* :m clears the current module selection */
         clearEvalModule();
+        forgetPromptDefns();
         setLastEdit(fileOfModule(lastModule()), 0);
     }
 }
@@ -605,8 +610,15 @@ static void setModule(void) {
  * ------------------------------------------------------------------------*/
 
 static void showUsage(void) {
+    Printf(":show bindings      list the definitions made at the prompt\n");
     Printf(":show modules       list the loaded modules and their files\n");
     Printf(":show paths         show the working directory and search path\n");
+}
+
+static void showBindings(void) {
+    int i;
+    for (i = 0; i < numPromptDefns(); i++)
+        Printf("%s\n", promptDefn(i));
 }
 
 static void showPaths(void) {
@@ -623,20 +635,22 @@ static void showPaths(void) {
 
 /* :show item, where item names what to show */
 static void show(void) {
-    enum { MODULES, PATHS } item;
+    enum { BINDINGS, MODULES, PATHS } item;
     char *s = readFilename();
 
     if (!s) {
         showUsage();
         return;
     }
-    if (strcmp(s, "modules") == 0) {
+    if (strcmp(s, "bindings") == 0) {
+        item = BINDINGS;
+    } else if (strcmp(s, "modules") == 0) {
         item = MODULES;
     } else if (strcmp(s, "paths") == 0) {
         item = PATHS;
     } else {
         errHead(0);
-        errPrintf("Cannot show \"%s\"; try modules or paths", s);
+        errPrintf("Cannot show \"%s\"; try bindings, modules or paths", s);
         errFail();
     }
     if (readFilename()) {
@@ -645,6 +659,9 @@ static void show(void) {
         errFail();
     }
     switch (item) {
+    case BINDINGS:
+        showBindings();
+        break;
     case MODULES:
         listModules(findEvalModule());
         break;
@@ -742,7 +759,7 @@ static void completeName(ic_completion_env_t *cenv, const char *prefix) {
 }
 
 static void completeShowItem(ic_completion_env_t *cenv, const char *prefix) {
-    static const char *items[] = {"modules", "paths", 0};
+    static const char *items[] = {"bindings", "modules", "paths", 0};
     completeFrom(cenv, prefix, items);
 }
 
@@ -863,10 +880,11 @@ static void showtype(void) {
     startNewScript(0); /* Enables recovery of storage      */
                        /* allocated during evaluation      */
     parseExp();
+    withPromptDefns();
     checkExp();
     defaultDefns = evalDefaults;
-    type = typeCheckExp(printTypeUseDefaults);
-    printExp(stdout, inputExpr);
+    type = typeCheckExp(printTypeUseDefaults, numPromptLets());
+    printExp(stdout, withoutPromptDefns(inputExpr));
     Printf(" :: ");
     printType(stdout, type);
     Putchar('\n');
@@ -1374,20 +1392,25 @@ bool doCommand(void) {
     cmd = readCommand(cmds, (Char)':', (Char)'!');
     switch (cmd) {
     case EDIT:
+        forgetPromptDefns();
         editor();
         break;
     case FIND:
+        forgetPromptDefns();
         find();
         break;
     case LOAD:
+        forgetPromptDefns();
         forgetAllScripts();
         load();
         break;
     case ADD:
+        forgetPromptDefns();
         forgetScriptsFrom(numLoadedScripts());
         load();
         break;
     case RELOAD:
+        forgetPromptDefns();
         readScripts(1);
         break;
     case SETMODULE:

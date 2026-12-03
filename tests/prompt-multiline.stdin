@@ -1,0 +1,39 @@
+:{
+fact :: Integer -> Integer
+fact 0 = 1
+fact n = n * fact (n - 1)
+:}
+fact 20
+:{
+
+sumSq xs = sum (map sq xs)
+  where
+    sq x = x * x
+:}
+sumSq [1, 2, 3]
+:{
+let a = 1
+    b = 2
+:}
+a + b
+:{
+map (\x -> x * 2)
+    [1, 2, 3]
+:}
+:{
+1 + 2
+3
+:}
+  :{
+:type foldr
+  (+)
+:}
+:{
+twice = do
+  putStrLn "one"
+  putStrLn "two"
+:}
+twice
+:show bindings
+:{
+1 + 1
