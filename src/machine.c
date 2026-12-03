@@ -1442,7 +1442,7 @@ static bool tracing(void) {
  * stack below it; out of line, so the untraced path stays short */
 [[gnu::cold, gnu::noinline]] static void traceName(const char *what, Name n,
                                                    StackPtr base) {
-    Printf("%*s%s %s\n", base, "", what, textToStr(nameRec(n)->text));
+    Printf("%*s%s %s\n", (int)base, "", what, textToStr(nameRec(n)->text));
 }
 
 /* Graph reduction evaluator.  It is compiled twice, from evalAs: once with
@@ -1647,7 +1647,7 @@ static Cell spineNode(Cell t, int n) {
 /* Print the instruction at pc, indented by the height of the stack at the
  * root of its call */
 static void traceInstr(Addr pc, StackPtr root) {
-    Printf("%*s0x%04X: ", root, "", pc);
+    Printf("%*s0x%04X: ", (int)root, "", pc);
     dissInstr(&rawListing, pc);
 }
 
