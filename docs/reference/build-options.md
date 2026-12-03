@@ -47,7 +47,7 @@ read `libdir` for `lib` in the paths under `lib/cupid`:
 | `/usr/local/lib/cupid/include/HsFFI.h` | Header for FFI stubs |
 | `/usr/local/lib/cupid/demos/` | Example programs |
 | `/usr/local/lib/cupid/docs/` | This documentation |
-| `/usr/local/lib/cupid/README.md`, `License`, `Credits` | |
+| `/usr/local/lib/cupid/README.md`, `LICENSE` | |
 | `/usr/local/share/man/man1/cupid.1` | Manual page |
 
 `ninja -C build install` honours `DESTDIR`.  The library directory,
