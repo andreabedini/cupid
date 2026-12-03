@@ -281,7 +281,7 @@ True
 
 ### `+g`
 
-Print the number of cells recovered by each garbage collection, as
+Print the number of cells free after each garbage collection, as
 `{{Gc:n}}`.  Default: off.  See
 [Measure time and memory use](../how-to/measure-time-and-memory.md).
 

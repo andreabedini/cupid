@@ -160,7 +160,7 @@ extern Heap heapTopFst;
 extern Heap heapTopSnd;
 extern bool consGC;        /* Set to false to turn off gc from*/
                            /* C stack; use with extreme care! */
-extern int cellsRecovered; /* cells recovered by last gc           */
+extern int cellsRecovered; /* cells free after the last gc         */
 
 #define fst(c) heapTopFst[c]
 #define snd(c) heapTopSnd[c]

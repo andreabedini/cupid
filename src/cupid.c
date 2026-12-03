@@ -1278,7 +1278,7 @@ bool doCommand(void) {
         consGC = false;
         garbageCollect();
         consGC = true;
-        Printf("Garbage collection recovered %d cells\n", cellsRecovered);
+        Printf("%d cells free after garbage collection\n", cellsRecovered);
         break;
     case NOCMD:
         break;

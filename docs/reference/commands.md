@@ -260,7 +260,7 @@ by the home directory, as in `:load`, `:add` and `:edit`.
 
 ### `:gc`
 
-Force a garbage collection and report how many cells were recovered.
+Force a garbage collection and report how many cells are free after it.
 
 ### `:xplain` *context*
 
