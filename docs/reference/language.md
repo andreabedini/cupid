@@ -90,7 +90,7 @@ At limits that small, loading fails with `Control stack overflow`: below about 1
 
 While a program is being loaded, some recursion in C is unchecked, so a pathological
 source file can overflow the C stack, which on Unix is a segmentation fault reported
-as `Unexpected signal`.  The known cases are a type applied to about 70,000 arguments
+as `cupid: crashed on an unexpected signal`.  The known cases are a type applied to about 70,000 arguments
 and a list comprehension with 30,000 qualifiers, at the default 8MB limit, and a chain
 of 30,000 definitions each using the next under a 256KB limit (which loads at 8MB).
 

@@ -263,7 +263,7 @@ static void printUsage(void) {
         "When a file is run, the words after it are the program's arguments.\n"
         "\n"
         "Documentation: man cupid, or https://cupid-haskell.org/docs/reference/cupid/\n"
-        "Report bugs at https://github.com/andreabedini/cupid/issues\n");
+        "Report bugs at " CUPID_ISSUES "\n");
     FlushStdout();
 }
 
