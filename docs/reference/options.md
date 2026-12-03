@@ -15,7 +15,7 @@ changed while the interpreter is running with the `:set` command.
 
 A word that begins with `+` or `-` but names no option, such as
 `--bogus` or `-Z`, is an error on the command line: `cupid` says so on
-standard error and exits with status 1 before it does anything else.
+standard error and exits with status 2 before it does anything else.
 In `CUPIDFLAGS` or after `:set` it gives a warning on standard error
 and is ignored, and the other options still apply.  A word that begins
 with `--` is never taken apart into toggles.

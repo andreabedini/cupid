@@ -66,7 +66,8 @@ static void reportError(void) {
     fflush(stderr);
 }
 
-static void usageError(const char *message, char *arg) {
+/* The file loaded but cannot be run */
+static void runError(const char *message, char *arg) {
     fprintf(stderr, "%s: %s%s\n", progName, message, arg ? arg : "");
     fflush(stderr);
     exit(1);
@@ -91,12 +92,12 @@ int runFile(int argc, char *argv[], bool ffi) {
     for (i = 1; i < argc && argv[i] && (argv[i][0] == '+' || argv[i][0] == '-');
          ++i)
         if (!processCommandLineOption(argv[i]))
-            usageError("unrecognised option ", argv[i]);
+            commandLineError("unknown option %s", argv[i]);
     argv += i;
     argc -= i;
 
-    if (argc < 1)
-        usageError("missing file argument", 0);
+    if (argc < 1) /* chooseMode() has seen to it that there is a file */
+        commandLineError("no file to run");
 
     setOutputSink(&captureSink);
     if (!loadPrelude()) {
@@ -115,7 +116,7 @@ int runFile(int argc, char *argv[], bool ffi) {
     if (!ffi) {
         Module main = findModule(findText("Main"));
         if (isNull(main))
-            usageError(
+            runError(
                 "can't find \"Main\" module; to load the file at the prompt instead, use cupid -i ",
                 argv[0]);
         setCupidArgs(argc, argv); /* what getArgs returns */

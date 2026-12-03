@@ -129,14 +129,14 @@ static void printBanner(void) {
  * ------------------------------------------------------------------------*/
 typedef enum { PROMPT_MODE, RUN_MODE, FFI_MODE, HELP_MODE, VERSION_MODE } Mode;
 
-static bool chooseMode(int *, char *[], Mode *);
+static void chooseMode(int *, char *[], Mode *);
 static void printUsage(void);
 
 static bool isHelp(const char *arg) {
     return strcmp(arg, "--help") == 0 || strcmp(arg, "-h") == 0;
 }
 
-static bool chooseMode(int *argc, char *argv[], Mode *mode) {
+static void chooseMode(int *argc, char *argv[], Mode *mode) {
     bool interactive = false, ffi = false, file = false;
     bool help = false, version = false;
     int i, j;
@@ -164,20 +164,16 @@ static bool chooseMode(int *argc, char *argv[], Mode *mode) {
             version = version || strcmp(argv[i], "--version") == 0;
         }
 
-    if (help) {
+    if (help)
         *mode = HELP_MODE;
-        return true;
-    }
-    if (version) {
+    else if (version)
         *mode = VERSION_MODE;
-        return true;
-    }
-    if (interactive && ffi) {
-        fprintf(stderr, "cupid: -i and --ffi cannot be used together\n");
-        return false;
-    }
-    *mode = ffi ? FFI_MODE : interactive || !file ? PROMPT_MODE : RUN_MODE;
-    return true;
+    else if (interactive && ffi)
+        commandLineError("-i and --ffi cannot be used together");
+    else if (ffi && !file)
+        commandLineError("--ffi needs a file");
+    else
+        *mode = ffi ? FFI_MODE : interactive || !file ? PROMPT_MODE : RUN_MODE;
 }
 
 /* --------------------------------------------------------------------------
@@ -225,8 +221,7 @@ int main(int argc, char *argv[]) {
 
     CStackBase = &argc; /* Save stack base for use in gc   */
 
-    if (!chooseMode(&argc, argv, &mode))
-        exit(1);
+    chooseMode(&argc, argv, &mode); /* exits over a mistake */
     if (mode == HELP_MODE) {
         printUsage();
         return 0;
