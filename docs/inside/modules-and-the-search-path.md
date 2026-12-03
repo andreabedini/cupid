@@ -67,7 +67,7 @@ cannot be found, so `:set -P` cannot lock you out of the interpreter.
 
 Expressions at the prompt are evaluated in the scope of one module,
 the current module, which the prompt names.  At start it is `Cupid`, an
-empty module that exists only for this purpose.  `:load` and `:also`
+empty module that exists only for this purpose.  `:load` and `:add`
 make the last module loaded current; `:module` changes it to another
 loaded module, and `:show modules` lists the loaded modules with the
 current one marked.
@@ -96,4 +96,4 @@ may mention `Cupid.Prelude`.
 - [Options](../reference/options.md) for `-P` and `-S`
 - [Add a library to the search path](../how-to/add-a-library.md)
 - [Interpreter commands](../reference/commands.md) for `:load`,
-  `:also` and `:module`
+  `:add` and `:module`

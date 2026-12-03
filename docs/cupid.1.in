@@ -193,8 +193,9 @@ Once the interpreter has been loaded, the following commands are available:
 clear all modules except the prelude,
 and load the specified modules.
 .TP
-\fB:also\fP \fImodules\fP
+\fB:add\fP \fImodules\fP
 read additional modules.
+\fB:also\fP is another name for \fB:add\fP.
 .TP
 .B :reload
 repeat last \fBload\fP command.

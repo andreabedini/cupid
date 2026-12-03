@@ -30,7 +30,7 @@ prefix.
 ### `HOME`
 
 The home directory.  Substituted for `{Home}` in the search path and
-for a leading `~` in the arguments of `:cd`, `:load`, `:also` and
+for a leading `~` in the arguments of `:cd`, `:load`, `:add` and
 `:edit`.
 
 ### `EDITOR`

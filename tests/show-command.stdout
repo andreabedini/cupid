@@ -6,7 +6,9 @@ ScriptAux> Main> :show modules       list the loaded modules and their files
 :show paths         show the working directory and search path
 Main> ERROR - Cannot show "bogus"; try modules or paths
 Main> ERROR - :show takes one argument
-Main> ERROR - Module "System.Environment" is not loaded; :also System.Environment loads it
+Main> ERROR - Module "System.Environment" is not loaded; :add System.Environment loads it
 Main> ERROR - Module "NoSuchModule" is not loaded, and the search path has no file for it
-Main> Cupid> No modules loaded; :load or :also loads one
-Cupid> [Leaving Cupid]
+Main> Cupid> No modules loaded; :load or :add loads one
+Cupid> ScriptAux> Main> ScriptAux  ScriptAux.hs
+Main       show-command.hs  (current)
+Main> [Leaving Cupid]

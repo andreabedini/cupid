@@ -338,7 +338,7 @@ void listModules(Module current) {
             width = len;
     }
     if (width == 0) {
-        Printf("No modules loaded; :load or :also loads one\n");
+        Printf("No modules loaded; :load or :add loads one\n");
         return;
     }
     for (i = scriptsStable; i < numScripts; ++i) {

@@ -23,7 +23,7 @@ extern Command readCommand(struct cmd *, Char, Char);
 #define EDIT 0
 #define FIND 1
 #define LOAD 2
-#define ALSO 3
+#define ADD 3
 #define RELOAD 4
 #define EVAL 5
 #define TYPEOF 6
