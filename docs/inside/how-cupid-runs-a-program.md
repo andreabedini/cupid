@@ -162,9 +162,10 @@ up.  The flat `INFIX` chain is now resolved too, by `tidyInfix` in
 Finally the bindings are sorted into groups of mutually recursive
 definitions, each group after the ones it uses.  `main` uses `total`, so
 `valDefns` is now `[[total], [main]]`.  Inference needs that order
-because an unsigned definition's type must be generalised before its
-users are checked, or it could be used at only one type.  [How source is
-read](how-source-is-read.md#static-analysis) has an example.
+because the type of a definition without a signature must be
+generalised before its users are checked, or it could be used at only
+one type.  [How source is read](how-source-is-read.md#static-analysis)
+has an example.
 
 ## Type checking rewrites the program
 
