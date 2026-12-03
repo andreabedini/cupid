@@ -57,7 +57,7 @@ char *getLastEdit(int *pLastLine) {
  * Setting of command line options:
  * ------------------------------------------------------------------------*/
 
-static void toggleSet(Char, bool);
+static bool toggleSet(Char, bool);
 static void togglesIn(bool);
 
 struct options toggle[] =
@@ -98,15 +98,15 @@ void setOptions(void) {
     }
 }
 
-/* Set command line toggle */
-static void toggleSet(Char c, bool state) {
+/* Set command line toggle; false if there is no toggle c */
+static bool toggleSet(Char c, bool state) {
     int i;
     for (i = 0; toggle[i].c; ++i)
         if (toggle[i].c == c) {
             *toggle[i].flag = state;
-            return;
+            return true;
         }
-    Printf("Warning: unknown toggle `%c'; ignoring.\n", c);
+    return false;
 }
 
 /* Print current list of toggles in given state */
@@ -290,8 +290,16 @@ static char *optWord(struct optScan *sc) {
     return sc->word;
 }
 
+static bool readOptionsIn(char *, bool);
+static bool processOptionIn(char *, bool);
+
 /* Read options from string */
 bool readOptions2(char *options) {
+    return readOptionsIn(options, false);
+}
+
+/* Read options from string; strict as for processOptionIn() */
+static bool readOptionsIn(char *options, bool strict) {
     struct optScan sc;
     char *s;
     bool ok = true;
@@ -308,15 +316,67 @@ bool readOptions2(char *options) {
         sc.rest = options;
         optSkip(&sc); /* prime the scan with the first character */
         while (ok && (s = optWord(&sc)) != 0)
-            if (*s && !processOption(s))
+            if (*s && !processOptionIn(s, strict))
                 ok = false;
         free(sc.word);
     }
     return ok;
 }
 
+/* --------------------------------------------------------------------------
+ * Options that cannot be used:
+ *
+ * A word on cupid's command line that looks like an option but names none
+ * is an error, and cupid stops before it does anything else.  Otherwise a
+ * mistyped option would be taken apart into toggles: --bogus would warn
+ * about - and b, then turn off o, g, u and s.  In CUPIDFLAGS or after :set
+ * the same word gives a warning, and the other options still apply.
+ *
+ * These messages, like the other complaints about options below, go to
+ * the standard error.  The standard output is flushed first, so that a
+ * message comes after the prompt it answers when both go to one pipe.
+ * ------------------------------------------------------------------------*/
+
+/* word names no option: c is the toggle in it that does not exist, or 0
+ * if word is not an option at all */
+static void unknownOption(const char *word, char c, bool strict) {
+    FlushStdout();
+    if (strict) {
+        if (c)
+            FPrintf(
+                stderr,
+                "cupid: unknown toggle `%c' in %s; cupid --help lists the options\n",
+                c, word);
+        else
+            FPrintf(
+                stderr,
+                "cupid: unknown option %s; cupid --help lists the options\n",
+                word);
+        FFlush(stderr);
+        exit(1);
+    }
+    if (c)
+        FPrintf(stderr, "Warning: unknown toggle `%c'; ignoring.\n", c);
+    else
+        FPrintf(stderr, "Warning: unknown option %s; ignoring.\n", word);
+    FFlush(stderr);
+}
+
 /* Process string s for options, return false if none found. */
 bool processOption(char *s) {
+    return processOptionIn(s, false);
+}
+
+/* Process s, a word of cupid's command line, as processOption() does, but
+ * end cupid with a message if s looks like an option and is not one. */
+bool processCommandLineOption(char *s) {
+    return processOptionIn(s, true);
+}
+
+/* Process string s for options, return false if none found.  An unknown
+ * option ends cupid if strict is true, and gives a warning if not. */
+static bool processOptionIn(char *s, bool strict) {
+    char *word = s;
     bool state;
 
     if (s[0] == '-')
@@ -325,6 +385,11 @@ bool processOption(char *s) {
         state = true;
     else
         return false;
+
+    if (s[0] == '-' && s[1] == '-') { /* there are no long options here */
+        unknownOption(word, 0, strict);
+        return true;
+    }
 
     while (*++s)
         switch (*s) {
@@ -376,7 +441,9 @@ bool processOption(char *s) {
             prelLoc = findMPathname(STD_PRELUDE);
             /* prelLoc points to static storage, don't free. */
             if (!prelLoc) {
-                Printf(
+                FlushStdout();
+                FPrintf(
+                    stderr,
                     "ERROR: unable to locate Prelude along new path: \"%s\" - ignoring it.\n",
                     cupidPath);
                 if (cupidPath)
@@ -396,7 +463,9 @@ bool processOption(char *s) {
             else
                 cupidSuffixes = substPath(s + 1, cupidSuffixes);
             if (!findMPathname(STD_PRELUDE)) {
-                Printf(
+                FlushStdout();
+                FPrintf(
+                    stderr,
                     "ERROR: unable to locate Prelude with new suffix list: \"%s\" - ignoring it.\n",
                     cupidSuffixes);
                 free(cupidSuffixes);
@@ -425,7 +494,7 @@ bool processOption(char *s) {
 
             /* re-parse options (useful with #!) */
         case 'X':
-            return readOptions2(s + 1);
+            return readOptionsIn(s + 1, strict);
 
         case 'h':
             setHeapSize(s + 1);
@@ -445,23 +514,28 @@ bool processOption(char *s) {
         case 'N':
         case 'W':
         case 'G':
-            Printf("ERROR: ignoring obsolete %c%c option.\n", state ? '+' : '-',
-                   *s);
+            FlushStdout();
+            FPrintf(stderr, "ERROR: ignoring obsolete %c%c option.\n",
+                    state ? '+' : '-', *s);
             return true;
 
         case 'L':
-            Printf(
+            FlushStdout();
+            FPrintf(
+                stderr,
                 "ERROR: +L is no longer supported for cupid --ffi - put the argument (without +L) *after* the module - ignoring it.\n");
             return true;
 
         default:
             if (strcmp("98", s) == 0) {
                 /* the extensions are always enabled */
-                Printf("ERROR: ignoring obsolete %c98 option.\n",
-                       state ? '+' : '-');
+                FlushStdout();
+                FPrintf(stderr, "ERROR: ignoring obsolete %c98 option.\n",
+                        state ? '+' : '-');
                 return true;
             }
-            toggleSet(*s, state);
+            if (!toggleSet(*s, state))
+                unknownOption(word, *s, strict);
             break;
         }
     return true;
@@ -560,10 +634,9 @@ void processOptionVector(int argc, char *argv[]) {
 
     for (i = 1; i < argc; ++i) { /* process command line arguments  */
         if (argv[i] && argv[i][0]) {
-            /* Willfully ignore the bool returned by processOption();
-           * non-options (i.e., scripts) will be handled later on.
-           */
-            processOption(argv[i]);
+            /* Willfully ignore the bool returned: non-options (i.e.,
+             * scripts) will be handled later on. */
+            processCommandLineOption(argv[i]);
         }
     }
 }

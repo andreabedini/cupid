@@ -13,6 +13,13 @@ Options start at their defaults and are then read, in this order, from:
 Later settings override earlier ones.  Most options can also be
 changed while the interpreter is running with the `:set` command.
 
+A word that begins with `+` or `-` but names no option, such as
+`--bogus` or `-Z`, is an error on the command line: `cupid` says so on
+standard error and exits with status 1 before it does anything else.
+In `CUPIDFLAGS` or after `:set` it gives a warning on standard error
+and is ignored, and the other options still apply.  A word that begins
+with `--` is never taken apart into toggles.
+
 The mode flags `-i` and `--ffi` are not options in this sense: they are
 read from the command line only, as described in
 [Running cupid](cupid.md).
@@ -301,10 +308,10 @@ built with `-Dprofiling=true`.
 ## Obsolete options
 
 `+98`, `-98`, `-e`, `-f`, `-N`, `-W`, `-G` and `+L` from older
-releases are accepted with a message and ignored.  `+H`, `+R` and `+l`
-from the 2006 release are now unknown toggles, which give a warning:
-here documents are gone, root optimisation is always on, and only a
-`.lhs` file is literate.
+releases are accepted with a message on standard error and ignored.
+`+H`, `+R` and `+l` from the 2006 release are now unknown toggles: here
+documents are gone, root optimisation is always on, and only a `.lhs`
+file is literate.
 
 ## See also
 
