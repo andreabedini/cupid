@@ -112,7 +112,6 @@ typedef void *HsStablePtr;
 /* Cupid's own StackPtr and Prim are these types (storage.h), so the
  * interpreter and the stubs cannot disagree about them. */
 typedef int CupidStackPtr;
-typedef void *CupidForeign;
 typedef int CupidStablePtr;
 
 typedef void (*CupidPrim)(CupidStackPtr); /* primitive function          */
@@ -147,13 +146,14 @@ struct cupid_primInfo {
 # define cupid_primInfo primInfo
 #endif
 
-/* API Version number.  6 because struct cupid_primInfo's first field
- * changed meaning: it used to be a control function taking an Int code,
- * and is now a pointer to a cupid_subsystem record of five hooks.  A
- * stub built against version 5's layout must not be loaded as if it
- * matched this one -- the field is the same size (a pointer) either
- * way, so nothing but the version number would catch the mismatch. */
-#define CUPID_API_VERSION 6
+/* The version of the interface between the interpreter and the stubs:
+ * the CupidAPI table below, the types it and a primitive pass, and
+ * struct cupid_primInfo.  A stub records the version it was built for,
+ * and the interpreter loads it only if that is its own (needPrims in
+ * machdep.c), since a stub built for another layout would be called
+ * wrongly with nothing else to show it.  So any change to them changes
+ * this number. */
+#define CUPID_API_VERSION 7
 
 typedef struct {
 
@@ -161,12 +161,10 @@ typedef struct {
     HsBool (*getBool)(void);
     HsInt (*getInt)(void);
     HsWord (*getWord)(void);
-    HsAddr (*getAddr)(void);
     HsFloat (*getFloat)(void);
     HsDouble (*getDouble)(void);
     HsChar (*getChar)(void);
-    CupidForeign (*getForeign)(void);
-    HsStablePtr (*getStablePtr4)(void);
+    HsStablePtr (*getStablePtr)(void);
     HsInt8 (*getInt8)(void);
     HsInt16 (*getInt16)(void);
     HsInt32 (*getInt32)(void);
@@ -177,17 +175,14 @@ typedef struct {
     HsWord64 (*getWord64)(void);
     HsPtr (*getPtr)(void);
     HsFunPtr (*getFunPtr)(void);
-    HsForeignPtr (*getForeignPtr)(void);
 
     /* push result   */
     void (*putBool)(HsBool);
     void (*putInt)(HsInt);
     void (*putWord)(HsWord);
-    void (*putAddr)(HsAddr);
     void (*putFloat)(HsFloat);
     void (*putDouble)(HsDouble);
     void (*putChar)(HsChar);
-    void (*putForeign)(CupidForeign, void (*)(CupidForeign));
     void (*putInt8)(HsInt8);
     void (*putInt16)(HsInt16);
     void (*putInt32)(HsInt32);
@@ -198,8 +193,7 @@ typedef struct {
     void (*putWord64)(HsWord64);
     void (*putPtr)(HsPtr);
     void (*putFunPtr)(HsFunPtr);
-    void (*putForeignPtr)(HsForeignPtr);
-    void (*putStablePtr4)(HsStablePtr);
+    void (*putStablePtr)(HsStablePtr);
 
     /* return in IO monad or Id monad */
     void (*returnIO)(CupidStackPtr, int);
@@ -216,13 +210,13 @@ typedef struct {
     void *(*mkThunk)(HsFunPtr, CupidStablePtr);
     void (*freeThunk)(void *);
 
-    CupidStablePtr (*makeStablePtr4)(void);
-    void (*derefStablePtr4)(CupidStablePtr);
-    void (*freeStablePtr4)(HsStablePtr);
-} CupidAPI5;
+    CupidStablePtr (*makeStablePtr)(void);
+    void (*derefStablePtr)(CupidStablePtr);
+    void (*freeStablePtr)(HsStablePtr);
+} CupidAPI;
 
-extern CupidAPI5 *cupidAPI5(void);
-typedef void (*InitModuleFun5)(CupidAPI5 *);
+extern CupidAPI *cupidAPI(void);
+typedef void (*InitModuleFun)(CupidAPI *);
 typedef int (*APIVersionFun)(void);
 
 extern void hs_perform_gc(void);
