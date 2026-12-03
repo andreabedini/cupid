@@ -109,6 +109,8 @@ typedef void *HsStablePtr;
 
 #endif /* included into user code */
 
+/* Cupid's own StackPtr and Prim are these types (storage.h), so the
+ * interpreter and the stubs cannot disagree about them. */
 typedef int CupidStackPtr;
 typedef void *CupidForeign;
 typedef int CupidStablePtr;
