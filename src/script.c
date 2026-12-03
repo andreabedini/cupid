@@ -234,19 +234,6 @@ bool chase(List imps) {
 }
 
 /* --------------------------------------------------------------------------
- * Adding scripts found in an argument vector:
- * ------------------------------------------------------------------------*/
-void addScriptsFromArgs(int argc, char *argv[]) {
-    int i;
-
-    for (i = 1; i < argc; ++i) {
-        if (argv[i] && argv[i][0] && !isOption(argv[i])) {
-            addScriptName(argv[i], true);
-        }
-    }
-}
-
-/* --------------------------------------------------------------------------
  * Dropping script files:
  * ------------------------------------------------------------------------*/
 /* Remove scripts from system */

@@ -87,11 +87,14 @@ error, as is `--ffi` with no file; see
 | Position | Meaning |
 |---|---|
 | Before *file*, beginning with `+` or `-` | Options for the interpreter, as in [Options](options.md), and the mode flags `-i` and `--ffi` |
-| *file* | The first argument that does not begin with `+` or `-` |
+| `--` | Ends the options: the next argument is *file*, even if it begins with `+` or `-`.  `--` itself is dropped |
+| *file* | The first argument that does not begin with `+` or `-`, or the one after `--` |
 | After *file* | With no mode flag: arguments for the program, which `getArgs` returns. With `--ffi`: passed unchanged to the C compiler, such as extra sources, `-I`, `-l`, `-L` |
 
 With `-i` every argument that does not begin with `+` or `-` is a file
-or module to load.
+or module to load, and options may come between them; after `--`,
+every argument is one.  A `--` after the file to run is passed to the
+program like any other argument.
 
 When a program runs, `getProgName` returns *file*.
 
@@ -103,6 +106,8 @@ These stop `cupid` before it loads anything:
   no option, such as `--bogus` or `-Z`
 - `-i` together with `--ffi`
 - `--ffi` with no file
+- `-` on its own, which elsewhere would mean standard input: `cupid`
+  does not read a program from there, so give the file's name
 
 `cupid` says what is wrong on standard error and exits with status 2:
 

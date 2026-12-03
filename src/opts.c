@@ -396,7 +396,8 @@ static bool processOptionIn(char *s, bool strict) {
     else
         return false;
 
-    if (s[0] == '-' && s[1] == '-') { /* there are no long options here */
+    /* There are no long options here, and a sign alone sets nothing */
+    if ((s[0] == '-' && s[1] == '-') || s[1] == '\0') {
         unknownOption(word, 0, strict);
         return true;
     }
