@@ -79,7 +79,7 @@ extern void gcStarted(void);
 extern void gcScanning(void);
 extern void gcRecovered(int);
 extern void gcCStack(void);
-extern void needPrims(int, void *);
+extern void needPrims(void);
 
 extern char *fromEnv(char *, char *);
 extern bool initSystem(void);

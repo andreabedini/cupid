@@ -236,7 +236,7 @@ void checkDefns(void) {
                           foreignImports, foreignExports);
         }
         if (need_stubs && (generate_ffi || !generateFFI)) {
-            needPrims(0, NULL);
+            needPrims();
             mapProc(linkForeign, foreignImports);
         }
 

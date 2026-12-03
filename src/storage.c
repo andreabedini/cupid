@@ -720,8 +720,6 @@ Name findQualFun(Text m, Text v) {
 
 struct primInfoDef {
     Module prim_module; /* module that defined prim-table */
-    bool prim_oldIO;    /* backwards compat: does the DLL's primop
-                                        assume old IO rep? */
     void *prim_dll;     /* if in a dll, handle to it. */
     struct primInfo *p_info;
     struct primInfoDef
@@ -733,15 +731,6 @@ static void freePrimInfo(struct primInfoDef *);
 static struct primInfoDef *firstPrimInfo = 0; /* queue of primInfo structures */
 static struct primInfoDef *lastPrimInfo = 0;
 
-/* Nasty global flag - set prior to hoisting in a DLL */
-static bool oldIO_dll = false;
-
-bool setOldDLLFlag(bool flg) {
-    bool res = oldIO_dll;
-    oldIO_dll = flg;
-    return res;
-}
-
 /* Register new primitives */
 void registerPrims(struct primInfo *info) {
     struct primInfoDef *new_entry;
@@ -750,7 +739,6 @@ void registerPrims(struct primInfo *info) {
         return;
     } else {
         new_entry->prim_module = currentModule;
-        new_entry->prim_oldIO = oldIO_dll;
         new_entry->p_info = info;
         new_entry->prim_dll = NULL;
     }
@@ -835,16 +823,6 @@ void addPrim(int l, Name n, char *s, Module mod, Type ty) {
                 for (; prims[i].ref; ++i)
                     if (strcmp(s, prims[i].ref) == 0) {
                         nameRec(n)->arity = prims[i].arity;
-                        if (info_def->prim_oldIO && hasIOResultType(ty)) {
-                            /* The primitive has IO type and its impl assumes the old
-                        * IO rep which took a failure and success continuation. 
-                        * The failure continuation is assumed unused within the
-                        * DLL's primitives (reasonable assumption), so interoperating
-                        * with the new representation is simply a case of adjusting
-                        * the arity.
-                        */
-                            nameRec(n)->arity--;
-                        }
                         nameRec(n)->number = EXECNAME;
                         nameRec(n)->primDef = prims[i].imp;
                         return;

@@ -596,7 +596,6 @@ extern Name findQualFun(Text, Text);
 extern void addPrim(int, Name, char *, Module, Type);
 extern Name addPrimCfun(Text, int, int, Cell);
 extern int sfunPos(Name, Name);
-extern bool setOldDLLFlag(bool);
 
 /* --------------------------------------------------------------------------
  * Type class values:
