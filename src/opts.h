@@ -14,6 +14,7 @@
 extern bool processOption(char *);
 extern void readOptions(char *, bool);
 extern bool readOptions2(char *);
+extern void optionList(void);
 extern void optionInfo(void);
 extern bool isOption(char *);
 extern void setOptions(void);
