@@ -1,6 +1,6 @@
 # Install the latest release of Cupid on Windows.
 #
-#   irm https://andreabedini.github.io/cupid/install.ps1 | iex
+#   irm https://cupid-haskell.org/install.ps1 | iex
 #
 # Downloads the x86-64 Windows archive from the GitHub releases of
 # andreabedini/cupid, checks it against the SHA256SUMS of the same release
@@ -13,12 +13,12 @@
 #   $env:CUPID_INSTALL_DIR  where the release directory goes; default $env:LOCALAPPDATA\Programs
 #
 # The same steps by hand, and building from source, are described at
-# https://andreabedini.github.io/cupid/docs/start/
+# https://cupid-haskell.org/docs/start/
 
 $ErrorActionPreference = 'Stop'
 
 $repo = 'andreabedini/cupid'
-$site = 'https://andreabedini.github.io/cupid'
+$site = 'https://cupid-haskell.org'
 $target = 'x86_64-windows'
 $installDir = if ($env:CUPID_INSTALL_DIR) { $env:CUPID_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs' }
 

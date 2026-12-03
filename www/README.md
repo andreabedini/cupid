@@ -57,11 +57,15 @@ listed pages.
 
 ## Publishing
 
-`base_url` in `config.toml` is `https://andreabedini.github.io/cupid`, the
-GitHub Pages URL for `andreabedini/cupid`.  `base.html` makes every internal link
-in a page relative, so a build works wherever it is served, with `zola serve` or
-from `public/`.  `base_url` still decides the sitemap and the URLs quoted in text,
-such as the install command, so change it before pointing a custom domain at this.
+The site is served by GitHub Pages for `andreabedini/cupid` at the custom
+domain `https://cupid-haskell.org`, which is `base_url` in `config.toml`.  The
+domain is set in the repository's Pages settings, not by a `CNAME` file, because
+CI deploys the site with Actions.  GitHub redirects the old address,
+`https://andreabedini.github.io/cupid/`, to the domain, so old install commands
+still work.  `base.html` makes every internal link in a page relative, so a build
+works wherever it is served, with `zola serve` or from `public/`.  `base_url`
+still decides the sitemap and the URLs quoted in text, such as the install
+command.
 
 CI deploys it.  The `site` job in `.github/workflows/ci.yml` runs
 `sync-docs.py` and `zola build` on every pull request and push, so a

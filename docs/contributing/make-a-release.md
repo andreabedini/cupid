@@ -54,7 +54,7 @@ publishes a GitHub release, which creates the tag `vVERSION`, with:
 - the version's section of `CHANGELOG.md` as the release notes
 
 Once the release is published, the `pages` job deploys the website,
-built from the same commit, to <https://andreabedini.github.io/cupid/>.
+built from the same commit, to <https://cupid-haskell.org/>.
 The site therefore documents the latest release, not `main`.
 
 ### 4. Verify it

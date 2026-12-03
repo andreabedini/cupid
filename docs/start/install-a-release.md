@@ -19,13 +19,13 @@ takes are also written out below, for doing them by hand.
 On Linux and macOS:
 
 ```sh
-curl -fsSL https://andreabedini.github.io/cupid/install.sh | sh
+curl -fsSL https://cupid-haskell.org/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://andreabedini.github.io/cupid/install.ps1 | iex
+irm https://cupid-haskell.org/install.ps1 | iex
 ```
 
 Either script finds the latest release, downloads the archive for your
@@ -50,12 +50,12 @@ Three environment variables change what the scripts do:
 For example, to install a particular version somewhere else:
 
 ```sh
-curl -fsSL https://andreabedini.github.io/cupid/install.sh | CUPID_VERSION=0.1.0 CUPID_INSTALL_DIR="$HOME/opt" sh
+curl -fsSL https://cupid-haskell.org/install.sh | CUPID_VERSION=0.1.0 CUPID_INSTALL_DIR="$HOME/opt" sh
 ```
 
 Read the script before you run it if you like:
-[install.sh](https://andreabedini.github.io/cupid/install.sh),
-[install.ps1](https://andreabedini.github.io/cupid/install.ps1).
+[install.sh](https://cupid-haskell.org/install.sh),
+[install.ps1](https://cupid-haskell.org/install.ps1).
 
 ## The same by hand
 
