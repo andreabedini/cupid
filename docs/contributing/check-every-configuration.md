@@ -1,8 +1,8 @@
 # Check every build configuration
 
 Build and run the regression suite in each configuration the `profiling`
-and `checks` options make, rather than only the one your build directory
-happens to be set up with.
+option and a debug build make, rather than only the one your build
+directory happens to be set up with.
 
 ## Prerequisites
 
@@ -17,15 +17,16 @@ happens to be set up with.
 tools/check-configurations
 ```
 
-It builds and tests the default configuration, each option on its own,
-and both together, and prints a line per configuration:
+It builds and tests the default configuration, `profiling` on its own, a
+debug build (`-Dbuildtype=debug`), and both together, and prints a line
+per configuration:
 
 ```
 4 configurations, 4 at a time, under build-configurations
 
 ok   default                        N tests, 0 failed
 ok   profiling                      N tests, 0 failed
-ok   checks                         N tests, 0 failed
+ok   debug                          N tests, 0 failed
 ok   all                            N tests, 0 failed
 
 4 configurations, 0 failed
@@ -46,7 +47,7 @@ while fixing it, name it:
 
 ```sh
 tools/check-configurations all
-tools/check-configurations profiling checks
+tools/check-configurations profiling debug
 ```
 
 `--list` prints the names.  `--jobs N` sets how many run at once, and
@@ -62,12 +63,13 @@ CC=clang tools/check-configurations
 
 ## Why four configurations are enough
 
-There are only two options to combine, `profiling` and `checks`, so the
-default, each alone and both together are every configuration they can
-make.  A third option would end that: the default, three alone and all
-together are five of the eight.  The one bug the sweep was
-written after needed two options at once -- `profiling` and what was
-then `tag-checks` -- and was caught only by the run with all of them on.
+There are only two things to combine, the `profiling` option and a debug
+build, so the default, each alone and both together are every
+configuration they can make.  Another option would end that: the default,
+three alone and all together are five of the eight.  The one bug the
+sweep was written after needed two options at once -- `profiling` and
+what was then `tag-checks`, now part of a debug build -- and was caught
+only by the run with all of them on.
 
 ## See also
 

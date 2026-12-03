@@ -21,24 +21,25 @@ proposal.
 
 ## Before you start
 
-You'll want an interpreter that can show you what it's doing.  The `checks`
-build option adds the `+D` toggle, which prints generated code and traces
-evaluation.  From the top of the source tree:
+You'll want an interpreter that can show you what it's doing.  Every build
+can: `:code` prints the code a function compiles to, and `:trace` evaluates
+an expression and prints each name entered and each instruction run.  Build
+without optimisation, so that gdb can read the interpreter's variables when you
+want it to.  From the top of the source tree:
 
 ```sh
-meson setup build-checks -Dchecks=true
-ninja -C build-checks
-export CUPIDDIR="$PWD/build-checks/libraries/cupiddir"
-build-checks/src/cupid
+meson setup build-debug -Dbuildtype=debug
+ninja -C build-debug
+export CUPIDDIR="$PWD/build-debug/libraries/cupiddir"
+build-debug/src/cupid
 ```
 
 ```
-Cupid> :set +D
-Cupid> 1 + 2
+Cupid> :trace 1 + 2
 ```
 
-You should see a page of instructions and `Entering name` lines, with a `3`
-somewhere among them.  [Build Cupid on Linux and
+You should see a page of instructions and `Entering` and `Leaving` lines,
+with a `3` somewhere among them.  [Build Cupid on Linux and
 macOS](../start/build-on-linux-and-macos.md) has the prerequisites.  The
 file to keep open beside everything else is `src/storage.h`.
 
@@ -50,7 +51,7 @@ what to look for.
 
 1. **The whole path.**  [How Cupid runs a
    program](how-cupid-runs-a-program.md), all but its "Try it", with the example
-   running under `+D`.  Then `addScript` in `script.c` and `runProgram` in
+   loaded, to look at with `:code` and `:trace`.  Then `addScript` in `script.c` and `runProgram` in
    `evaluator.c`, which are short.  You don't need to understand everything in
    the listing yet.
 
@@ -182,12 +183,12 @@ These chapters quote the interpreter in three different ways.
 cupid Total.hs`.
 
 *Normalised* output is real output tidied so that it doesn't change for incidental
-reasons.  A listing's addresses are gone, its jump targets are labels, `L1`, `L2`
-and so on, and the address of the shared failure instruction is `FAIL`.  The names
-the compiler invents depend on what has been compiled so far, so a listing in these
-pages writes them descriptively, by hand: `dNumInt` is the dictionary for `Num Int`,
-which a raw listing prints as `v87` at the revision below, and `go'` is the lifted
-form of a local function called `go`.  What follows a `;` is a comment added by hand,
+reasons.  Listings are what `:code` prints, with jump targets as labels, `L1`,
+`L2` and so on, and the shared failure instruction as `FAIL`; a trace's addresses
+are replaced the same way.  The names the compiler invents depend on what has been
+compiled so far, so a listing in these pages writes them descriptively, by hand:
+`dNumInt` is the dictionary for `Num Int`, which `:code` prints as `v87` at the
+revision below, and `go'` is the lifted form of a local function called `go`.  What follows a `;` is a comment added by hand,
 a line of `...` stands for lines left out, and traces show only the names entered.
 
 *Schematic* forms were written by hand to show a shape, and no command prints them:
@@ -195,17 +196,17 @@ the trees and stack pictures, and the "as if you had written" Haskell.
 
 Everything was produced from `src/` and `libraries/` as of commit `7a38d5c`, on
 x86-64 Linux with gcc, built as above.  The
-programs are in `tests/doc-sessions/`.  With `CUPIDDIR` set as above, this shows a raw
-listing, the tokens and cells from running the program under gdb, and a listing's
+programs are in `tests/doc-sessions/`.  With `CUPIDDIR` set as above, this shows a
+listing, the tokens and cells from running the program under gdb, and a trace's
 normalised form:
 
 ```sh
 cd tests/doc-sessions
-printf ':set +D\n:load Total.hs\n:quit\n' | ../../build-checks/src/cupid
-gdb -q -batch -x show-stages.py --args ../../build-checks/src/cupid Total.hs
+printf ':code total\n' | ../../build-debug/src/cupid -i Total.hs
+gdb -q -batch -x show-stages.py --args ../../build-debug/src/cupid Total.hs
 cd ../..
-tests/check-doc-sessions build-checks/src/cupid \
-    'build-checks/libraries/cupiddir/packages/*' . --show total-listing
+tests/check-doc-sessions build-debug/src/cupid \
+    'build-debug/libraries/cupiddir/packages/*' . --show total-trace
 ```
 
 `meson test` runs `tests/check-doc-sessions`, which compares each marked block in
@@ -213,11 +214,12 @@ these pages with the normalised output of the current tree, and fails if they di
 so those blocks don't depend on the revision above.  It checks that each invented name
 is written consistently, though not that the descriptive name is the right one.
 Marked C and grammar excerpts are checked against their source files too.
-Listings and traces need a `checks` build.  The tokens and cells need gdb and a build
+Listings and traces need no particular build, since every build has `:code` and
+`:trace`.  The tokens and cells need gdb and a build
 with `-Dbuildtype=debug`, since optimising can leave gdb unable to read a function's
 arguments, so `meson test` leaves them out of an optimised build.  Blocks that can't run
 are counted as skipped, but a gdb that runs and fails is a failure.  One CI job, Linux
-with gcc, runs the check on an unoptimised `checks` build with `--require-all`, which
+with gcc, runs the check on a debug build with `--require-all`, which
 allows no skips.
 
 The counts quoted in [Counting the work](how-code-is-compiled-and-run.md#counting-the-work)
