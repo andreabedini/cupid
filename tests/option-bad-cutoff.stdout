@@ -1,0 +1,2 @@
+cupid: -c0: the cutoff must be from 1 to 1024
+Run cupid --help for the usage and options.

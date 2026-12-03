@@ -26,8 +26,7 @@ extern void readOptionSettings(void);
 
 extern void setLastEdit(char *, int);
 extern char *getLastEdit(int *);
-extern int argToInt(char *);
-extern void setHeapSize(char *);
+extern void setHeapSize(int);
 
 /* --------------------------------------------------------------------------
  * Interpreter flags and options:

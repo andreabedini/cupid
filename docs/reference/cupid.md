@@ -104,6 +104,9 @@ These stop `cupid` before it loads anything:
 
 - an argument for the interpreter that begins with `+` or `-` but names
   no option, such as `--bogus` or `-Z`
+- an option whose value cannot be used, such as `-hx`, `-c0` or a `-P`
+  path that does not reach the `Prelude`; see
+  [Options](options.md#where-options-come-from)
 - `-i` together with `--ffi`
 - `--ffi` with no file
 - `-` on its own, which elsewhere would mean standard input: `cupid`
