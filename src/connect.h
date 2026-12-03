@@ -269,7 +269,6 @@ extern void ambigError(int, char *, Cell, Type);
 extern void classDefn(int, Cell, List, List);
 extern void instDefn(int, Cell, Cell);
 extern void addTupInst(Class, int);
-extern bool hasIOResultType(Type);
 extern List oclose(List, List);
 extern List zonkTyvarsIn(Type, List);
 extern Type zonkTyvar(int);

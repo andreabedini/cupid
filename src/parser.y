@@ -21,7 +21,6 @@
 #include "module.h"
 #include "script.h"
 #include "goal.h"
-#include "machdep.h"	/* needPrims */
 
 static void defTycon(int, Cell, Cell, Cell, Cell);
 static Cell sigdecl(Cell, List, Type);
@@ -92,7 +91,6 @@ static Cell namedKind(Cell);
 %token '!'        IMPLIES    '('        ','        ')'
 %token '['        ';'        ']'        '`'	   '.'
 %token TMODULE    IMPORT     HIDING     QUALIFIED  ASMOD
-%token NEEDPRIMS
 %token FOREIGN
 
 %%
@@ -327,13 +325,6 @@ topDecl	  : TYPE tyLhs '=' type		{defTycon(4,$3,$2,$4,SYNONYM);}
 	  | TNEWTYPE opLhs '=' nconstr deriving
 					{defTycon(5,$3,$2,ap($4,$5),NEWTYPE);}
 	  | TNEWTYPE error		{syntaxError("newtype declaration");}
-	  | NEEDPRIMS NUMLIT		{if (isInt($2)) {
-					     needPrims(intOf($2), NULL);
-					 } else {
-					     syntaxError("needprims decl");
-					 }
-					 sp-=2;}
-	  | NEEDPRIMS error		{syntaxError("needprims decl");}
 	  ;
 tyLhs	  : tyLhs varid			{$$ = gcShadow(2,ap($1,$2));}
 	  | tyLhs kindedVar		{$$ = gcShadow(2,ap($1,$2));}

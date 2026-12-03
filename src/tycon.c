@@ -976,19 +976,6 @@ Type fullerExpand(Type t) {
     return t;
 }
 
-/* Return true if FFI/primitive type sig is an IO action. */
-bool hasIOResultType(Type ty) {
-    Type t = ty;
-    if (isPolyType(t)) {
-        t = monotypeOf(t);
-    }
-    t = fullerExpand(t);
-    while (getHead(t) == typeArrow && argCount == 2) {
-        t = fullerExpand(arg(t));
-    }
-    return (getHead(t) == typeIO && argCount == 1);
-}
-
 /* The type of the field of newtype constructor c.  env is not used:
  * fullerExpand rejects a newtype with parameters, so the field has no OFFSET
  * to replace. */

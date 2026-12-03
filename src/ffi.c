@@ -201,11 +201,7 @@ static char *matchFname(char *s) {
  * comes back has been through fullerExpand, so the caller sees no synonyms
  * and no newtypes; a type that is not a function gives the empty list and
  * itself as the result.  The three foreign declaration checks below all
- * start this way.
- *
- * hasIOResultType in tycon.c has the same loop head but expands only the
- * result, so it cannot share this: expanding the argument types too can
- * raise an error on a polymorphic newtype, which it does not raise today. */
+ * start this way. */
 static List peelArgTypes(Type t, Type *resultTy) {
     List argTys = NIL;
     while (getHead(t) == typeArrow && argCount == 2) {

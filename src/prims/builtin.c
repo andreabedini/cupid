@@ -1456,14 +1456,13 @@ primFun(primUnsafePtrToInt) {
  *
  * The stubs ffi.c generates access Cupid data structures and functions
  * (only) via these functions (which are stored in the virtual function
- * table cupidAPI4).
+ * table cupidAPI5).
  *-------------------------------------------------------------------------*/
 
 static void getUnit(void);
 static HsInt getInt(void);
 static HsWord getWord(void);
 static HsAddr getAddr(void);
-static char getChar4(void);
 static HsChar getChar(void);
 static CupidForeign getForeign(void);
 static HsBool getBool(void);
@@ -1487,7 +1486,6 @@ static CupidStablePtr getStablePtr(void);
 static void putInt(HsInt);
 static void putWord(HsWord);
 static void putAddr(HsAddr);
-static void putChar4(char);
 static void putChar(HsChar);
 static void putForeign(CupidForeign, void (*)(void *));
 static void putStablePtr4(HsStablePtr);
@@ -1530,11 +1528,6 @@ static HsAddr getAddr(void) {
     eval(pop());
     checkPtr();
     return ptrOf(whnfHead);
-}
-static char getChar4(void) {
-    eval(pop());
-    checkChar();
-    return (char)charOf(whnfHead);
 }
 static HsChar getChar(void) {
     eval(pop());
@@ -1643,9 +1636,6 @@ static void putWord(HsWord x) {
 }
 static void putAddr(HsAddr x) {
     push(mkPtr(x));
-}
-static void putChar4(char x) {
-    push(mkChar(x));
 }
 static void putChar(HsChar x) {
     push(mkChar(x));
@@ -1904,93 +1894,6 @@ primFun(primFreeHFunPtr) {
 }
 
 /* Build virtual function table */
-CupidAPI4 *cupidAPI4(void) {
-    static CupidAPI4 api;
-    static bool initialised = false;
-
-    if (!initialised) {
-
-        /* evaluate next argument */
-        api.getInt = getInt;
-        api.getWord = getWord;
-        api.getAddr = getAddr;
-        api.getFloat = getFloat;
-        api.getDouble = getDouble;
-        api.getChar = getChar4;
-        api.getForeign = getForeign;
-        api.getStablePtr = getStablePtr;
-
-        /* push part of result   */
-        api.putInt = putInt;
-        api.putWord = putWord;
-        api.putAddr = putAddr;
-        api.putFloat = putFloat;
-        api.putDouble = putDouble;
-        api.putChar = putChar4;
-        api.putForeign = putForeign;
-        api.putStablePtr = putStablePtr;
-
-        /* return n values in IO monad or Id monad */
-        api.returnIO = returnIO;
-        api.returnId = returnId;
-        api.runIO = runIO;
-
-        /* free a stable pointer */
-        api.freeStablePtr = freeStablePtr;
-
-        /* register the prim table */
-        api.registerPrims = registerPrims;
-
-        /* garbage collect */
-        api.garbageCollect = garbageCollect;
-
-        /* API3 additions follow */
-        api.lookupName = lookupName;
-        api.ap = apMany;
-        api.getUnit = getUnit;
-        api.mkThunk = mkThunk;
-        api.freeThunk = freeHaskellFunctionPtr;
-        api.getBool = getBool;
-        api.putBool = putBool;
-
-        /* API4 additions follow */
-        api.getInt8 = getInt8;
-        api.getInt16 = getInt16;
-        api.getInt32 = getInt32;
-        api.getInt64 = getInt64;
-        api.getWord8 = getWord8;
-        api.getWord16 = getWord16;
-        api.getWord32 = getWord32;
-        api.getWord64 = getWord64;
-        api.getPtr = getPtr;
-        api.getFunPtr = getFunPtr;
-        api.getForeignPtr = getForeignPtr;
-
-        api.putInt8 = putInt8;
-        api.putInt16 = putInt16;
-        api.putInt32 = putInt32;
-        api.putInt64 = putInt64;
-        api.putWord8 = putWord8;
-        api.putWord16 = putWord16;
-        api.putWord32 = putWord32;
-        api.putWord64 = putWord64;
-        api.putPtr = putPtr;
-        api.putFunPtr = putFunPtr;
-        api.putForeignPtr = putForeignPtr;
-
-        api.makeStablePtr4 = getStablePtr;
-        api.derefStablePtr4 = putStablePtr;
-
-        api.putStablePtr4 = putStablePtr4;
-        api.getStablePtr4 = getStablePtr4;
-        api.freeStablePtr4 = freeStablePtr4;
-
-        api.runId = runId;
-    }
-    return &api;
-}
-
-/* Build virtual function table */
 CupidAPI5 *cupidAPI5(void) {
     static CupidAPI5 api;
     static bool initialised = false;
@@ -2053,6 +1956,7 @@ CupidAPI5 *cupidAPI5(void) {
         api.makeStablePtr4 = getStablePtr;
         api.derefStablePtr4 = putStablePtr;
         api.freeStablePtr4 = freeStablePtr4;
+        initialised = true;
     }
     return &api;
 }
