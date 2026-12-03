@@ -59,9 +59,14 @@ underneath the type checker, which is the last rule above.  Template
 Haskell needs the interpreter to run code while it is checking a module, a
 second pipeline inside the first.  Linear types are a second discipline in
 the type checker, for a guarantee nothing in Cupid uses.  Rewrite rules
-have nothing to rewrite in an implementation that does not optimise.  STM
-and asynchronous exceptions need a run-time system with preemptive
-threads, which Cupid's cooperative threads are not.
+have nothing to rewrite in an implementation that does not optimise.
+
+STM and asynchronous exceptions are not ruled out by Cupid's cooperative
+threads.  A transaction that never switches threads is already atomic,
+and an exception thrown to another thread could be delivered when that
+thread next switches.  What keeps them out is the run-time work they
+would add: transactional variables, a way for `retry` to wait until one
+of them changes, and a mask state for every thread.
 
 Type families are the open question: they would have to be solved by the
 one solver, and whether that can be done is not decided.  Functional
