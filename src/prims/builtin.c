@@ -1459,6 +1459,36 @@ primFun(primUnsafePtrToInt) {
  * table cupidAPI).
  *-------------------------------------------------------------------------*/
 
+/* Only C code uses HsFFI.h's range macros, so check here that each names
+ * something C defines, and that the Int and Char ones agree with Cupid */
+static_assert(HS_INT_MIN == -2147483647 - 1 && HS_INT_MAX == 2147483647,
+              "Cupid's Int is 32 bits");
+static_assert(HS_CHAR_MIN == 0 && HS_CHAR_MAX == MAXCHARVAL,
+              "HsChar holds every Char");
+static_assert(HS_BOOL_MIN == HS_BOOL_FALSE && HS_BOOL_MAX == HS_BOOL_TRUE,
+              "HsBool is False or True");
+static_assert(HS_INT64_MIN < HS_INT32_MIN && HS_INT32_MIN < HS_INT16_MIN &&
+                  HS_INT16_MIN < HS_INT8_MIN,
+              "the HsIntN minima");
+static_assert(HS_INT8_MAX < HS_INT16_MAX && HS_INT16_MAX < HS_INT32_MAX &&
+                  HS_INT32_MAX < HS_INT64_MAX,
+              "the HsIntN maxima");
+static_assert(HS_WORD8_MAX < HS_WORD16_MAX && HS_WORD16_MAX < HS_WORD32_MAX &&
+                  HS_WORD32_MAX < HS_WORD64_MAX,
+              "the HsWordN maxima");
+static_assert(HS_FLOAT_RADIX == 2 && HS_FLOAT_DIG > 0 &&
+                  HS_FLOAT_MANT_DIG > 0 && HS_FLOAT_MIN_EXP < 0 &&
+                  HS_FLOAT_MIN_10_EXP < 0 && HS_FLOAT_MAX_EXP > 0 &&
+                  HS_FLOAT_MAX_10_EXP > 0,
+              "the HsFloat ranges");
+static_assert(HS_DOUBLE_DIG > HS_FLOAT_DIG &&
+                  HS_DOUBLE_MANT_DIG > HS_FLOAT_MANT_DIG &&
+                  HS_DOUBLE_MIN_EXP < HS_FLOAT_MIN_EXP &&
+                  HS_DOUBLE_MIN_10_EXP < HS_FLOAT_MIN_10_EXP &&
+                  HS_DOUBLE_MAX_EXP > HS_FLOAT_MAX_EXP &&
+                  HS_DOUBLE_MAX_10_EXP > HS_FLOAT_MAX_10_EXP,
+              "the HsDouble ranges");
+
 static void getUnit(void);
 static HsInt getInt(void);
 static HsWord getWord(void);

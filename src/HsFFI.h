@@ -1,55 +1,26 @@
 #ifndef __HSFFI_H__
 #define __HSFFI_H__
 
-typedef unsigned char cupid_uint8_t;
-typedef unsigned short cupid_uint16_t;
-typedef unsigned int cupid_uint32_t;
-typedef signed char cupid_int8_t;
-typedef signed short cupid_int16_t;
-typedef signed int cupid_int32_t;
-typedef unsigned long long cupid_uint64_t;
-typedef signed long long cupid_int64_t;
-
-/* 
- * The test on __PRELUDE_H__ (the include guard of prelude.h) is a crude
- * way of testing whether this file is #included into Cupid.  Use it to
- * eliminate non-portable stuff.
- */
-
-#ifdef __PRELUDE_H__ /* #included into Cupid */
+/* The C types of the Haskell types a foreign declaration may use, and
+ * the macros for their ranges, as section 8.7 of the Haskell 2010 Report
+ * gives them.  HsInt is int, as Cupid's Int is 32 bits; HsWord, HsAddr
+ * and the HS_FLOAT_ROUNDS spelling are not in the Report. */
+#include <float.h>
+#include <limits.h>
+#include <stdint.h>
 
 typedef int HsInt;
 typedef int8_t HsInt8;
 typedef int16_t HsInt16;
-typedef int HsInt32;
+typedef int32_t HsInt32;
+typedef int64_t HsInt64;
 typedef unsigned int HsWord;
-typedef unsigned char HsWord8;
-typedef unsigned short HsWord16;
-typedef unsigned int HsWord32;
-
-#else /* #included into user-provided C code */
-
-typedef int HsInt;
-typedef cupid_int8_t HsInt8;
-typedef cupid_int16_t HsInt16;
-typedef cupid_int32_t HsInt32;
-typedef unsigned int HsWord;
-typedef cupid_uint8_t HsWord8;
-typedef cupid_uint16_t HsWord16;
-typedef cupid_uint32_t HsWord32;
-
-#endif
-
-/* 
- * Here we deviate from the FFI specification:
- * If we make them both float, then there's no way to pass a double
- * to C which means we can't call common C functions like sin.
- */
+typedef uint8_t HsWord8;
+typedef uint16_t HsWord16;
+typedef uint32_t HsWord32;
+typedef uint64_t HsWord64;
 typedef float HsFloat;
 typedef double HsDouble;
-
-typedef cupid_int64_t HsInt64;
-typedef cupid_uint64_t HsWord64;
 typedef int HsChar;
 typedef int HsBool;
 typedef void *HsAddr;
@@ -64,50 +35,45 @@ typedef void *HsStablePtr;
 #define HS_BOOL_TRUE 1
 #define HS_BOOL_MIN HS_BOOL_FALSE
 #define HS_BOOL_MAX HS_BOOL_TRUE
-#define HS_INT_MIN __INT32_MIN
-#define HS_INT_MAX __INT32_MAX
-#define HS_INT8_MIN __INT8_MIN
-#define HS_INT8_MAX __INT8_MAX
-#define HS_INT16_MIN __INT16_MIN
-#define HS_INT16_MAX __INT16_MAX
-#define HS_INT32_MIN __INT32_MIN
-#define HS_INT32_MAX __INT32_MAX
-#define HS_INT64_MIN __INT64_MIN
-#define HS_INT64_MAX __INT64_MAX
-#define HS_WORD8_MAX __UINT8_MAX
-#define HS_WORD16_MAX __UINT16_MAX
-#define HS_WORD32_MAX __UINT32_MAX
-#define HS_WORD64_MAX __UINT64_MAX
+#define HS_INT_MIN INT_MIN
+#define HS_INT_MAX INT_MAX
+#define HS_INT8_MIN INT8_MIN
+#define HS_INT8_MAX INT8_MAX
+#define HS_INT16_MIN INT16_MIN
+#define HS_INT16_MAX INT16_MAX
+#define HS_INT32_MIN INT32_MIN
+#define HS_INT32_MAX INT32_MAX
+#define HS_INT64_MIN INT64_MIN
+#define HS_INT64_MAX INT64_MAX
+#define HS_WORD8_MAX UINT8_MAX
+#define HS_WORD16_MAX UINT16_MAX
+#define HS_WORD32_MAX UINT32_MAX
+#define HS_WORD64_MAX UINT64_MAX
 
-#ifndef __PRELUDE_H__
+/* C has one radix and one rounding mode for all its floating types, so
+ * there are no HS_DOUBLE_ ones */
+#define HS_FLOAT_RADIX FLT_RADIX
+#define HS_FLOAT_ROUND FLT_ROUNDS
+#define HS_FLOAT_ROUNDS FLT_ROUNDS
+#define HS_FLOAT_EPSILON FLT_EPSILON
+#define HS_FLOAT_DIG FLT_DIG
+#define HS_FLOAT_MANT_DIG FLT_MANT_DIG
+#define HS_FLOAT_MIN FLT_MIN
+#define HS_FLOAT_MIN_EXP FLT_MIN_EXP
+#define HS_FLOAT_MIN_10_EXP FLT_MIN_10_EXP
+#define HS_FLOAT_MAX FLT_MAX
+#define HS_FLOAT_MAX_EXP FLT_MAX_EXP
+#define HS_FLOAT_MAX_10_EXP FLT_MAX_10_EXP
 
-# include <float.h>
-
-# define HS_FLOAT_RADIX FLT_RADIX
-# define HS_FLOAT_ROUNDS FLT_ROUNDS
-# define HS_FLOAT_EPSILON FLT_EPSILON
-# define HS_FLOAT_DIG FLT_DIG
-# define HS_FLOAT_MANT_DIG FLT_MANT_DIG
-# define HS_FLOAT_MIN FLT_MIN
-# define HS_FLOAT_MIN_EXP FLT_MIN_EXP
-# define HS_FLOAT_MIN_10_EXP FLT_MIN_10_EXP
-# define HS_FLOAT_MAX FLT_MAX
-# define HS_FLOAT_MAX_EXP FLT_MAX_EXP
-# define HS_FLOAT_MAX_10_EXP FLT_MAX_10_EXP
-
-# define HS_DOUBLE_RADIX DBL_RADIX
-# define HS_DOUBLE_ROUNDS DBL_ROUNDS
-# define HS_DOUBLE_EPSILON DBL_EPSILON
-# define HS_DOUBLE_DIG DBL_DIG
-# define HS_DOUBLE_MANT_DIG DBL_MANT_DIG
-# define HS_DOUBLE_MIN DBL_MIN
-# define HS_DOUBLE_MIN_EXP DBL_MIN_EXP
-# define HS_DOUBLE_MIN_10_EXP DBL_MIN_10_EXP
-# define HS_DOUBLE_MAX DBL_MAX
-# define HS_DOUBLE_MAX_EXP DBL_MAX_EXP
-# define HS_DOUBLE_MAX_10_EXP DBL_MAX_10_EXP
-
-#endif /* included into user code */
+#define HS_DOUBLE_EPSILON DBL_EPSILON
+#define HS_DOUBLE_DIG DBL_DIG
+#define HS_DOUBLE_MANT_DIG DBL_MANT_DIG
+#define HS_DOUBLE_MIN DBL_MIN
+#define HS_DOUBLE_MIN_EXP DBL_MIN_EXP
+#define HS_DOUBLE_MIN_10_EXP DBL_MIN_10_EXP
+#define HS_DOUBLE_MAX DBL_MAX
+#define HS_DOUBLE_MAX_EXP DBL_MAX_EXP
+#define HS_DOUBLE_MAX_10_EXP DBL_MAX_10_EXP
 
 /* Cupid's own StackPtr and Prim are these types (storage.h), so the
  * interpreter and the stubs cannot disagree about them. */
