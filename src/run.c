@@ -73,7 +73,7 @@ static void runError(const char *message, char *arg) {
     exit(1);
 }
 
-int runFile(int argc, char *argv[], bool ffi) {
+int runFile(int argc, char *argv[], int plain, bool ffi) {
     int exitCode = 0;
     int i;
 
@@ -89,12 +89,11 @@ int runFile(int argc, char *argv[], bool ffi) {
 
     /* The options come before the module name; everything after it belongs
      * to the program, or, with --ffi, to the C compiler.              */
-    for (i = 1; i < argc && argv[i] && (argv[i][0] == '+' || argv[i][0] == '-');
-         ++i)
+    for (i = 1; i < plain; ++i)
         if (!processCommandLineOption(argv[i]))
             commandLineError("unknown option %s", argv[i]);
-    argv += i;
-    argc -= i;
+    argv += plain;
+    argc -= plain;
 
     if (argc < 1) /* chooseMode() has seen to it that there is a file */
         commandLineError("no file to run");

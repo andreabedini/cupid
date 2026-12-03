@@ -41,7 +41,6 @@ extern int numLoadedScripts(void);
 
 extern void addScriptName(char *, bool);
 extern bool chase(List);
-extern void addScriptsFromArgs(int, char *[]);
 
 extern void forgetScriptsFrom(Script);
 extern void forgetAllScripts(void);

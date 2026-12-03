@@ -66,8 +66,8 @@ running \fBmain\fP.
 With \fB\-\-ffi\fP, it compiles the C stubs for the foreign imports of the
 \fIfile\fP (see \fBC INTERFACE\fP).
 The file is the first argument that does not begin with \fB+\fP or
-\fB\-\fP, and \fB\-i\fP and \fB\-\-ffi\fP are recognised only before
-it.
+\fB\-\fP, or the argument after \fB\-\-\fP, which ends the options;
+\fB\-i\fP and \fB\-\-ffi\fP are recognised only before it.
 They are read from the command line only, not from \fBCUPIDFLAGS\fP or
 \fB:set\fP, and cannot be used together.
 With \fB\-\-help\fP, or \fB\-h\fP on its own, it prints a summary of its
@@ -79,9 +79,10 @@ When it is given no file, \fIcupid\fP also reads commands from its
 standard input if that is not a terminal.
 .PP
 An argument for the interpreter that begins with \fB+\fP or \fB\-\fP but
-names no option is an error, as are \fB\-i\fP with \fB\-\-ffi\fP and
-\fB\-\-ffi\fP with no file: \fIcupid\fP says what is wrong and exits with
-status 2 before it loads anything.
+names no option is an error, as are \fB\-i\fP with \fB\-\-ffi\fP,
+\fB\-\-ffi\fP with no file, and \fB\-\fP on its own, as \fIcupid\fP does
+not read a program from standard input: \fIcupid\fP says what is wrong
+and exits with status 2 before it loads anything.
 In \fBCUPIDFLAGS\fP or after \fB:set\fP it gives a warning and is
 ignored.
 .PP

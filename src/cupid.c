@@ -30,7 +30,7 @@
 
 #include <stdio.h>
 
-static void interpreter(int, char *[]);
+static void interpreter(int, char *[], int);
 static void initInterpreter(void);
 static void menu(void);
 static void guidance(void);
@@ -51,7 +51,7 @@ static void describe(Text);
 static void listNames(void);
 static void expandPath(char *, char *, unsigned int);
 static void browse(void);
-static void initialize(int, char *[]);
+static void initialize(int, char *[], int);
 static void printBanner(void);
 static void clearEvalModule(void);
 #if USE_ISOCLINE
@@ -68,7 +68,11 @@ static char *defaultArgv[] = {"Cupid"}; /* program name */
 /* --------------------------------------------------------------------------
  * UI interpreter initialization:
  * ------------------------------------------------------------------------*/
-static void initialize(int argc, char *argv[]) {
+/* argv holds the options, then from plain on the files to load; see
+ * chooseMode() */
+static void initialize(int argc, char *argv[], int plain) {
+    int i;
+
     startEvaluator();
 
     setLastEdit((char *)0, 0);
@@ -77,7 +81,7 @@ static void initialize(int argc, char *argv[]) {
 
     readOptions("-p\"%s> \" -r$$", false);
     readOptionSettings();
-    processOptionVector(argc, argv); /* ends cupid on an unknown option */
+    processOptionVector(plain, argv); /* ends cupid on an unknown option */
     printBanner();
 
     /* Figure out what Prelude module we're using + hoist it in. */
@@ -89,7 +93,8 @@ static void initialize(int argc, char *argv[]) {
 
     setScriptStableMark();
 
-    addScriptsFromArgs(argc, argv);
+    for (i = plain; i < argc; ++i)
+        addScriptName(argv[i], true);
     setCupidArgs(1, defaultArgv);
 
     clearEvalModule(); /* evaluate wrt last module by default */
@@ -128,51 +133,103 @@ static void printBanner(void) {
  * ------------------------------------------------------------------------*/
 typedef enum { PROMPT_MODE, RUN_MODE, FFI_MODE, HELP_MODE, VERSION_MODE } Mode;
 
-static void chooseMode(int *, char *[], Mode *);
+static void chooseMode(int *, char *[], Mode *, int *);
 static void printUsage(void);
 
 static bool isHelp(const char *arg) {
     return strcmp(arg, "--help") == 0 || strcmp(arg, "-h") == 0;
 }
 
-static void chooseMode(int *argc, char *argv[], Mode *mode) {
-    bool interactive = false, ffi = false, file = false;
-    bool help = false, version = false;
+/* Put the options of argv, from its second word, before the other words,
+ * keeping the order within each group, and return where the others
+ * start.  Only the words before end can be options. */
+static int optionsFirst(int argc, char *argv[], int end) {
+    char **others = malloc(sizeof(char *) * (size_t)argc);
+    int i, nopts = 1, nothers = 0;
+
+    if (!others)
+        fatal("Out of memory reading the command line");
+    for (i = 1; i < argc; ++i)
+        if (i < end && isOption(argv[i]))
+            argv[nopts++] = argv[i];
+        else
+            others[nothers++] = argv[i];
+    memcpy(argv + nopts, others, sizeof(char *) * (size_t)nothers);
+    free(others);
+    return nopts;
+}
+
+/* Choose the mode, and arrange argv as the rest of cupid reads it: its
+ * own name, the options, then from *plain on the files to load, or the
+ * file to run and the program's arguments.  -- ends the options, so that
+ * a file whose name begins with - or + can be given; it is taken out of
+ * argv with -i and --ffi.  - on its own is refused rather than read as
+ * standard input, as cupid does not read a program from there. */
+static void chooseMode(int *argc, char *argv[], Mode *mode, int *plain) {
+    bool interactive = false, ffi = false, help = false, version = false;
+    bool stdinDash = false;
+    int fileAt = 0;  /* where the first file is in the new argv, or 0 */
+    int endOpts = 0; /* where the words after -- start, or 0 */
     int i, j;
 
     for (i = j = 1; i < *argc; ++i) {
-        if (!file && strcmp(argv[i], "-i") == 0)
-            interactive = true;
-        else if (!file && strcmp(argv[i], "--ffi") == 0)
-            ffi = true;
-        else {
-            if (!file && isHelp(argv[i]))
-                help = true;
-            else if (!file && strcmp(argv[i], "--version") == 0)
-                version = true;
-            file = file || !isOption(argv[i]);
-            argv[j++] = argv[i];
+        char *arg = argv[i];
+        /* With -i, options may follow files, and so may -- */
+        if (endOpts == 0 && (fileAt == 0 || interactive) &&
+            strcmp(arg, "--") == 0) {
+            endOpts = j;
+            continue;
         }
+        if (fileAt == 0 && endOpts == 0) {
+            if (strcmp(arg, "-i") == 0) {
+                interactive = true;
+                continue;
+            }
+            if (strcmp(arg, "--ffi") == 0) {
+                ffi = true;
+                continue;
+            }
+            stdinDash = stdinDash || strcmp(arg, "-") == 0;
+            help = help || isHelp(arg);
+            version = version || strcmp(arg, "--version") == 0;
+            if (!isOption(arg))
+                fileAt = j;
+        } else if (fileAt == 0) /* the first word after -- */
+            fileAt = j;
+        else if (endOpts == 0 && interactive && strcmp(arg, "-") == 0)
+            stdinDash = true; /* among the options after a file */
+        argv[j++] = arg;
     }
     argv[j] = NULL;
     *argc = j;
+    if (endOpts == 0)
+        endOpts = j;
 
-    if (interactive || !file) /* the words after a file are not a program's */
-        for (i = 1; i < *argc; ++i) {
+    if (ffi || (fileAt != 0 && !interactive)) /* run, or compile stubs */
+        *plain = fileAt != 0 ? fileAt : j;
+    else { /* the prompt: the words after a file are not a program's */
+        for (i = fileAt; i != 0 && i < endOpts; ++i) {
             help = help || isHelp(argv[i]);
             version = version || strcmp(argv[i], "--version") == 0;
         }
+        *plain = optionsFirst(j, argv, endOpts);
+    }
 
     if (help)
         *mode = HELP_MODE;
     else if (version)
         *mode = VERSION_MODE;
+    else if (stdinDash)
+        commandLineError(
+            "reading a program from standard input (-) is not supported; give a file");
     else if (interactive && ffi)
         commandLineError("-i and --ffi cannot be used together");
-    else if (ffi && !file)
+    else if (ffi && fileAt == 0)
         commandLineError("--ffi needs a file");
     else
-        *mode = ffi ? FFI_MODE : interactive || !file ? PROMPT_MODE : RUN_MODE;
+        *mode = ffi                          ? FFI_MODE
+                : interactive || fileAt == 0 ? PROMPT_MODE
+                                             : RUN_MODE;
 }
 
 /* --------------------------------------------------------------------------
@@ -217,10 +274,11 @@ int main(int, char *[]);
 
 int main(int argc, char *argv[]) {
     Mode mode;
+    int plain; /* where the files, or the program's arguments, start */
 
     CStackBase = &argc; /* Save stack base for use in gc   */
 
-    chooseMode(&argc, argv, &mode); /* exits over a mistake */
+    chooseMode(&argc, argv, &mode, &plain); /* exits over a mistake */
     if (mode == HELP_MODE) {
         printUsage();
         return 0;
@@ -238,9 +296,9 @@ int main(int argc, char *argv[]) {
     installSignalHandlers();
 
     if (mode != PROMPT_MODE)
-        exit(runFile(argc, argv, mode == FFI_MODE));
+        exit(runFile(argc, argv, plain, mode == FFI_MODE));
 
-    interpreter(argc, argv); /* prints the banner once the options are read */
+    interpreter(argc, argv, plain); /* prints the banner after the options */
     Printf("[Leaving Cupid]\n");
     exitSubsystems();
     shutdownCupid();
@@ -1244,14 +1302,14 @@ void promptForInput(char *moduleName) {
  * ------------------------------------------------------------------------*/
 
 /* Main interpreter loop */
-static void interpreter(int argc, char *argv[]) {
+static void interpreter(int argc, char *argv[], int plain) {
     int errorNumber = setjmp(catch_error);
 
     breakOn(true);                 /* enable break trapping           */
     if (numLoadedScripts() == 0) { /* only succeeds on first time,    */
         if (errorNumber)           /* before Prelude has been loaded  */
             fatal("Unable to load Prelude");
-        initialize(argc, argv);
+        initialize(argc, argv, plain);
         forHelp();
     }
 
