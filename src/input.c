@@ -90,20 +90,62 @@ static void parseInput(int);
  * Text values for reserved words and special symbols:
  * ------------------------------------------------------------------------*/
 
-static Text textCase, textOfK, textData, textType, textIf;
-static Text textThen, textElse, textWhere, textLet, textIn;
-static Text textInfix, textInfixl, textInfixr, textPrim, textNewtype;
-static Text textDefault, textDeriving, textDo, textClass, textInstance;
+/* The reserved words and symbols, and the token yylex returns for each.
+ * The highlighter at the prompt reads these tables too, through
+ * isReservedWord and isReservedSymbol.  -, +, ! and . are tokens of their
+ * own as well, but they are operators, not reserved: yylex checks them
+ * separately.                                                          */
+struct reserved {
+    const char *name;
+    int token;
+};
 
-static Text textCoco, textEq, textUpto, textAs, textLambda;
-static Text textBar, textMinus, textFrom, textArrow, textLazy;
-static Text textBang, textDot, textAll, textImplies;
+static const struct reserved reservedWords[] = {
+    {"case", CASEXP},
+    {"of", OF},
+    {"data", DATA},
+    {"type", TYPE},
+    {"if", IF},
+    {"then", THEN},
+    {"else", ELSE},
+    {"where", WHERE},
+    {"let", LET},
+    {"in", IN},
+    {"infix", INFIXN},
+    {"infixl", INFIXL},
+    {"infixr", INFIXR},
+    {"primitive", PRIMITIVE},
+    {"newtype", TNEWTYPE},
+    {"default", DEFAULT},
+    {"deriving", DERIVING},
+    {"do", DO},
+    {"class", TCLASS},
+    {"instance", TINSTANCE},
+    {"module", TMODULE},
+    {"import", IMPORT},
+    {"hiding", HIDING},
+    {"qualified", QUALIFIED},
+    {"as", ASMOD},
+    {"needPrims_cupid", NEEDPRIMS},
+    {"foreign", FOREIGN},
+    {"forall", ALL},
+    {"_", '_'},
+};
 
-static Text textModule, textImport;
+static const struct reserved reservedSymbols[] = {
+    {"::", COCO}, {"=", '='},   {"..", UPTO},  {"@", '@'}, {"\\", '\\'},
+    {"|", '|'},   {"<-", FROM}, {"->", ARROW}, {"~", '~'}, {"=>", IMPLIES},
+};
+
+#define NUM_RESERVED_WORDS (sizeof reservedWords / sizeof reservedWords[0])
+#define NUM_RESERVED_SYMBOLS                                                   \
+    (sizeof reservedSymbols / sizeof reservedSymbols[0])
+
+static Text reservedWordTexts[NUM_RESERVED_WORDS];
+static Text reservedSymbolTexts[NUM_RESERVED_SYMBOLS];
+
+static Text textMinus, textBang, textDot;
 static Text textHiding, textQualified, textAsMod;
-static Text textWildcard;
-static Text textNeedPrims;
-static Text textForeign;
 
 Text textCCall;      /* ccall                           */
 Text textSafe;       /* safe                            */
@@ -1334,6 +1376,33 @@ static void skipWhitespaceTok(void) {
 static bool firstToken;  /* Set to true for first token      */
 static int firstTokenIs; /* ... with token value stored here */
 
+/* The token of the reserved word or symbol t, or 0 if it is not one */
+static int reservedToken(const struct reserved *table, const Text *texts,
+                         size_t n, Text t) {
+    for (size_t i = 0; i < n; i++)
+        if (texts[i] == t)
+            return table[i].token;
+    return 0;
+}
+
+static bool isReserved(const struct reserved *table, size_t n, const char *s,
+                       size_t len) {
+    for (size_t i = 0; i < n; i++)
+        if (strlen(table[i].name) == len && strncmp(table[i].name, s, len) == 0)
+            return true;
+    return false;
+}
+
+/* Is the len bytes at s a reserved word, or a reserved symbol?  These
+ * read only the tables, so they are safe while the lexer is busy */
+bool isReservedWord(const char *s, size_t len) {
+    return isReserved(reservedWords, NUM_RESERVED_WORDS, s, len);
+}
+
+bool isReservedSymbol(const char *s, size_t len) {
+    return isReserved(reservedSymbols, NUM_RESERVED_SYMBOLS, s, len);
+}
+
 int yylex(void) {
     static bool insertOpen = false;
     static bool insertClose = false;
@@ -1529,64 +1598,12 @@ int yylex(void) {
     if (isIdStart(c0)) {
         Text it = readIdent();
 
-        if (it == textCase)
-            return CASEXP;
-        if (it == textOfK)
-            lookAhead(OF);
-        if (it == textData)
-            return DATA;
-        if (it == textType)
-            return TYPE;
-        if (it == textIf)
-            return IF;
-        if (it == textThen)
-            return THEN;
-        if (it == textElse)
-            return ELSE;
-        if (it == textWhere)
-            lookAhead(WHERE);
-        if (it == textLet)
-            lookAhead(LET);
-        if (it == textIn)
-            return IN;
-        if (it == textInfix)
-            return INFIXN;
-        if (it == textInfixl)
-            return INFIXL;
-        if (it == textInfixr)
-            return INFIXR;
-        if (it == textPrim)
-            return PRIMITIVE;
-        if (it == textNewtype)
-            return TNEWTYPE;
-        if (it == textDefault)
-            return DEFAULT;
-        if (it == textDeriving)
-            return DERIVING;
-        if (it == textDo)
-            lookAhead(DO);
-        if (it == textClass)
-            return TCLASS;
-        if (it == textInstance)
-            return TINSTANCE;
-        if (it == textModule)
-            return TMODULE;
-        if (it == textImport)
-            return IMPORT;
-        if (it == textHiding)
-            return HIDING;
-        if (it == textQualified)
-            return QUALIFIED;
-        if (it == textNeedPrims)
-            return NEEDPRIMS;
-        if (it == textForeign)
-            return FOREIGN;
-        if (it == textAsMod)
-            return ASMOD;
-        if (it == textWildcard)
-            return '_';
-        if (it == textAll)
-            return ALL;
+        int token = reservedToken(reservedWords, reservedWordTexts,
+                                  NUM_RESERVED_WORDS, it);
+        if (token == OF || token == WHERE || token == LET || token == DO)
+            lookAhead(token);
+        if (token != 0)
+            return token;
 
         if (it == textRepeat && readingRepeat)
             return repeatLast();
@@ -1598,20 +1615,10 @@ int yylex(void) {
     if (isIn(c0, SYMBOL)) {
         Text it = readOperator();
 
-        if (it == textCoco)
-            return COCO;
-        if (it == textEq)
-            return '=';
-        if (it == textUpto)
-            return UPTO;
-        if (it == textAs)
-            return '@';
-        if (it == textLambda)
-            return '\\';
-        if (it == textBar)
-            return '|';
-        if (it == textFrom)
-            return FROM;
+        int token = reservedToken(reservedSymbols, reservedSymbolTexts,
+                                  NUM_RESERVED_SYMBOLS, it);
+        if (token != 0)
+            return token;
         if (it == textMinus)
             return '-';
         if (it == textPlus)
@@ -1620,12 +1627,6 @@ int yylex(void) {
             return '!';
         if (it == textDot)
             return '.';
-        if (it == textArrow)
-            return ARROW;
-        if (it == textLazy)
-            return '~';
-        if (it == textImplies)
-            return IMPLIES;
         if (it == textRepeat && readingRepeat)
             return repeatLast();
 
@@ -1742,49 +1743,20 @@ static Cell *const inputRoots[] = {
 
 void installInput(void) {
     registerRoots(inputRoots);
-    textCase = findText("case");
-    textOfK = findText("of");
-    textData = findText("data");
-    textType = findText("type");
-    textIf = findText("if");
-    textThen = findText("then");
-    textElse = findText("else");
-    textWhere = findText("where");
-    textLet = findText("let");
-    textIn = findText("in");
-    textInfix = findText("infix");
-    textInfixl = findText("infixl");
-    textInfixr = findText("infixr");
-    textPrim = findText("primitive");
-    textNewtype = findText("newtype");
-    textDefault = findText("default");
-    textDeriving = findText("deriving");
-    textDo = findText("do");
-    textClass = findText("class");
-    textInstance = findText("instance");
-    textCoco = findText("::");
-    textEq = findText("=");
-    textUpto = findText("..");
-    textAs = findText("@");
-    textLambda = findText("\\");
-    textBar = findText("|");
+    /* findText only reads the names */
+    for (size_t i = 0; i < NUM_RESERVED_WORDS; i++)
+        reservedWordTexts[i] = findText((char *)reservedWords[i].name);
+    for (size_t i = 0; i < NUM_RESERVED_SYMBOLS; i++)
+        reservedSymbolTexts[i] = findText((char *)reservedSymbols[i].name);
     textMinus = findText("-");
     textPlus = findText("+");
-    textFrom = findText("<-");
-    textArrow = findText("->");
-    textLazy = findText("~");
     textBang = findText("!");
     textDot = findText(".");
-    textImplies = findText("=>");
     textPrelude = findText(STD_PRELUDE_CUPID);
     textUserPrelude = findText(STD_PRELUDE);
     textNum = findText("Num");
-    textModule = findText("module");
-    textImport = findText("import");
     textHiding = findText("hiding");
     textQualified = findText("qualified");
-    textNeedPrims = findText("needPrims_cupid");
-    textForeign = findText("foreign");
     textExport = findText("export");
     textCCall = findText("ccall");
     textSafe = findText("safe");
@@ -1794,8 +1766,6 @@ void installInput(void) {
     textStdcall = findText("stdcall");
 #endif
     textAsMod = findText("as");
-    textWildcard = findText("_");
-    textAll = findText("forall");
     varMinus = mkVar(textMinus);
     varPlus = mkVar(textPlus);
     varBang = mkVar(textBang);
