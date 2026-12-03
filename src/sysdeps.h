@@ -36,8 +36,9 @@
 
 #define STACK_DIRECTION -1
 
-#if defined(__GNUC__) || defined(__clang__)
-# define HAVE_LABELS_AS_VALUES 1 /* computed goto for bytecode dispatch */
+/* run() dispatches bytecode by computed goto, a GNU C extension */
+#if !defined(__GNUC__)
+# error "Cupid must be built with gcc or clang"
 #endif
 
 /* --------------------------------------------------------------------------
