@@ -20,7 +20,8 @@ Windows](start/build-on-windows.md).
 
 <a id="how-to-guides"></a>Guides to a particular task:
 
-- [Write a script that runs with cupid](how-to/write-a-script.md)
+- [Evaluate code at the prompt](how-to/evaluate-at-the-prompt.md)
+- [Run a script](how-to/write-a-script.md)
 - [Call C functions from Haskell](how-to/call-c-functions.md)
 - [Make `:edit` open your editor](how-to/configure-the-editor.md)
 - [Preprocess source files before loading](how-to/preprocess-sources.md)
