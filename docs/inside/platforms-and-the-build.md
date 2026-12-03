@@ -43,15 +43,18 @@ writes the answers into the module `Cupid.SysConfig` and the header
 `HsBaseConfig.h`.  That is what lets the build do without any Haskell
 tools.
 
-## Two feature options
+## One feature option
 
 A build option is a flag like any other, so each of the ten inherited
-from Hugs had to justify its second code path.  `profiling` and `checks`
-did.  `profiling` changes the layout of every heap cell, so it can't
-become a run-time switch without costing every build.  `checks` is a
-developer build that keeps assertions, checks cell tags and adds the `+D`
-bytecode listing.  `char-encoding` and `line-editor` remain as well, but they
-choose a character set and a library, not a feature.
+from Hugs had to justify its second code path.  Only `profiling` did: it
+changes the layout of every heap cell, so it can't become a run-time
+switch without costing every build.  The checks a developer wants,
+assertions and the cell tags checked at the type checker's entry points,
+come with meson's own debug build type (`-Dbuildtype=debug`) rather than
+an option of Cupid's.  What used to need a developer build to see, a
+function's code and a trace of an evaluation, every build shows with
+`:code` and `:trace`.  `char-encoding` and `line-editor` remain as well, but
+they choose a character set and a library, not a feature.
 
 Where a deleted option chose between two behaviours, the less
 surprising one stayed: the one the default build already had, unless
@@ -67,12 +70,13 @@ instead, and `+x` is off by default.
 ## Every configuration is tested
 
 An option nothing exercises rots.  So the regression suite has to pass in
-the default build, with each option on alone and with both on, and
-`tools/check-configurations` builds and tests all four.  With two feature
-options those four are every combination of them; a third would make the
-sweep a sample, five of eight.  `char-encoding` and `line-editor` are not
-swept.  No feature option changes what a program prints (`checks` and
-`profiling` each add entries to the `:set` listing), so every
+the default build, with `profiling` on, in a debug build and in a debug
+build with `profiling` on, and `tools/check-configurations` builds and
+tests all four.  With one feature option and the debug build those four
+are every combination; another option would make the sweep a sample,
+five of eight.  `char-encoding` and `line-editor` are not swept.  No
+configuration changes what a program prints (`profiling` adds entries
+to the `:set` listing), so every
 configuration is compared against the same expected output, with no
 filters.  See [Check every build
 configuration](../contributing/check-every-configuration.md).
