@@ -369,6 +369,9 @@ static void menu(void) {
     Printf(":edit               edit last module\n");
     Printf(":module <module>    set module for evaluating expressions\n");
     Printf("<expr>              evaluate expression\n");
+    Printf(
+        "<definitions>       define names for the expressions that follow\n");
+    Printf(":{ ... :}           input over several lines\n");
     Printf(":type <expr>        print type of expression\n");
     Printf(":help               display this list of commands\n");
     Printf(":set <options>      set command line options\n");

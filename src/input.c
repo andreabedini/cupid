@@ -211,52 +211,87 @@ static char *nextStringChar;     /* next char in string buffer       */
 
 #if USE_ISOCLINE
 # include <isocline.h>
-static char *currentLine;
-static char *nextChar;
-# define nextConsoleChar() (*nextChar == '\0' ? '\n' : ExtractChar(nextChar))
-#else
-# define nextConsoleChar() consoleGetChar()
 #endif
 
-/* When the console is read from stdin rather than through isocline, a
- * command that stops before the end of its line, such as an unknown one
- * or one with a syntax error, leaves the rest in the stream.  The next
- * prompt discards it, as isocline does by reading a fresh line.        */
-static bool consoleLinePending = false; /* rest of a stdin line unread? */
+/* What was typed at the prompt, read whole before the lexer sees any of
+ * it: one line, several lines from the line editor (Shift-Tab and Ctrl-J
+ * start a new line in isocline), or the lines of a :{ ... :} block
+ * joined by newlines.  A newline inside it is an ordinary newline, and
+ * the lexer is given one more at its end, then EOF.  A command that stops
+ * before the end of its line, such as an unknown one, leaves the rest
+ * unread, and the next prompt reads a fresh text.  Kept whole, too, so
+ * that a definition can be read again before each later expression.   */
+static char *consoleText = 0; /* NULL at the end of the input         */
+static char *nextChar;        /* the next character of consoleText    */
+static bool consoleAtEnd;     /* has the final newline been given out? */
 
-/* The text of the console line read so far, kept so that a definition
- * typed at the prompt can be read again before each later expression. */
-static char *consoleText = 0;
-static size_t consoleTextLen = 0;
-static size_t consoleTextMax = 0;
-
-static void keepConsoleChar(Char c) {
-    char buf[8], *p = buf;
-    size_t n;
-    AddChar(c, p);
-    n = (size_t)(p - buf);
-    if (consoleTextLen + n + 1 > consoleTextMax) {
-        size_t max = consoleTextMax ? 2 * consoleTextMax : 128;
-        char *t = realloc(consoleText, max);
-        if (!t)
-            fatal("keepConsoleChar");
-        consoleText = t;
-        consoleTextMax = max;
+static Char nextConsoleChar(void) {
+    if (*nextChar == '\0') {
+        consoleAtEnd = true;
+        return '\n';
     }
-    memcpy(consoleText + consoleTextLen, buf, n);
-    consoleTextLen += n;
-    consoleText[consoleTextLen] = '\0';
+    return ExtractChar(nextChar);
 }
 
-static Char consoleGetChar(void) {
-    Char c = FGetChar(stdin);
-    consoleLinePending = c != '\n' && c != EOF;
-    return c;
+/* A growing string, for the text of a line or a :{ ... :} block */
+typedef struct {
+    char *text;
+    size_t len, max;
+} TextBuffer;
+
+static void addBytes(TextBuffer *b, const char *s, size_t n) {
+    if (b->len + n + 1 > b->max) {
+        size_t max = b->max ? 2 * b->max : 128;
+        char *t;
+        while (b->len + n + 1 > max)
+            max *= 2;
+        if (!(t = realloc(b->text, max)))
+            fatal("addBytes");
+        b->text = t;
+        b->max = max;
+    }
+    memcpy(b->text + b->len, s, n);
+    b->len += n;
+    b->text[b->len] = '\0';
 }
 
-static void discardConsoleLine(void) {
-    while (consoleLinePending)
-        consoleGetChar();
+static void addChar(TextBuffer *b, Char c) {
+    char buf[8], *p = buf;
+    AddChar(c, p);
+    addBytes(b, buf, (size_t)(p - buf));
+}
+
+/* Read a line from stdin, without its newline, as a malloc'd string, or
+ * NULL at the end of the input.  A read interrupted by Ctrl-C ends the
+ * line and leaves broken set, for the lexer's allowBreak() to report. */
+static char *stdinLine(char *prompt) {
+    TextBuffer b = {0, 0, 0};
+    Char c;
+    Printf("%s", prompt);
+    FlushStdout();
+    for (;;) {
+        c = FGetChar(stdin);
+#if HAVE_WINDOWS_H && !CUPID_FOR_WINDOWS
+        Sleep(0);
+#endif
+        if (c == '\n')
+            break;
+        if (c == EOF) {
+            /* On Win32, hitting ctrl-C causes the next getchar to fail,
+             * returning "-1": one of the rare cases where "-1" does not
+             * mean EOF. */
+            if (!feof(stdin) || broken) {
+                clearerr(stdin);
+                break;
+            }
+            if (b.len == 0)
+                return 0;
+            break;
+        }
+        addChar(&b, c);
+    }
+    addBytes(&b, "", 0);
+    return b.text;
 }
 
 bool startsQual(Char c) {
@@ -310,54 +345,123 @@ static char *promptMarkup(char *prompt) {
 }
 #endif
 
-void consoleInput(char *prompt) {
-    discardConsoleLine();
-    consoleTextLen = 0;
-    if (consoleText)
-        *consoleText = '\0';
-    reading = KEYBOARD; /* keyboard input is Line oriented, */
-    c0 =                /* i.e. input terminated by '\n'    */
-        c1 = ' ';
-    column = (-1);
-    row = 0;
-
-#if HAVE_ISATTY && USE_ISOCLINE
-    if (!isatty(fileno(stdin))) { /* not reading from a tty: */
-        reading = NOKEYBOARD;     /* don't try isocline      */
-        Printf("%s", prompt);
-        FlushStdout();
-        return;
-    }
-#endif
 #if USE_ISOCLINE
-    if (currentLine) {
-        ic_free(currentLine);
-        currentLine = 0;
-    }
-    /* Ctrl-C while editing is a key, which isocline answers with an empty
-     * line, and Ctrl-D on an empty line gives NULL.  isocline adds each
-     * line to the history itself.                                       */
+static void startIsocline(void) {
     static bool started = false;
     if (!started) {
         ic_set_prompt_marker("", ""); /* the prompt has its own "> "    */
-        ic_enable_multiline(false);   /* a line ends at Enter, always   */
+        ic_enable_multiline(true);    /* Shift-Tab or Ctrl-J: new line  */
         ic_set_history(NULL, -1);     /* in memory only, as before      */
         started = true;
     }
-    currentLine = ic_readline(promptMarkup(prompt));
-    if (broken) { /* SIGINT from elsewhere: report it */
-        broken = false;
-        if (currentLine)
-            *currentLine = '\0';
-        Printf("{Interrupted!}\n");
-    }
-    nextChar = currentLine;
-    if (!currentLine)
-        c0 = c1 = EOF;
-#else
-    Printf("%s", prompt);
-    FlushStdout();
+}
 #endif
+
+/* Read the text of one prompt, with the line editor when stdin is a
+ * terminal and there is one: a malloc'd string, or NULL at the end of the
+ * input.  *interrupted says whether Ctrl-C abandoned it, which is then
+ * reported the way an interrupted evaluation is. */
+static char *consoleLine(char *prompt, bool *interrupted) {
+    *interrupted = false;
+#if USE_ISOCLINE
+    if (reading == KEYBOARD) {
+        char *edited, *line;
+        /* Ctrl-C while editing is a key, which isocline answers with an
+         * empty line, and Ctrl-D on an empty line gives NULL.  isocline
+         * adds each line to the history itself.                        */
+        edited = ic_readline(promptMarkup(prompt));
+        if (broken) { /* Ctrl-C while editing, or a SIGINT from elsewhere */
+            broken = false;
+            *interrupted = true;
+            if (edited)
+                *edited = '\0';
+            Printf("{Interrupted!}\n");
+        }
+        line = edited ? strCopy(edited) : 0;
+        if (edited)
+            ic_free(edited);
+        return line;
+    }
+#endif
+    return stdinLine(prompt);
+}
+
+/* Is s the word w, give or take spaces and tabs round it? */
+static bool lineIs(const char *s, const char *w) {
+    size_t n = strlen(w);
+    while (*s == ' ' || *s == '\t')
+        s++;
+    if (strncmp(s, w, n) != 0)
+        return false;
+    for (s += n; *s == ' ' || *s == '\t'; s++)
+        ;
+    return *s == '\0';
+}
+
+/* The prompt for the lines of a :{ block, as GHCi has: the prompt with
+ * the > of a final "> " turned into a | */
+static char *continuationPrompt(char *prompt) {
+    char *cont = strCopy(prompt);
+    size_t n = strlen(cont);
+    if (n >= 2 && strcmp(cont + n - 2, "> ") == 0)
+        cont[n - 2] = '|';
+    return cont;
+}
+
+/* Read the lines after a :{, up to a line that is :}, as one text with a
+ * newline between lines.  Ctrl-C or the end of the input abandons the
+ * block, which leaves an empty text: the prompt then reads again, and
+ * finds the end of the input if that is what ended the block. */
+static char *consoleBlock(char *prompt) {
+    char *cont = continuationPrompt(prompt);
+    TextBuffer b = {0, 0, 0};
+    for (;;) {
+        bool interrupted;
+        char *line = consoleLine(cont, &interrupted);
+        if (!line || interrupted) {
+            free(line);
+            b.len = 0;
+            break;
+        }
+        if (lineIs(line, ":}")) {
+            free(line);
+            break;
+        }
+        if (b.len > 0)
+            addBytes(&b, "\n", 1);
+        if (b.len > 0 || !lineIs(line, "")) /* drop leading blank lines */
+            addBytes(&b, line, strlen(line));
+        free(line);
+    }
+    free(cont);
+    addBytes(&b, "", 0);
+    b.text[b.len] = '\0';
+    return b.text;
+}
+
+void consoleInput(char *prompt) {
+    bool interrupted;
+    reading = KEYBOARD;
+    c0 = c1 = ' ';
+    column = (-1);
+    row = 0;
+    consoleAtEnd = false;
+#if HAVE_ISATTY && USE_ISOCLINE
+    if (!isatty(fileno(stdin))) /* not reading from a tty: */
+        reading = NOKEYBOARD;   /* don't use the editor    */
+#endif
+#if USE_ISOCLINE
+    startIsocline();
+#endif
+    free(consoleText);
+    consoleText = consoleLine(prompt, &interrupted);
+    if (consoleText && lineIs(consoleText, ":{")) {
+        free(consoleText);
+        consoleText = consoleBlock(prompt);
+    }
+    nextChar = consoleText;
+    if (!consoleText)
+        c0 = c1 = EOF;
 }
 
 /* Prepare to input characters from named file (specified length is used to set
@@ -543,29 +647,10 @@ static void skip(void) {
             if (reading == SCRIPTFILE)
                 done();
             closeAnyInput();
-        } else if (reading == KEYBOARD) {
-            allowBreak();
-            if (c0 == '\n')
-                c1 = EOF;
-            else {
-                c1 = nextConsoleChar();
-#if HAVE_WINDOWS_H && !CUPID_FOR_WINDOWS
-                Sleep(0);
-#endif
-                /* On Win32, hitting ctrl-C causes the next getchar to
-                 * fail - returning "-1" to indicate an error.
-                 * This is one of the rare cases where "-1" does not mean EOF.
-                 */
-                if (EOF == c1 && (!feof(stdin) || broken == true)) {
-                    c1 = ' ';
-                }
-                if (c1 != '\n' && c1 != EOF)
-                    keepConsoleChar(c1);
-            }
-        } else if (reading == NOKEYBOARD) {
-            c1 = c0 == '\n' ? EOF : consoleGetChar();
-            if (c1 != '\n' && c1 != EOF)
-                keepConsoleChar(c1);
+        } else if (reading == KEYBOARD || reading == NOKEYBOARD) {
+            if (reading == KEYBOARD)
+                allowBreak();
+            c1 = c0 == '\n' && consoleAtEnd ? EOF : nextConsoleChar();
         } else if (reading == STRING) {
             c1 = ExtractChar(nextStringChar);
             if (c1 == '\0')
@@ -1266,6 +1351,16 @@ static int layout[MAXINDENT + 1]; /* indentation stack                */
 #define HARD (-1)                 /* indicates hard indentation       */
 static int indentDepth = (-1);    /* current indentation nesting      */
 
+/* What is typed at the prompt (anything read from EXPR) has a layout
+ * context of its own, like a module's body, at the column of its first
+ * token, so that definitions on separate lines are separate.  It has no
+ * braces: the lexer inserts the semicolons, and the end of the input ends
+ * it.  Only a token that starts a line gets one, since after :type the
+ * column can be one that a later token on a line reaches.  0 when not
+ * reading from EXPR, -1 until the first token is read. */
+static int promptColumn = 0;
+static int promptRow; /* the line of the token before          */
+
 void goOffside(int col) {
     if (indentDepth >= MAXINDENT) {
         errHead(row);
@@ -1409,6 +1504,7 @@ int yylex(void) {
         insertOpen = false;
         insertedToken = false;
         inADo = false;
+        promptColumn = firstTokenIs == EXPR ? -1 : 0;
         if (readingRepeat)
             textRepeat = findText(repeatStr);
         return firstTokenIs;
@@ -1438,9 +1534,11 @@ int yylex(void) {
            there's a lot of existing code using this style and it doesn't make
            any sense to disallow it, since empty 'do' lists don't make sense.
         */
-        insertClose =
-            (indentDepth >= 0 && (inADo ? column < layout[indentDepth]
-                                        : column <= layout[indentDepth]));
+        {
+            int outer = indentDepth >= 0 ? layout[indentDepth] : promptColumn;
+            insertClose = (indentDepth >= 0 || promptColumn > 0) &&
+                          (inADo ? column < outer : column <= outer);
+        }
         if (!insertClose) {
             goOffside(column);
         }
@@ -1478,7 +1576,17 @@ int yylex(void) {
                 return ';';
             }
         }
+    } else if (promptColumn < 0) { /* the first token at the prompt     */
+        promptColumn = column;
+    } else if (promptColumn > 0) { /* a line that starts in its column  */
+        if (insertedToken) {
+            insertedToken = false;
+        } else if (column == promptColumn && row != promptRow && c0 != EOF) {
+            insertedToken = true;
+            return ';';
+        }
     }
+    promptRow = row;
 
     /* ----------------------------------------------------------------------
      * Now try to identify token type:
