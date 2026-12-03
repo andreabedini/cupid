@@ -118,7 +118,7 @@ void internal(char *msg) {
     stopAnyPrinting();
     Printf("INTERNAL ERROR: %s\n", msg);
 
-    Printf("This is a bug in Cupid; please report it.\n");
+    Printf("This is a bug in Cupid; please report it at %s\n", CUPID_ISSUES);
 
     FlushStdout();
     longjmp(catch_error, 1);

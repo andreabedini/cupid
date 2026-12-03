@@ -12,6 +12,9 @@
 #include "prelude.h"
 #include "storage.h"
 
+/* Where to report a bug: named by --help, internal() and a crash */
+#define CUPID_ISSUES "https://github.com/andreabedini/cupid/issues"
+
 extern void internal(char *) CUPID_noreturn;
 extern void fatal(char *) CUPID_noreturn;
 extern void stopAnyPrinting(void);
