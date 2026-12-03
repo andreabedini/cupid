@@ -1,0 +1,31 @@
+Main> name, arity 1
+        LEVAL   1
+        TEST    Red  L1
+        STRING  red
+        RUPDATE
+L1:     TEST    Green  L2
+        STRING  green
+        RUPDATE
+L2:     TEST    Blue  FAIL
+        STRING  blue
+        RUPDATE
+
+swap, arity 1
+        LEVAL   1
+        LOAD    3
+        LOAD    2
+        CELL    (,)
+        MKAP    1
+        RUPDAP
+Main> twice, arity 2
+        LOAD    1
+        LOAD    2
+        MKAP    1
+        LOAD    2
+        RUPDAP
+Main> `Red' has no compiled code: it is a constructor
+`seq' has no compiled code: it is a primitive
+Unknown reference `nosuch'
+Unknown module `Nope'
+Main> ERROR - No name specified
+Main> [Leaving Cupid]

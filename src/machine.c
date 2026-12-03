@@ -241,18 +241,15 @@ static void asUPDATE(CodeGen *, int);
 static void asRUPDATE(CodeGen *);
 static void asGOTO(CodeGen *, Label);
 
-#if DEBUG_CODE
-static void dissassemble(Addr, Addr);
-static Addr dissInstr(Addr);
+typedef struct Listing Listing;
+static Addr instrSize(Addr);
+static const char *instrOperands(Addr, int *);
+static void collectTargets(Listing *, Addr, Addr);
+static void dissassemble(Listing *, Addr, Addr);
+static Addr dissInstr(Listing *, Addr);
 static void printCell(Cell);
-static Addr dissNone(Addr, char *);
-static Addr dissInt(Addr, char *);
-static Addr dissDouble(Addr, char *);
-static Addr dissCell(Addr, char *);
-static Addr dissText(Addr, char *);
-static Addr dissAddr(Addr, char *);
-static Addr dissCellAddr(Addr, char *);
-#endif
+static void printTarget(const Listing *, Addr);
+static void printListing(Name);
 
 static void build(CodeGen *, Cell, int);
 static void buildGuards(CodeGen *, List, int);
@@ -691,158 +688,272 @@ Name cfunByNum(Name n, int i) {
 
 /* --------------------------------------------------------------------------
  * Disassembler:
+ *
+ * A listing comes in two forms.  +D, in a checks build, prints each
+ * instruction at its address as the code is generated.  :code prints the
+ * code of a function as the documentation quotes it: a jump target is a
+ * label, L1, L2, ..., numbered by first use, and a jump to the shared FAIL
+ * instruction (noMatch) says FAIL.
  * ------------------------------------------------------------------------*/
 
+/* What operands an instruction has, after its opcode */
+enum {
+    OPS_NONE,      /* none                                  */
+    OPS_INT,       /* an Int                                */
+    OPS_DOUBLE,    /* a Double, in two words                */
+    OPS_CELL,      /* a Cell                                */
+    OPS_TEXT,      /* a Text                                */
+    OPS_ADDR,      /* a jump target                         */
+    OPS_CELL_ADDR, /* a constructor and the target to try next */
+    OPS_TABLE,     /* a count n and n constructors          */
+};
+
+struct Listing {
+    bool labelled; /* labels for addresses, as :code prints */
+    Addr *targets; /* when labelled, the jump targets in order of first use */
+    int numTargets;
+};
+
 #if DEBUG_CODE
-# define printAddr(a) Printf("0x%04X", a) /* printable representation of Addr */
+static Listing rawListing = {false, NULL, 0}; /* +D's, for run()'s trace */
+#endif
+
+/* The name of the instruction at pc, with the kind of its operands in *ops */
+static const char *instrOperands(Addr pc, int *ops) {
+    switch (instrAt(pc)) {
+    case iLOAD:
+        *ops = OPS_INT;
+        return "LOAD";
+    case iLEVAL:
+        *ops = OPS_INT;
+        return "LEVAL";
+    case iCELL:
+        *ops = OPS_CELL;
+        return "CELL";
+    case iCHAR:
+        *ops = OPS_INT;
+        return "CHAR";
+    case iINT:
+        *ops = OPS_INT;
+        return "INT";
+    case iDOUBLE:
+        *ops = OPS_DOUBLE;
+        return "DOUBLE";
+    case iSTRING:
+        *ops = OPS_TEXT;
+        return "STRING";
+    case iMKAP:
+        *ops = OPS_INT;
+        return "MKAP";
+    case iUPDATE:
+        *ops = OPS_INT;
+        return "UPDATE";
+    case iRUPDATE:
+        *ops = OPS_NONE;
+        return "RUPDATE";
+    case iUPDAP:
+        *ops = OPS_INT;
+        return "UPDAP";
+    case iRUPDAP:
+        *ops = OPS_NONE;
+        return "RUPDAP";
+    case iEVAL:
+        *ops = OPS_NONE;
+        return "EVAL";
+    case iSTAP:
+        *ops = OPS_NONE;
+        return "STAP";
+    case iRETURN:
+        *ops = OPS_NONE;
+        return "RETURN";
+    case iTEST:
+        *ops = OPS_CELL_ADDR;
+        return "TEST";
+    case iGOTO:
+        *ops = OPS_ADDR;
+        return "GOTO";
+    case iSETSTK:
+        *ops = OPS_INT;
+        return "SETSTK";
+    case iALLOC:
+        *ops = OPS_INT;
+        return "ALLOC";
+    case iSLIDE:
+        *ops = OPS_INT;
+        return "SLIDE";
+    case iROOT:
+        *ops = OPS_INT;
+        return "ROOT";
+    case iFAIL:
+        *ops = OPS_NONE;
+        return "FAIL";
+    case iTABLE:
+        *ops = OPS_TABLE;
+        return "TABLE";
+    default:
+        internal("unknown instruction");
+    }
+}
+
+/* The number of words the instruction at pc takes */
+static Addr instrSize(Addr pc) {
+    int ops;
+    instrOperands(pc, &ops);
+    switch (ops) {
+    case OPS_NONE:
+        return 1;
+    case OPS_DOUBLE:
+    case OPS_CELL_ADDR:
+        return 3;
+    case OPS_TABLE:
+        return 2 + intAt(pc + 1);
+    default:
+        return 2;
+    }
+}
+
+/* Record the jump targets of the code from pc to end, in order of first use */
+static void collectTargets(Listing *l, Addr pc, Addr end) {
+    for (; pc <= end; pc += instrSize(pc)) {
+        int ops, i;
+        Addr target;
+        instrOperands(pc, &ops);
+        if (ops == OPS_ADDR)
+            target = addrAt(pc + 1);
+        else if (ops == OPS_CELL_ADDR)
+            target = addrAt(pc + 2);
+        else
+            continue;
+        if (target == noMatch)
+            continue;
+        for (i = 0; i < l->numTargets && l->targets[i] != target; i++)
+            ;
+        if (i == l->numTargets)
+            l->targets[l->numTargets++] = target;
+    }
+}
 
 /* Print disassembly of code */
-static void dissassemble(Addr pc, Addr end) {
+static void dissassemble(Listing *l, Addr pc, Addr end) {
     while (pc <= end) {
-        printAddr(pc);
-        Printf("\t");
-        pc = dissInstr(pc);
+        if (!l->labelled)
+            Printf("0x%04X\t", pc);
+        pc = dissInstr(l, pc);
     }
 }
 
 /* Print disassembly of instruction */
-static Addr dissInstr(Addr pc) {
-    switch (instrAt(pc)) {
-    case iLOAD:
-        pc = dissInt(pc, "LOAD");
+static Addr dissInstr(Listing *l, Addr pc) {
+    int ops;
+    const char *name = instrOperands(pc, &ops);
+    bool operands = ops != OPS_NONE && ops != OPS_TABLE;
+    /* +D separates fields with tabs; :code pads them as the docs do */
+    const char *sep = l->labelled ? "  " : "\t";
+
+    if (l->labelled) {
+        char label[16] = "";
+        int i;
+        for (i = 0; i < l->numTargets; i++)
+            if (l->targets[i] == pc)
+                snprintf(label, sizeof label, "L%d:", i + 1);
+        Printf("%-8s", label);
+        if (operands)
+            Printf("%-8s", name);
+        else
+            Printf("%s", name);
+    } else
+        Printf("%s%s", name, operands ? "\t" : "");
+
+    switch (ops) {
+    case OPS_INT:
+        Printf("%d", intAt(pc + 1));
         break;
-    case iLEVAL:
-        pc = dissInt(pc, "LEVAL");
+    case OPS_DOUBLE:
+        Printf("%s",
+               doubleToString(doubleFromParts(cellAt(pc + 1), cellAt(pc + 2))));
         break;
-    case iCELL:
-        pc = dissCell(pc, "CELL");
+    case OPS_CELL:
+        printCell(cellAt(pc + 1));
         break;
-    case iCHAR:
-        pc = dissInt(pc, "CHAR");
+    case OPS_TEXT:
+        Printf("%s", textToStr(textAt(pc + 1)));
         break;
-    case iINT:
-        pc = dissInt(pc, "INT");
+    case OPS_ADDR:
+        printTarget(l, addrAt(pc + 1));
         break;
-    case iDOUBLE:
-        pc = dissDouble(pc, "DOUBLE");
-        break;
-    case iSTRING:
-        pc = dissText(pc, "STRING");
-        break;
-    case iMKAP:
-        pc = dissInt(pc, "MKAP");
-        break;
-    case iUPDATE:
-        pc = dissInt(pc, "UPDATE");
-        break;
-    case iRUPDATE:
-        pc = dissNone(pc, "RUPDATE");
-        break;
-    case iUPDAP:
-        pc = dissInt(pc, "UPDAP");
-        break;
-    case iRUPDAP:
-        pc = dissNone(pc, "RUPDAP");
-        break;
-    case iEVAL:
-        pc = dissNone(pc, "EVAL");
-        break;
-    case iSTAP:
-        pc = dissNone(pc, "STAP");
-        break;
-    case iRETURN:
-        pc = dissNone(pc, "RETURN");
-        break;
-    case iTEST:
-        pc = dissCellAddr(pc, "TEST");
-        break;
-    case iGOTO:
-        pc = dissAddr(pc, "GOTO");
-        break;
-    case iSETSTK:
-        pc = dissInt(pc, "SETSTK");
-        break;
-    case iALLOC:
-        pc = dissInt(pc, "ALLOC");
-        break;
-    case iSLIDE:
-        pc = dissInt(pc, "SLIDE");
-        break;
-    case iROOT:
-        pc = dissInt(pc, "ROOT");
-        break;
-    case iFAIL:
-        pc = dissNone(pc, "FAIL");
-        break;
-    case iTABLE:
-        pc = dissNone(pc, "TABLE");
-        pc += intAt(pc) + 1;
+    case OPS_CELL_ADDR:
+        printCell(cellAt(pc + 1));
+        Printf("%s", sep);
+        printTarget(l, addrAt(pc + 2));
         break;
     default:
-        internal("unknown instruction");
+        break;
     }
-    return pc;
+    Putchar('\n');
+    return pc + instrSize(pc);
 }
 
-/* Printable representation of Cell */
+/* Printable representation of Cell: a name, a tuple constructor as it is
+ * written, and anything else, such as the digits of a bignum, as a number */
 static void printCell(Cell c) {
     if (isName(c))
         Printf("%s", textToStr(nameRec(c)->text));
-    else
+    else if (isTuple(c)) {
+        int i;
+        Putchar('(');
+        for (i = 1; i < tupleOf(c); i++)
+            Putchar(',');
+        Putchar(')');
+    } else
         Printf("$%d", c);
 }
 
-/* Disassemble instr no args */
-static Addr dissNone(Addr pc, char *s) {
-    Printf("%s\n", s);
-    return pc + 1;
+/* Print a jump target */
+static void printTarget(const Listing *l, Addr a) {
+    int i;
+    if (!l->labelled) {
+        Printf("0x%04X", a);
+        return;
+    }
+    if (a == noMatch) {
+        Printf("FAIL");
+        return;
+    }
+    for (i = 0; i < l->numTargets && l->targets[i] != a; i++)
+        ;
+    Printf("L%d", i + 1);
 }
 
-/* Disassemble instr with Int arg */
-static Addr dissInt(Addr pc, char *s) {
-    Printf("%s\t%d\n", s, intAt(pc + 1));
-    return pc + 2;
+/* Print the code codeGen made for n, with labels */
+static void printListing(Name n) {
+    Addr start = nameRec(n)->code;
+    Addr end = nameRec(n)->codeEnd;
+    Listing l = {true, NULL, 0};
+
+    l.targets = malloc((size_t)(end - start + 1) * sizeof *l.targets);
+    if (l.targets == NULL)
+        fatal("Cannot allocate a listing");
+    collectTargets(&l, start, end);
+    Printf("%s, arity %d\n", textToStr(nameRec(n)->text), nameRec(n)->arity);
+    dissassemble(&l, start, end);
+    free(l.targets);
 }
 
-/* Disassemble instr with Double arg */
-static Addr dissDouble(Addr pc, char *s) {
-    Printf("%s\t%s\n", s,
-           doubleToString(doubleFromParts(cellAt(pc + 1), cellAt(pc + 2))));
-    return pc + 3;
+/* Print the code of n, and then the code of each local function lifted out
+ * of it, in the order they were defined; false if n has no code of its own
+ * (a primitive, a constructor or a class method) */
+bool listCode(Name n) {
+    Name nm;
+    if (nameRec(n)->codeEnd == 0)
+        return false;
+    printListing(n);
+    for (nm = NAMEMIN; nm < nameMax(); nm++)
+        if (nm != n && nameRec(nm)->parent == n && nameRec(nm)->codeEnd != 0) {
+            Putchar('\n');
+            printListing(nm);
+        }
+    return true;
 }
-
-/* Disassemble instr with Cell arg */
-static Addr dissCell(Addr pc, char *s) {
-    Printf("%s\t", s);
-    printCell(cellAt(pc + 1));
-    Printf("\n");
-    return pc + 2;
-}
-
-/* Disassemble instr with Text arg */
-static Addr dissText(Addr pc, char *s) {
-    Printf("%s\t%s\n", s, textToStr(textAt(pc + 1)));
-    return pc + 2;
-}
-
-/* Disassemble instr with Addr arg */
-static Addr dissAddr(Addr pc, char *s) {
-    Printf("%s\t", s);
-    printAddr(addrAt(pc + 1));
-    Printf("\n");
-    return pc + 2;
-}
-
-/* Disassemble instr with Cell/Addr */
-static Addr dissCellAddr(Addr pc, char *s) {
-    Printf("%s\t", s);
-    printCell(cellAt(pc + 1));
-    Printf("\t");
-    printAddr(addrAt(pc + 2));
-    Printf("\n");
-    return pc + 3;
-}
-#endif
 
 /* --------------------------------------------------------------------------
  * Compile expression to code which will build expression without any
@@ -1264,11 +1375,14 @@ Addr codeGen(Name n, int arity, Cell e) {
         asRETURN(cg);
     }
     asEND(cg);
+    if (nonNull(n))
+        nameRec(n)->codeEnd = cg->lastInstr;
 #if DEBUG_CODE
     if (debugCode) {
+        Listing l = {false, NULL, 0};
         if (nonNull(n))
             Printf("name=%s\n", textToStr(nameRec(n)->text));
-        dissassemble(cg->startInstr, cg->lastInstr);
+        dissassemble(&l, cg->startInstr, cg->lastInstr);
         Printf("------------------\n");
     }
 #endif
@@ -1300,14 +1414,16 @@ void implementCfun(Name c, List scs) {
         asRUPDATE(cg);
         asEND(cg);
         nameRec(n)->code = cg->startInstr;
+        nameRec(n)->codeEnd = cg->lastInstr;
 #if DEBUG_CODE
         if (debugCode) {
             Printf("Implement constructor ");
             printExp(stdout, c);
             Printf(" using ");
             printExp(stdout, n);
+            Listing l = {false, NULL, 0};
             Printf(" with code:\n");
-            dissassemble(cg->startInstr, cg->lastInstr);
+            dissassemble(&l, cg->startInstr, cg->lastInstr);
             Printf("------------------\n");
         }
 #endif
@@ -1529,7 +1645,7 @@ void run(Addr start, StackPtr root) {
       for (;;) {                                                               \
           if (debugCode) {                                                     \
               Printf("%*s0x%04X: ", root, "", pc - memory);                    \
-              dissInstr(pc - memory);                                          \
+              dissInstr(&rawListing, pc - memory);                             \
           }                                                                    \
           switch ((pc++)->instr) {
 # else
