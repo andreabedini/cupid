@@ -20,6 +20,8 @@
 #if DEBUG_CODE
 bool debugCode = false; /* true => print G-code to screen  */
 #endif
+bool traceEval = false; /* :trace => print each name entered and each
+                           instruction run, while it evaluates */
 
 int evalDepth; /* depth of nested eval()'s        */
 
@@ -1470,8 +1472,26 @@ long numReductions; /* number of reductions counted    */
 static Cell exception;         /* Exception thrown                */
 static jmp_buf *evalError = 0; /* jump buffer for eval errors     */
 
-/* Graph reduction evaluator */
-void eval(Cell n) {
+/* Whether eval() and run() print what they do: for :trace, and for +D in a
+ * checks build */
+static bool tracing(void) {
+#if DEBUG_CODE
+    return __builtin_expect(traceEval || debugCode, 0);
+#else
+    return __builtin_expect(traceEval, 0);
+#endif
+}
+
+/* Print that eval() is entering or leaving n, indented by the height of the
+ * stack below it; out of line, so the untraced path stays short */
+[[gnu::cold, gnu::noinline]] static void traceName(const char *what, Name n,
+                                                   StackPtr base) {
+    Printf("%*s%s %s\n", base, "", what, textToStr(nameRec(n)->text));
+}
+
+/* Graph reduction evaluator.  It is compiled twice, from evalAs: once with
+ * trace false, for the hot path, and once with trace true, for :trace. */
+[[gnu::always_inline]] static inline void evalAs(Cell n, bool trace) {
     StackPtr base = sp;
     int ar;
 
@@ -1495,13 +1515,9 @@ unw:
     case NAME:
         allowBreak();
         {
-#if DEBUG_CODE
             Name saveName = n;
-            if (debugCode) {
-                Printf("%*sEntering name(%d): %s\n", base, "", n - NAMEMIN,
-                       textToStr(nameRec(n)->text));
-            }
-#endif
+            if (trace)
+                traceName("Entering", n, base);
             if (!isCfun(n) && (ar = nameRec(n)->arity) <= (sp - base)) {
                 if (ar > 0) { /* fn with args*/
                     StackPtr root;
@@ -1541,13 +1557,8 @@ unw:
                     if (sp > base)
                         fun(top()) = n;
                 }
-#if DEBUG_CODE
-                if (debugCode) {
-                    Printf("%*sLeaving name(%d): %s\n", base, "",
-                           saveName - NAMEMIN,
-                           textToStr(nameRec(saveName)->text));
-                }
-#endif
+                if (trace)
+                    traceName("Leaving", saveName, base);
                 goto unw;
             }
         }
@@ -1580,6 +1591,19 @@ unw:
         stack(base + ar) = arg(n);
     }
     evalDepth--;
+}
+
+/* eval() under :trace: out of line, so that it costs the hot path nothing */
+[[gnu::cold, gnu::noinline]] static void evalTraced(Cell n) {
+    evalAs(n, true);
+}
+
+/* Reduce n to weak head normal form */
+void eval(Cell n) {
+    if (tracing())
+        evalTraced(n);
+    else
+        evalAs(n, false);
 }
 
 /* Unwind spine of application; like eval except that we always treat the
@@ -1664,15 +1688,6 @@ static Cell spineNode(Cell t, int n) {
     return t;
 }
 
-/* Whether run() prints each instruction before executing it */
-static bool tracingInstrs(void) {
-#if DEBUG_CODE
-    return debugCode;
-#else
-    return false;
-#endif
-}
-
 /* Print the instruction at pc, indented by the height of the stack at the
  * root of its call */
 static void traceInstr(Addr pc, StackPtr root) {
@@ -1701,7 +1716,7 @@ void run(Addr start, StackPtr root) {
     static void *const traced[NUM_INSTRS] = {
         [0 ... NUM_INSTRS - 1] = &&trace,
     };
-    void *const *next = tracingInstrs() ? traced : plain;
+    void *const *next = tracing() ? traced : plain;
     const MemCell *pc = memory + start;
     Cell t;
 
@@ -1895,6 +1910,7 @@ void installMachine(void) {
 void resetMachine(void) {
     evalError = 0;
     evalDepth = 0;
+    traceEval = false; /* an error or an interrupt ends a :trace */
 }
 
 /* Free the program memory. */
