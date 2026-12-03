@@ -163,16 +163,24 @@ a bit of a troublemaker.
 ## Author, origin and licence
 
 Cupid is written and maintained by [Andrea Bedini](https://github.com/andreabedini).
+Please report bugs at <https://github.com/andreabedini/cupid/issues>.
 
-It is derived from Hugs 98, which is Copyright (c) Mark P Jones,
-Alastair Reid, the Yale Haskell Group, and the OGI School of Science &
-Engineering at OHSU, 1994-2003, and distributed under the BSD-style
-licence in [License](License).  Cupid is distributed under the same
-licence.  The `base` library carries its own BSD-style licence, in
-[libraries/base/LICENSE](libraries/base/LICENSE), because it is derived
-from code by the GHC project, the Haskell 98 Report and the Haskell FFI
-specification.
+Cupid is Copyright (c) 2026 Andrea Bedini.  It is derived from Hugs 98,
+which is Copyright (c) Mark P Jones, Alastair Reid, the Yale Haskell
+Group, and the OGI School of Science & Engineering at OHSU, 1994-2003.
+Both are distributed under the BSD-style licence in
+[LICENSE](LICENSE).  The `base` library carries its own BSD-style
+licence, in [libraries/base/LICENSE](libraries/base/LICENSE), because it
+is derived from code by the GHC project, the Haskell 98 Report and the
+Haskell FFI specification.
 
-The people who built Hugs 98 are listed in [Credits](Credits).  The type
-checker and the abstract machine are their design, and the libraries
-grew from theirs; this tree would not exist without their work.
+Hugs 98 was written by Mark P Jones, with Sigbjorn Finne, Jeff Lewis,
+Johan Nordlander, Sven Panne, Ross Paterson and Alastair Reid as its
+primary developers, and contributions from Hans Aberg, Pablo Azero,
+Levent Erkok, Pepe Gallardo, Andy Gill, Thomas Nordin, Jeremy Shute and
+Richard Watson.  Its development was supported, at different times, by
+the Yale Haskell Group, the Pacific Software Research Center (PacSoft)
+at the OGI School of Science & Engineering, Galois Connections and Reid
+Consulting (UK).  The type checker and the abstract machine are their
+design, and the libraries grew from theirs; this tree would not exist
+without their work.
