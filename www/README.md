@@ -70,9 +70,11 @@ command.
 CI deploys it.  The `site` job in `.github/workflows/ci.yml` runs
 `sync-docs.py` and `zola build` on every pull request and push, so a
 stale link fails CI, and uploads `public/` as the Pages artifact.  The
-`pages` job deploys that artifact after each release, so the site
-documents the latest release rather than `main`.  To deploy `main`
-without a release, run CI by hand on it:
+`pages` job deploys that artifact from `main`: after a push that changes
+`www/`, `docs/` or `assets/`, and after each release, so the site follows
+`main`.  A change confined to `www/` skips the build and test jobs, so it
+is checked and deployed in the time `zola build` takes.  To deploy `main`
+by hand, run CI on it:
 
 ```sh
 gh workflow run ci.yml --ref main
