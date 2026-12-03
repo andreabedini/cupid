@@ -27,7 +27,7 @@ extern void resetBuiltIn(void);   /* free every thunk from the last script  */
 
 /* The primitive tables of the other units in this directory, registered
  * by installBuiltIn() in builtin.c */
-extern struct primInfo arrayPrims, bignumPrims, dirPrims, iomonadPrims,
+extern struct cupid_primInfo arrayPrims, bignumPrims, dirPrims, iomonadPrims,
     printerPrims, timePrims;
 
 /* --------------------------------------------------------------------------

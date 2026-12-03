@@ -286,7 +286,7 @@ PROTO_PRIM(primUnsafePtrToInt);
  * Table of primitive/built-in values:
  * ------------------------------------------------------------------------*/
 
-static struct primitive builtinPrimTable[] = {
+static struct cupid_primitive builtinPrimTable[] = {
     {"fatbar", 2, primFatbar},
     {"fail", 0, primFail},
     {"catchError", 1, primCatchError},
@@ -1966,7 +1966,7 @@ void hs_free_fun_ptr(HsFunPtr fp) {
  * Built-in control:
  * ------------------------------------------------------------------------*/
 
-static struct primInfo builtinPrims = {NULL, builtinPrimTable, 0};
+static struct cupid_primInfo builtinPrims = {NULL, builtinPrimTable, 0};
 
 /* Register every primitive module, and predefine the primitive and
  * derived names the rest of the interpreter refers to by global; done

@@ -721,7 +721,7 @@ Name findQualFun(Text m, Text v) {
 struct primInfoDef {
     Module prim_module; /* module that defined prim-table */
     void *prim_dll;     /* if in a dll, handle to it. */
-    struct primInfo *p_info;
+    struct cupid_primInfo *p_info;
     struct primInfoDef
         *nextPrimInfoDef; /* subsumes nextPrimInfo (ToDo: nuke it) */
 };
@@ -732,7 +732,7 @@ static struct primInfoDef *firstPrimInfo = 0; /* queue of primInfo structures */
 static struct primInfoDef *lastPrimInfo = 0;
 
 /* Register new primitives */
-void registerPrims(struct primInfo *info) {
+void registerPrims(struct cupid_primInfo *info) {
     struct primInfoDef *new_entry;
     if ((new_entry = malloc(sizeof(struct primInfoDef))) == NULL) {
         /* The module's primitives go unregistered, with no error. */
@@ -818,7 +818,7 @@ void addPrim(int l, Name n, char *s, Module mod, Type ty) {
         for (; 0 != info_def; info_def = info_def->nextPrimInfoDef) {
             if ((lookInPrelude && isPrelude(info_def->prim_module)) ||
                 mod == info_def->prim_module) {
-                struct primitive *prims = info_def->p_info->primFuns;
+                struct cupid_primitive *prims = info_def->p_info->primFuns;
                 int i = 0;
                 for (; prims[i].ref; ++i)
                     if (strcmp(s, prims[i].ref) == 0) {

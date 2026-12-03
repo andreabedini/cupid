@@ -97,18 +97,6 @@ _Static_assert(sizeof(void *) == SIZEOF_INTP, "platform.h: SIZEOF_INTP");
 #define CUPID_unused __attribute__((unused))
 
 /*---------------------------------------------------------------------------
- * Dynamic linking tricks
- *-------------------------------------------------------------------------*/
-
-#if defined(_WIN32) /* Microsoft Windows */
-# define DLLIMPORT(rty) __declspec(dllimport) rty
-# define DLLEXPORT(rty) __declspec(dllexport) rty
-#else
-# define DLLIMPORT(rty) rty
-# define DLLEXPORT(rty) rty
-#endif /* Don't need to declare DLL exports */
-
-/*---------------------------------------------------------------------------
  * String operations:
  *-------------------------------------------------------------------------*/
 
