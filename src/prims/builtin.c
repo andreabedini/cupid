@@ -1765,7 +1765,7 @@ static int runIO(int n) {
     }
     if (sp != old_sp + 1) {
         errHead(0);
-        errPrintf("runIO: unbalanced stack (%d)", sp - old_sp);
+        errPrintf("runIO: unbalanced stack (%ld)", sp - old_sp);
         errFail();
     }
     if (whnfHead == nameRight) {

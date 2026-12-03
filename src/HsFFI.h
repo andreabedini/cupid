@@ -111,7 +111,7 @@ typedef void *HsStablePtr;
 
 /* Cupid's own StackPtr and Prim are these types (storage.h), so the
  * interpreter and the stubs cannot disagree about them. */
-typedef int CupidStackPtr;
+typedef long CupidStackPtr;
 typedef int CupidStablePtr;
 
 typedef void (*CupidPrim)(CupidStackPtr); /* primitive function          */
@@ -153,7 +153,7 @@ struct cupid_primInfo {
  * machdep.c), since a stub built for another layout would be called
  * wrongly with nothing else to show it.  So any change to them changes
  * this number. */
-#define CUPID_API_VERSION 7
+#define CUPID_API_VERSION 8
 
 typedef struct {
 
