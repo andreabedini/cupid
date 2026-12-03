@@ -522,7 +522,7 @@ static Command commandNamed(const char *word, size_t len) {
     return BADCMD;
 }
 
-/* Offer word if it starts with prefix, followed by a space, as readline
+/* Offer word if it starts with prefix, followed by a space, as GHCi
  * does, so that what comes next can be typed at once; false if isocline
  * wants no more */
 static bool offer(ic_completion_env_t *cenv, const char *prefix,

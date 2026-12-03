@@ -17,7 +17,9 @@ quicker.
 - python3 (meson needs it anyway; the library build script uses it too)
 - bison 2.3 or later, which generates the parser from `src/parser.y` at
   build time
-- optionally readline or libedit, for command-line editing at the prompt
+- network access the first time you configure, when meson downloads
+  isocline, the line editor, and patch or git, which meson uses to apply
+  Cupid's change to it
 - optionally hp2ps, to view heap profiles from a profiling build
 - git, to get the sources
 
@@ -210,15 +212,6 @@ command in the library build.
 ```sh
 CC=gcc meson setup --wipe build
 ```
-
-### `readline was requested but neither readline nor libedit was found`
-
-**Cause**: `-Dreadline=enabled` was given but no line-editing library is
-installed.
-
-**Fix**: install the readline or libedit development package, or drop
-the option; the default `auto` uses a library if one is found and does
-without otherwise.
 
 ### `meson setup` stops because it cannot find bison
 

@@ -209,31 +209,17 @@ static char *nextStringChar;     /* next char in string buffer       */
 
 #if USE_ISOCLINE
 # include <isocline.h>
-#elif USE_READLINE         /* for command line editors         */
-# include READLINE_H       /* editline or GNU readline; the    */
-# ifdef READLINE_HISTORY_H /* build system says which headers  */
-#  include READLINE_HISTORY_H
-# endif
-#endif
-#if USE_ISOCLINE || USE_READLINE
-# define USE_LINE_EDITOR 1
 static char *currentLine;
 static char *nextChar;
 # define nextConsoleChar() (*nextChar == '\0' ? '\n' : ExtractChar(nextChar))
-/* GNU readline 5 or later.  Not RL_READLINE_VERSION: libedit and
- * WinEditLine define it too, the latter as its own version (0x020208),
- * but only GNU readline defines RL_VERSION_MAJOR.                     */
-# if defined(RL_VERSION_MAJOR) && RL_VERSION_MAJOR >= 5
-#  define HAVE_RL_EVENT_HOOK 1
-# endif
 #else
 # define nextConsoleChar() consoleGetChar()
 #endif
 
-/* When the console is read from stdin rather than through readline, a
+/* When the console is read from stdin rather than through isocline, a
  * command that stops before the end of its line, such as an unknown one
  * or one with a syntax error, leaves the rest in the stream.  The next
- * prompt discards it, as readline does by reading a fresh line.        */
+ * prompt discards it, as isocline does by reading a fresh line.        */
 static bool consoleLinePending = false; /* rest of a stdin line unread? */
 
 static Char consoleGetChar(void) {
@@ -272,25 +258,6 @@ static int litLast;       /* the kind of the line before:       */
 #define LIT_COMMENT 1     /* - commentary                       */
 #define LIT_PROGRAM 2     /* - program text                     */
 
-#if HAVE_RL_EVENT_HOOK
-static int readlineInterrupted(void) {
-    /* Called by readline every tenth of a second while it waits for a
-     * key.  The SIGINT handler only sets "broken" (see ctrlbrk in
-     * prelude.h), so this is where a Ctrl-C at the prompt is acted on:
-     * abandon the line being edited and make readline() return, and
-     * consoleInput reports the interrupt.  (readline's signal event hook
-     * would be the obvious place, but readline does not look at rl_done
-     * after calling it and blocks again until the next key.)  Without
-     * the hook, as with libedit, the flag is only noticed once the line
-     * is submitted.                                                     */
-    if (broken) {
-        rl_replace_line("", 0);
-        rl_done = 1;
-    }
-    return 0;
-}
-#endif
-
 #if USE_ISOCLINE
 /* isocline reads its prompt as markup, in which [ starts a style and \
  * escapes; escape both, so that a prompt set with -p shows as it is. */
@@ -325,9 +292,9 @@ void consoleInput(char *prompt) {
     column = (-1);
     row = 0;
 
-#if HAVE_ISATTY && USE_LINE_EDITOR
+#if HAVE_ISATTY && USE_ISOCLINE
     if (!isatty(fileno(stdin))) { /* not reading from a tty: */
-        reading = NOKEYBOARD;     /* don't try readline      */
+        reading = NOKEYBOARD;     /* don't try isocline      */
         Printf("%s", prompt);
         FlushStdout();
         return;
@@ -349,7 +316,7 @@ void consoleInput(char *prompt) {
         started = true;
     }
     currentLine = ic_readline(promptMarkup(prompt));
-    if (broken) { /* SIGINT from elsewhere: as for readline */
+    if (broken) { /* SIGINT from elsewhere: report it */
         broken = false;
         if (currentLine)
             *currentLine = '\0';
@@ -357,28 +324,6 @@ void consoleInput(char *prompt) {
     }
     nextChar = currentLine;
     if (!currentLine)
-        c0 = c1 = EOF;
-#elif USE_READLINE
-    if (currentLine) {
-        char *oldCurrentLine = currentLine;
-        currentLine = 0;
-        free(oldCurrentLine);
-    }
-# if HAVE_RL_EVENT_HOOK
-    rl_event_hook = readlineInterrupted;
-# endif
-    currentLine = readline(prompt);
-    if (broken) {                /* Ctrl-C while editing the line:  */
-        broken = false;          /* drop the line and report it the */
-        if (currentLine)         /* way an interrupted evaluation   */
-            *currentLine = '\0'; /* is reported                     */
-        Printf("{Interrupted!}\n");
-    }
-    nextChar = currentLine;
-    if (currentLine) {
-        if (*currentLine)
-            add_history(currentLine);
-    } else
         c0 = c1 = EOF;
 #else
     Printf("%s", prompt);

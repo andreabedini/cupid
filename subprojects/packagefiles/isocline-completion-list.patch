@@ -7,7 +7,7 @@ index 11b0f8f..a02665c 100644
    const completion_t* cm1 = (const completion_t*)p1;
    const completion_t* cm2 = (const completion_t*)p2;  
 -  return ic_stricmp(cm1->replacement, cm2->replacement);
-+  // Cupid: alphabetical, as readline lists them; ic_stricmp puts shorter
++  // Cupid: alphabetical, as GHCi lists them; ic_stricmp puts shorter
 +  // strings first
 +  return strcmp(cm1->replacement, cm2->replacement);
  }
@@ -22,7 +22,7 @@ index b8df67b..fa92aa7 100644
  }
  
 +// Cupid: list every completion in columns below the input, sorted down the
-+// columns, as readline does, and draw the input again below the list.  Ask
++// columns, as GHCi does, and draw the input again below the list.  Ask
 +// first if the list would not fit on the screen.
 +static void edit_completion_list(ic_env_t* env, editor_t* eb, bool more_available) {
 +  ssize_t count = completions_count(env->completions);
