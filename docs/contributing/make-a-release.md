@@ -54,8 +54,9 @@ publishes a GitHub release, which creates the tag `vVERSION`, with:
 - the version's section of `CHANGELOG.md` as the release notes
 
 Once the release is published, the `pages` job deploys the website,
-built from the same commit, to <https://cupid-haskell.org/>.
-The site therefore documents the latest release, not `main`.
+built from the same commit, to <https://cupid-haskell.org/>.  It also
+deploys after any push to `main` that changes the site, so the site
+follows `main` rather than the latest release.
 
 ### 4. Verify it
 
