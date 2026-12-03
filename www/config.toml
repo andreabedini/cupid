@@ -7,7 +7,8 @@ title = "Cupid"
 description = "Hugs, revived: a small Haskell interpreter in C, with modern base, that you can read."
 
 compile_sass = true
-build_search_index = false
+# Read by static/search.js, which fetches it only when the search box is used.
+build_search_index = true
 generate_feeds = false
 
 taxonomies = []
