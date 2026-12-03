@@ -121,7 +121,8 @@ and neither are bang patterns: `f !x = x` defines the operator `!`, as
 the Report says it should.
 
 Unspecified: `error` and `undefined` print `Program error: message`
-and `Program error: Prelude.undefined` and exit with status 1; they
+and `Program error: Prelude.undefined` on standard error and exit with
+status 1; they
 can be caught with `Control.Exception`, which the Report does not
 provide.
 
@@ -427,7 +428,7 @@ Conforms, with the deviation below, in the behaviours checked:
 - `getLine` at end of file raises an error that `isEOFError` recognises.
 - `putStr` output is flushed at exit.
 - An uncaught `IOError` or `error` prints `Program error:` and the error
-  and exits with status 1.
+  on standard error and exits with status 1.
 
 **No file locking.**  Cupid does not enforce the single-writer,
 multiple-reader rule of 41.1.  A program that opens for writing a file
@@ -535,8 +536,8 @@ turned into `\&`.
 `foldr (+) 0 [1..100000]` end with `Control stack overflow`, which
 cannot be caught; `sum` and `length` over a million elements work.
 
-Unspecified: `error s` prints `Program error: s` and exits with status
-1; lazy output and an error interleave, so `print [1, error "x"]`
+Unspecified: `error s` prints `Program error: s` on standard error and
+exits with status 1; lazy output and an error interleave, so `print [1, error "x"]`
 prints `[1,` first.
 
 ### 10 Syntax reference

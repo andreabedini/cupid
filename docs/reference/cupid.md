@@ -24,8 +24,9 @@ commands from standard input when that is not a terminal.
 module, runs `main`, and exits with the exit code of the action.  The
 interpreter's own output about loading is suppressed.  An error in
 loading goes to standard error, headed `cupid: Error occurred`.  An
-exception that `main` does not catch is printed on standard output
-after `Program error:`.  Either gives an exit code of 1.  A file without
+exception that `main` does not catch also goes to standard error, after
+`Program error:` and after what the program wrote to standard output.
+Either gives an exit code of 1.  A file without
 a `Main` module is an error:
 
 ```
