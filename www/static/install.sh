@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install the latest release of Cupid on Linux or macOS.
 #
-#   curl -fsSL https://andreabedini.github.io/cupid/install.sh | sh
+#   curl -fsSL https://cupid-haskell.org/install.sh | sh
 #
 # Downloads the archive for this machine from the GitHub releases of
 # andreabedini/cupid, checks it against the SHA256SUMS of the same release
@@ -14,12 +14,12 @@
 #   CUPID_BIN_DIR      where the link to cupid goes; default ~/.local/bin
 #
 # The same steps by hand, and building from source, are described at
-# https://andreabedini.github.io/cupid/docs/start/
+# https://cupid-haskell.org/docs/start/
 
 set -eu
 
 repo=andreabedini/cupid
-site=https://andreabedini.github.io/cupid
+site=https://cupid-haskell.org
 install_dir=${CUPID_INSTALL_DIR:-$HOME/.local/opt}
 bin_dir=${CUPID_BIN_DIR:-$HOME/.local/bin}
 
