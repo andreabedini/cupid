@@ -3,9 +3,9 @@
 -----------------------------------------------------------------------------
 
 module Cupid.System (
-	getArgs, getProgName, withArgs, withProgName, getEnv,
-	system
-	) where
+        getArgs, getProgName, withArgs, withProgName, getEnv,
+        system
+        ) where
 
 import Cupid.Prelude( ExitCode(..), catchException, throw )
 

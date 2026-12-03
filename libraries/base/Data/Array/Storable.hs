@@ -20,20 +20,20 @@
 -----------------------------------------------------------------------------
 
 module Data.Array.Storable (
-    
+
     -- * Arrays of 'Storable' things.
     StorableArray, -- data StorableArray index element
                    --     -- index type must be in class Ix
                    --     -- element type must be in class Storable
-    
+
     -- * Overloaded mutable array interface
     -- | Module "Data.Array.MArray" provides the interface of storable arrays.
     -- They are instances of class 'MArray' (with the 'IO' monad).
     module Data.Array.MArray,
-    
+
     -- * Accessing the pointer to the array contents
     withStorableArray, -- :: StorableArray i e -> (Ptr e -> IO a) -> IO a
-    
+
     touchStorableArray, -- :: StorableArray i e -> IO ()
 
     unsafeForeignPtrToStorableArray

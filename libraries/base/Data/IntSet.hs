@@ -23,12 +23,12 @@
 -- size-balanced set implementation (see "Data.Set").
 --
 --    * Chris Okasaki and Andy Gill,  \"/Fast Mergeable Integer Maps/\",
---	Workshop on ML, September 1998, pages 77-86,
---	<http://www.cse.ogi.edu/~andy/pub/finite.htm>
+--      Workshop on ML, September 1998, pages 77-86,
+--      <http://www.cse.ogi.edu/~andy/pub/finite.htm>
 --
 --    * D.R. Morrison, \"/PATRICIA -- Practical Algorithm To Retrieve
---	Information Coded In Alphanumeric/\", Journal of the ACM, 15(4),
---	October 1968, pages 514-534.
+--      Information Coded In Alphanumeric/\", Journal of the ACM, 15(4),
+--      October 1968, pages 514-534.
 --
 -- Many operations have a worst-case complexity of /O(min(n,W))/.
 -- This means that the operation can become linear in the number of
@@ -50,18 +50,18 @@ module Data.IntSet  (
             , notMember
             , isSubsetOf
             , isProperSubsetOf
-            
+
             -- * Construction
             , empty
             , singleton
             , insert
             , delete
-            
+
             -- * Combine
             , union, unions
             , difference
             , intersection
-            
+
             -- * Filter
             , filter
             , partition
@@ -69,7 +69,7 @@ module Data.IntSet  (
             , splitMember
 
             -- * Map
-	    , map
+            , map
 
             -- * Fold
             , fold
@@ -79,17 +79,16 @@ module Data.IntSet  (
             , elems
             , toList
             , fromList
-            
+
             -- ** Ordered list
             , toAscList
             , fromAscList
             , fromDistinctAscList
-                        
+
             -- * Debugging
             , showTree
             , showTreeWith
             ) where
-
 
 import Prelude hiding (lookup,filter,foldr,foldl,null,map)
 import Data.Bits 
@@ -106,21 +105,7 @@ import Data.List (nub,sort)
 import qualified Data.List as List
 -}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Data.Word
-
 
 infixl 9 \\{-This comment teaches CPP correct behaviour -}
 
@@ -135,14 +120,7 @@ intFromNat w = fromIntegral w
 
 shiftRL :: Nat -> Int -> Nat
 
-
-
-
-
-
-
 shiftRL x i   = shiftR x i
-
 
 {--------------------------------------------------------------------
   Operators
@@ -168,23 +146,6 @@ instance Semigroup IntSet where
 instance Monoid IntSet where
     mempty  = empty
     mconcat = unions
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 {--------------------------------------------------------------------
   Query
@@ -212,7 +173,7 @@ member x t
         | otherwise     -> member x r
       Tip y -> (x==y)
       Nil   -> False
-    
+
 -- | /O(log n)/. Is the element not in the set?
 notMember :: Int -> IntSet -> Bool
 notMember k = not . member k
@@ -291,7 +252,6 @@ delete x t
         | otherwise     -> t
       Nil -> Nil
 
-
 {--------------------------------------------------------------------
   Union
 --------------------------------------------------------------------}
@@ -299,7 +259,6 @@ delete x t
 unions :: [IntSet] -> IntSet
 unions xs
   = foldlStrict union empty xs
-
 
 -- | /O(n+m)/. The union of two sets. 
 union :: IntSet -> IntSet -> IntSet
@@ -321,7 +280,6 @@ union (Tip x) t = insert x t
 union t (Tip x) = insertR x t  -- right bias
 union Nil t     = t
 union t Nil     = t
-
 
 {--------------------------------------------------------------------
   Difference
@@ -349,8 +307,6 @@ difference t1@(Tip x) t2
 difference Nil t     = Nil
 difference t (Tip x) = delete x t
 difference t Nil     = t
-
-
 
 {--------------------------------------------------------------------
   Intersection
@@ -380,8 +336,6 @@ intersection t (Tip x)
       Nothing -> Nil
 intersection Nil t = Nil
 intersection t Nil = Nil
-
-
 
 {--------------------------------------------------------------------
   Subset
@@ -431,7 +385,6 @@ isSubsetOf (Bin p m l r) t  = False
 isSubsetOf (Tip x) t        = member x t
 isSubsetOf Nil t            = True
 
-
 {--------------------------------------------------------------------
   Filter
 --------------------------------------------------------------------}
@@ -458,7 +411,6 @@ partition pred t
         | pred x    -> (t,Nil)
         | otherwise -> (Nil,t)
       Nil -> (Nil,Nil)
-
 
 -- | /O(log n)/. The expression (@'split' x set@) is a pair @(set1,set2)@
 -- where all elements in @set1@ are lower than @x@ and all elements in
@@ -558,7 +510,7 @@ foldr f z t
       Bin p m l r -> foldr f (foldr f z r) l
       Tip x       -> f x z
       Nil         -> z
-          
+
 {--------------------------------------------------------------------
   List variations 
 --------------------------------------------------------------------}
@@ -595,7 +547,6 @@ fromAscList xs
 fromDistinctAscList :: [Int] -> IntSet
 fromDistinctAscList xs
   = fromList xs
-
 
 {--------------------------------------------------------------------
   Eq 
@@ -649,78 +600,14 @@ showSet (x:xs)
 --------------------------------------------------------------------}
 instance Read IntSet where
 
-
-
-
-
-
-
-
   readsPrec p = readParen (p > 10) $ \ r -> do
     ("fromList",s) <- lex r
     (xs,t) <- reads s
     return (fromList xs,t)
 
-
 {--------------------------------------------------------------------
   Typeable
 --------------------------------------------------------------------}
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 intSetTc = mkTyCon "IntSet"; instance Typeable IntSet where { typeOf _ = mkTyConApp intSetTc [] }
 
@@ -732,7 +619,6 @@ intSetTc = mkTyCon "IntSet"; instance Typeable IntSet where { typeOf _ = mkTyCon
 showTree :: IntSet -> String
 showTree s
   = showTreeWith True False s
-
 
 {- | /O(n)/. The expression (@'showTreeWith' hang wide map@) shows
  the tree that implements the set. If @hang@ is
@@ -769,7 +655,7 @@ showsTreeHang wide bars t
       Tip x
           -> showsBars bars . showString " " . shows x . showString "\n" 
       Nil -> showsBars bars . showString "|\n" 
-      
+
 showBin p m
   = "*" -- ++ show (p,m)
 
@@ -786,7 +672,6 @@ showsBars bars
 node           = "+--"
 withBar bars   = "|  ":bars
 withEmpty bars = "   ":bars
-
 
 {--------------------------------------------------------------------
   Helpers
@@ -810,7 +695,6 @@ bin p m l Nil = l
 bin p m Nil r = r
 bin p m l r   = Bin p m l r
 
-  
 {--------------------------------------------------------------------
   Endian independent bit twiddling
 --------------------------------------------------------------------}
@@ -846,7 +730,7 @@ shorter m1 m2
 branchMask :: Prefix -> Prefix -> Mask
 branchMask p1 p2
   = intFromNat (highestBitMask (natFromInt p1 `xor` natFromInt p2))
-  
+
 {----------------------------------------------------------------------
   Finding the highest bit (mask) in a word [x] can be done efficiently in
   three ways:
@@ -899,7 +783,6 @@ highestBitMask x
          x -> case (x .|. shiftRL x 32) of   -- for 64 bit platforms
           x -> (x `xor` (shiftRL x 1))
 
-
 {--------------------------------------------------------------------
   Utilities 
 --------------------------------------------------------------------}
@@ -907,7 +790,6 @@ foldlStrict f z xs
   = case xs of
       []     -> z
       (x:xx) -> let z' = f z x in seq z' (foldlStrict f z' xx)
-
 
 {-
 {--------------------------------------------------------------------
@@ -932,7 +814,6 @@ qcheck prop
       , configEvery   = \n args -> let s = show n in s ++ [ '\b' | _ <- s ]
       }
 
-
 {--------------------------------------------------------------------
   Arbitrary, reasonably balanced trees
 --------------------------------------------------------------------}
@@ -940,7 +821,6 @@ instance Arbitrary IntSet where
   arbitrary = do{ xs <- arbitrary
                 ; return (fromList xs)
                 }
-
 
 {--------------------------------------------------------------------
   Single, Insert, Delete
@@ -952,7 +832,6 @@ prop_Single x
 prop_InsertDelete :: Int -> IntSet -> Property
 prop_InsertDelete k t
   = not (member k t) ==> delete k (insert k t) == t
-
 
 {--------------------------------------------------------------------
   Union

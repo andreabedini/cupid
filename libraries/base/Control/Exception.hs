@@ -34,65 +34,65 @@
 -----------------------------------------------------------------------------
 
 module Control.Exception (
-	-- * The Exception class
-	SomeException(..),
-	Exception(..),
-	-- ** Exceptions of the interpreter and the libraries
-	IOException,
-	ArithException(..),
-	ArrayException(..),
-	AssertionFailed(..),
-	SomeAsyncException(..),
-	AsyncException(..),
-	asyncExceptionToException, asyncExceptionFromException,
-	NonTermination(..),
-	BlockedIndefinitelyOnMVar(..),
-	Deadlock(..),
-	NoMethodError(..),
-	PatternMatchFail(..),
-	RecConError(..),
-	RecSelError(..),
-	RecUpdError(..),
-	ErrorCall(..),
-	TypeError(..),
-	-- * Throwing exceptions
-	throw,		-- :: Exception e => e -> a
-	throwIO,	-- :: Exception e => e -> IO a
-	ioError,	-- :: IOError -> IO a
-	-- * Catching exceptions
-	catch,		-- :: Exception e => IO a -> (e -> IO a) -> IO a
-	catches, Handler(..),
-	catchJust,
-	handle,
-	handleJust,
-	try,		-- :: Exception e => IO a -> IO (Either e a)
-	tryJust,
-	evaluate,	-- :: a -> IO a
-	mapException,
-	-- * Asynchronous exceptions
-	-- | Cupid's threads are not preemptive and cannot be interrupted by
-	-- another, so masking does nothing.
-	mask, mask_,
-	uninterruptibleMask, uninterruptibleMask_,
-	MaskingState(..), getMaskingState,
-	interruptible, allowInterrupt,
-	block, unblock,
-	-- * Assertions
-	assert,		-- :: Bool -> a -> a
-	-- * Utilities
-	bracket,	-- :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
-	bracket_,	-- :: IO a -> IO b -> IO c -> IO c
-	bracketOnError,
-	finally,	-- :: IO a -> IO b -> IO a
-	onException,	-- :: IO a -> IO b -> IO a
-	-- * The exceptions of the 2006 library
-	throwDyn, catchDyn
+        -- * The Exception class
+        SomeException(..),
+        Exception(..),
+        -- ** Exceptions of the interpreter and the libraries
+        IOException,
+        ArithException(..),
+        ArrayException(..),
+        AssertionFailed(..),
+        SomeAsyncException(..),
+        AsyncException(..),
+        asyncExceptionToException, asyncExceptionFromException,
+        NonTermination(..),
+        BlockedIndefinitelyOnMVar(..),
+        Deadlock(..),
+        NoMethodError(..),
+        PatternMatchFail(..),
+        RecConError(..),
+        RecSelError(..),
+        RecUpdError(..),
+        ErrorCall(..),
+        TypeError(..),
+        -- * Throwing exceptions
+        throw,          -- :: Exception e => e -> a
+        throwIO,        -- :: Exception e => e -> IO a
+        ioError,        -- :: IOError -> IO a
+        -- * Catching exceptions
+        catch,          -- :: Exception e => IO a -> (e -> IO a) -> IO a
+        catches, Handler(..),
+        catchJust,
+        handle,
+        handleJust,
+        try,            -- :: Exception e => IO a -> IO (Either e a)
+        tryJust,
+        evaluate,       -- :: a -> IO a
+        mapException,
+        -- * Asynchronous exceptions
+        -- | Cupid's threads are not preemptive and cannot be interrupted by
+        -- another, so masking does nothing.
+        mask, mask_,
+        uninterruptibleMask, uninterruptibleMask_,
+        MaskingState(..), getMaskingState,
+        interruptible, allowInterrupt,
+        block, unblock,
+        -- * Assertions
+        assert,         -- :: Bool -> a -> a
+        -- * Utilities
+        bracket,        -- :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
+        bracket_,       -- :: IO a -> IO b -> IO c -> IO c
+        bracketOnError,
+        finally,        -- :: IO a -> IO b -> IO a
+        onException,    -- :: IO a -> IO b -> IO a
+        -- * The exceptions of the 2006 library
+        throwDyn, catchDyn
   ) where
 
 import Prelude
 import qualified Cupid.Prelude as Old
 import Cupid.Prelude (IOException, ArithException(..), ArrayException(..),
-	AsyncException(..), ExitCode(..), Dynamic)
+        AsyncException(..), ExitCode(..), Dynamic)
 import qualified Cupid.Exception as Old (catchException, evaluate)
 import Data.Dynamic (toDyn, fromDynamic)
 import Data.Typeable (Typeable, cast)
@@ -105,25 +105,25 @@ import System.IO.Unsafe (unsafePerformIO)
 data SomeException = forall e . Exception e => SomeException e
 
 instance Show SomeException where
-	showsPrec p (SomeException e) = showsPrec p e
+        showsPrec p (SomeException e) = showsPrec p e
 
 -- | The class of types that can be thrown and caught.  An empty instance
 -- makes a type an exception at the top of the hierarchy; 'toException'
 -- and 'fromException' can be defined to put it lower.
 class (Typeable e, Show e) => Exception e where
-	toException   :: e -> SomeException
-	fromException :: SomeException -> Maybe e
-	-- | The message for an exception that nothing catches.
-	displayException :: e -> String
+        toException   :: e -> SomeException
+        fromException :: SomeException -> Maybe e
+        -- | The message for an exception that nothing catches.
+        displayException :: e -> String
 
-	toException = SomeException
-	fromException (SomeException e) = cast e
-	displayException = show
+        toException = SomeException
+        fromException (SomeException e) = cast e
+        displayException = show
 
 instance Exception SomeException where
-	toException se = se
-	fromException = Just
-	displayException (SomeException e) = displayException e
+        toException se = se
+        fromException = Just
+        displayException (SomeException e) = displayException e
 
 -- ---------------------------------------------------------------------------
 -- The exceptions of the interpreter and the libraries
@@ -132,7 +132,7 @@ instance Exception SomeException where
 -- exception reads as an uncaught one is reported.
 showTagged :: String -> String -> ShowS
 showTagged tag msg =
-	showString tag . (if null msg then id else showString ": " . showString msg)
+        showString tag . (if null msg then id else showString ": " . showString msg)
 
 instance Exception IOException
 instance Exception ArithException
@@ -143,7 +143,7 @@ instance Exception ExitCode
 newtype AssertionFailed = AssertionFailed String
 
 instance Show AssertionFailed where
-	showsPrec _ (AssertionFailed err) = showTagged "assertion failed" err
+        showsPrec _ (AssertionFailed err) = showTagged "assertion failed" err
 
 instance Exception AssertionFailed
 
@@ -151,7 +151,7 @@ instance Exception AssertionFailed
 data SomeAsyncException = forall e . Exception e => SomeAsyncException e
 
 instance Show SomeAsyncException where
-	showsPrec p (SomeAsyncException e) = showsPrec p e
+        showsPrec p (SomeAsyncException e) = showsPrec p e
 
 instance Exception SomeAsyncException
 
@@ -162,18 +162,18 @@ asyncExceptionToException = toException . SomeAsyncException
 -- | 'fromException' for an asynchronous exception.
 asyncExceptionFromException :: Exception e => SomeException -> Maybe e
 asyncExceptionFromException x = do
-	SomeAsyncException a <- fromException x
-	cast a
+        SomeAsyncException a <- fromException x
+        cast a
 
 instance Exception AsyncException where
-	toException = asyncExceptionToException
-	fromException = asyncExceptionFromException
+        toException = asyncExceptionToException
+        fromException = asyncExceptionFromException
 
 -- | An expression that the interpreter found to loop.
 data NonTermination = NonTermination
 
 instance Show NonTermination where
-	showsPrec _ NonTermination = showString "<<loop>>"
+        showsPrec _ NonTermination = showString "<<loop>>"
 
 instance Exception NonTermination
 
@@ -181,8 +181,8 @@ instance Exception NonTermination
 data BlockedIndefinitelyOnMVar = BlockedIndefinitelyOnMVar
 
 instance Show BlockedIndefinitelyOnMVar where
-	showsPrec _ BlockedIndefinitelyOnMVar =
-		showString "thread blocked indefinitely in an MVar operation"
+        showsPrec _ BlockedIndefinitelyOnMVar =
+                showString "thread blocked indefinitely in an MVar operation"
 
 instance Exception BlockedIndefinitelyOnMVar
 
@@ -190,7 +190,7 @@ instance Exception BlockedIndefinitelyOnMVar
 data Deadlock = Deadlock
 
 instance Show Deadlock where
-	showsPrec _ Deadlock = showString "<<deadlock>>"
+        showsPrec _ Deadlock = showString "<<deadlock>>"
 
 instance Exception Deadlock
 
@@ -198,7 +198,7 @@ instance Exception Deadlock
 newtype NoMethodError = NoMethodError String
 
 instance Show NoMethodError where
-	showsPrec _ (NoMethodError err) = showTagged "undefined member" err
+        showsPrec _ (NoMethodError err) = showTagged "undefined member" err
 
 instance Exception NoMethodError
 
@@ -206,7 +206,7 @@ instance Exception NoMethodError
 newtype PatternMatchFail = PatternMatchFail String
 
 instance Show PatternMatchFail where
-	showsPrec _ (PatternMatchFail err) = showTagged "pattern match failure" err
+        showsPrec _ (PatternMatchFail err) = showTagged "pattern match failure" err
 
 instance Exception PatternMatchFail
 
@@ -214,7 +214,7 @@ instance Exception PatternMatchFail
 newtype RecConError = RecConError String
 
 instance Show RecConError where
-	showsPrec _ (RecConError err) = showTagged "undefined field" err
+        showsPrec _ (RecConError err) = showTagged "undefined field" err
 
 instance Exception RecConError
 
@@ -222,7 +222,7 @@ instance Exception RecConError
 newtype RecSelError = RecSelError String
 
 instance Show RecSelError where
-	showsPrec _ (RecSelError err) = showTagged "select of missing field" err
+        showsPrec _ (RecSelError err) = showTagged "select of missing field" err
 
 instance Exception RecSelError
 
@@ -230,16 +230,16 @@ instance Exception RecSelError
 newtype RecUpdError = RecUpdError String
 
 instance Show RecUpdError where
-	showsPrec _ (RecUpdError err) = showTagged "update of missing field" err
+        showsPrec _ (RecUpdError err) = showTagged "update of missing field" err
 
 instance Exception RecUpdError
 
 -- | Raised by 'error'.
 newtype ErrorCall = ErrorCall String
-	deriving (Eq, Ord)
+        deriving (Eq, Ord)
 
 instance Show ErrorCall where
-	showsPrec _ (ErrorCall err) = showString err
+        showsPrec _ (ErrorCall err) = showString err
 
 instance Exception ErrorCall
 
@@ -248,7 +248,7 @@ instance Exception ErrorCall
 newtype TypeError = TypeError String
 
 instance Show TypeError where
-	showsPrec _ (TypeError err) = showString err
+        showsPrec _ (TypeError err) = showString err
 
 instance Exception TypeError
 
@@ -256,7 +256,7 @@ instance Exception TypeError
 newtype DynException = DynException Dynamic
 
 instance Show DynException where
-	showsPrec _ _ = showString "unknown exception"
+        showsPrec _ _ = showString "unknown exception"
 
 instance Exception DynException
 
@@ -268,48 +268,48 @@ instance Exception DynException
 -- them, and any other in UserException.
 toOld :: SomeException -> Old.Exception
 toOld se
-	| Just (ErrorCall s) <- fromException se         = Old.ErrorCall s
-	| Just e <- fromException se                      = Old.IOException e
-	| Just e <- fromException se                      = Old.ArithException e
-	| Just e <- fromException se                      = Old.ArrayException e
-	| Just e <- fromException se                      = Old.AsyncException e
-	| Just c <- fromException se                      = Old.ExitException c
-	| Just (AssertionFailed s) <- fromException se   = Old.AssertionFailed s
-	| Just (PatternMatchFail s) <- fromException se  = Old.PatternMatchFail s
-	| Just (NoMethodError s) <- fromException se     = Old.NoMethodError s
-	| Just (RecConError s) <- fromException se       = Old.RecConError s
-	| Just (RecSelError s) <- fromException se       = Old.RecSelError s
-	| Just (RecUpdError s) <- fromException se       = Old.RecUpdError s
-	| Just NonTermination <- fromException se        = Old.NonTermination
-	| Just Deadlock <- fromException se              = Old.Deadlock
-	| Just BlockedIndefinitelyOnMVar <- fromException se = Old.BlockedOnDeadMVar
-	| Just (DynException d) <- fromException se      = Old.DynException d
-	| otherwise = Old.UserException (displaySome se) (toDyn se)
+        | Just (ErrorCall s) <- fromException se         = Old.ErrorCall s
+        | Just e <- fromException se                      = Old.IOException e
+        | Just e <- fromException se                      = Old.ArithException e
+        | Just e <- fromException se                      = Old.ArrayException e
+        | Just e <- fromException se                      = Old.AsyncException e
+        | Just c <- fromException se                      = Old.ExitException c
+        | Just (AssertionFailed s) <- fromException se   = Old.AssertionFailed s
+        | Just (PatternMatchFail s) <- fromException se  = Old.PatternMatchFail s
+        | Just (NoMethodError s) <- fromException se     = Old.NoMethodError s
+        | Just (RecConError s) <- fromException se       = Old.RecConError s
+        | Just (RecSelError s) <- fromException se       = Old.RecSelError s
+        | Just (RecUpdError s) <- fromException se       = Old.RecUpdError s
+        | Just NonTermination <- fromException se        = Old.NonTermination
+        | Just Deadlock <- fromException se              = Old.Deadlock
+        | Just BlockedIndefinitelyOnMVar <- fromException se = Old.BlockedOnDeadMVar
+        | Just (DynException d) <- fromException se      = Old.DynException d
+        | otherwise = Old.UserException (displaySome se) (toDyn se)
   where
-	displaySome (SomeException e) = displayException e
+        displaySome (SomeException e) = displayException e
 
 -- What 'catch' is given, the inverse of toOld.
 fromOld :: Old.Exception -> SomeException
 fromOld ex = case ex of
-	Old.ArithException e    -> toException e
-	Old.ArrayException e    -> toException e
-	Old.AssertionFailed s   -> toException (AssertionFailed s)
-	Old.AsyncException e    -> toException e
-	Old.BlockedOnDeadMVar   -> toException BlockedIndefinitelyOnMVar
-	Old.Deadlock            -> toException Deadlock
-	Old.DynException d      -> toException (DynException d)
-	Old.ErrorCall s         -> toException (ErrorCall s)
-	Old.ExitException c     -> toException c
-	Old.IOException e       -> toException e
-	Old.NoMethodError s     -> toException (NoMethodError s)
-	Old.NonTermination      -> toException NonTermination
-	Old.PatternMatchFail s  -> toException (PatternMatchFail s)
-	Old.RecConError s       -> toException (RecConError s)
-	Old.RecSelError s       -> toException (RecSelError s)
-	Old.RecUpdError s       -> toException (RecUpdError s)
-	Old.UserException s d   -> case fromDynamic d of
-		Just se -> se
-		Nothing -> toException (ErrorCall s)
+        Old.ArithException e    -> toException e
+        Old.ArrayException e    -> toException e
+        Old.AssertionFailed s   -> toException (AssertionFailed s)
+        Old.AsyncException e    -> toException e
+        Old.BlockedOnDeadMVar   -> toException BlockedIndefinitelyOnMVar
+        Old.Deadlock            -> toException Deadlock
+        Old.DynException d      -> toException (DynException d)
+        Old.ErrorCall s         -> toException (ErrorCall s)
+        Old.ExitException c     -> toException c
+        Old.IOException e       -> toException e
+        Old.NoMethodError s     -> toException (NoMethodError s)
+        Old.NonTermination      -> toException NonTermination
+        Old.PatternMatchFail s  -> toException (PatternMatchFail s)
+        Old.RecConError s       -> toException (RecConError s)
+        Old.RecSelError s       -> toException (RecSelError s)
+        Old.RecUpdError s       -> toException (RecUpdError s)
+        Old.UserException s d   -> case fromDynamic d of
+                Just se -> se
+                Nothing -> toException (ErrorCall s)
 
 -- ---------------------------------------------------------------------------
 -- Throwing exceptions
@@ -330,32 +330,32 @@ throwIO e = Old.IO (\_ -> throw e)
 -- handler; one of any other type passes through.
 catch :: Exception e => IO a -> (e -> IO a) -> IO a
 catch act h = Old.catchException act $ \old ->
-	case fromException (fromOld old) of
-		Just e  -> h e
-		Nothing -> Old.throw old
+        case fromException (fromOld old) of
+                Just e  -> h e
+                Nothing -> Old.throw old
 
 -- | A handler for 'catches'.
 data Handler a = forall e . Exception e => Handler (e -> IO a)
 
 instance Functor Handler where
-	fmap f (Handler h) = Handler (fmap f . h)
+        fmap f (Handler h) = Handler (fmap f . h)
 
 -- | Catch with the first of several handlers whose type the exception has.
 catches :: IO a -> [Handler a] -> IO a
 catches act handlers = Old.catchException act $ \old ->
-	let se = fromOld old
-	    try1 (Handler h) rest = case fromException se of
-		Just e  -> h e
-		Nothing -> rest
-	in foldr try1 (Old.throw old) handlers
+        let se = fromOld old
+            try1 (Handler h) rest = case fromException se of
+                Just e  -> h e
+                Nothing -> rest
+        in foldr try1 (Old.throw old) handlers
 
 -- | 'catch' with a predicate that selects the exceptions to handle.
 catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
 catchJust p act handler = catch act handler'
   where
-	handler' e = case p e of
-		Nothing -> throwIO e
-		Just b  -> handler b
+        handler' e = case p e of
+                Nothing -> throwIO e
+                Just b  -> handler b
 
 -- | 'catch' with its arguments flipped.
 handle :: Exception e => (e -> IO a) -> IO a -> IO a
@@ -372,12 +372,12 @@ try act = catch (act >>= \v -> return (Right v)) (\e -> return (Left e))
 -- | 'try' with a predicate that selects the exceptions to return.
 tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
 tryJust p act = do
-	r <- try act
-	case r of
-		Right v -> return (Right v)
-		Left e  -> case p e of
-			Nothing -> throwIO e
-			Just b  -> return (Left b)
+        r <- try act
+        case r of
+                Right v -> return (Right v)
+                Left e  -> case p e of
+                        Nothing -> throwIO e
+                        Just b  -> return (Left b)
 
 -- | Evaluate a value to weak head normal form, raising any exception
 -- then, in the 'IO' monad.
@@ -393,7 +393,7 @@ mapException f v = unsafePerformIO (catch (evaluate v) (\x -> throwIO (f x)))
 
 -- | Whether asynchronous exceptions can interrupt the current thread.
 data MaskingState = Unmasked | MaskedInterruptible | MaskedUninterruptible
-	deriving (Eq, Show)
+        deriving (Eq, Show)
 
 -- | Run an action with asynchronous exceptions masked, passing it a
 -- function that unmasks them again.  Nothing can interrupt one of
@@ -437,17 +437,17 @@ assert _ x = x
 -- | Acquire a resource, use it, and release it however the use ends.
 bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
 bracket before after thing = mask $ \restore -> do
-	a <- before
-	r <- restore (thing a) `onException` after a
-	_ <- after a
-	return r
+        a <- before
+        r <- restore (thing a) `onException` after a
+        _ <- after a
+        return r
 
 -- | Run an action, and then the other however the first ends.
 finally :: IO a -> IO b -> IO a
 a `finally` sequel = mask $ \restore -> do
-	r <- restore a `onException` sequel
-	_ <- sequel
-	return r
+        r <- restore a `onException` sequel
+        _ <- sequel
+        return r
 
 -- | 'bracket' with the resource unused.
 bracket_ :: IO a -> IO b -> IO c -> IO c
@@ -456,14 +456,14 @@ bracket_ before after thing = bracket before (const after) (const thing)
 -- | 'bracket' that releases the resource only if the use throws.
 bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
 bracketOnError before after thing = mask $ \restore -> do
-	a <- before
-	restore (thing a) `onException` after a
+        a <- before
+        restore (thing a) `onException` after a
 
 -- | Run the second action if the first throws, and throw again.
 onException :: IO a -> IO b -> IO a
 onException io what = Old.catchException io $ \old -> do
-	_ <- what
-	Old.throw old
+        _ <- what
+        Old.throw old
 
 -- ---------------------------------------------------------------------------
 -- The exceptions of the 2006 library
@@ -476,7 +476,7 @@ throwDyn e = Old.throw (Old.DynException (toDyn e))
 catchDyn :: Typeable e => IO a -> (e -> IO a) -> IO a
 catchDyn m k = Old.catchException m h
   where
-	h ex@(Old.DynException dyn) = case fromDynamic dyn of
-		Just e  -> k e
-		Nothing -> Old.throw ex
-	h ex = Old.throw ex
+        h ex@(Old.DynException dyn) = case fromDynamic dyn of
+                Just e  -> k e
+                Nothing -> Old.throw ex
+        h ex = Old.throw ex

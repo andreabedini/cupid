@@ -16,82 +16,24 @@
 
 module Control.Monad.ST
   (
-	-- * The 'ST' Monad
-	ST,		-- abstract, instance of Functor, Monad, Typeable.
-	runST,		-- :: (forall s. ST s a) -> a
-	fixST,		-- :: (a -> ST s a) -> ST s a
+        -- * The 'ST' Monad
+        ST,             -- abstract, instance of Functor, Monad, Typeable.
+        runST,          -- :: (forall s. ST s a) -> a
+        fixST,          -- :: (a -> ST s a) -> ST s a
 
-	-- * Converting 'ST' to 'IO'
-	RealWorld,		-- abstract
-	stToIO,			-- :: ST RealWorld a -> IO a
+        -- * Converting 'ST' to 'IO'
+        RealWorld,              -- abstract
+        stToIO,                 -- :: ST RealWorld a -> IO a
 
-	-- * Unsafe operations
-	unsafeInterleaveST,  	-- :: ST s a -> ST s a
-	unsafeIOToST,		-- :: IO a -> ST s a
-	unsafeSTToIO		-- :: ST s a -> IO a
+        -- * Unsafe operations
+        unsafeInterleaveST,     -- :: ST s a -> ST s a
+        unsafeIOToST,           -- :: IO a -> ST s a
+        unsafeSTToIO            -- :: ST s a -> IO a
       ) where
 
 import Prelude
 
 import Control.Monad.Fix
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 import Data.Typeable
 import Cupid.ST
@@ -107,13 +49,6 @@ unsafeInterleaveST :: ST s a -> ST s a
 unsafeInterleaveST =
     LazyST.lazyToStrictST . LazyST.unsafeInterleaveST . LazyST.strictToLazyST
 
-
-
-
-
-
-
-
 instance MonadFix (ST s) where
-	mfix = fixST
+        mfix = fixST
 

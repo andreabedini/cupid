@@ -42,5 +42,5 @@ instance FunctorM Maybe where
 
 instance Ix i => FunctorM (Array i) where
     fmapM f a = do 
-	a' <- sequence [ f e >>= return . (,) i | (i,e) <- assocs a]
-	return (array (bounds a) a')
+        a' <- sequence [ f e >>= return . (,) i | (i,e) <- assocs a]
+        return (array (bounds a) a')

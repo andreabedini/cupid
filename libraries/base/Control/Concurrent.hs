@@ -14,104 +14,60 @@
 -----------------------------------------------------------------------------
 
 module Control.Concurrent (
-	-- * Concurrent Haskell
+        -- * Concurrent Haskell
 
-	-- $conc_intro
+        -- $conc_intro
 
-	-- * Basic concurrency operations
+        -- * Basic concurrency operations
 
         ThreadId,
 
+        forkIO,
 
+        -- * Scheduling
 
+        -- $conc_scheduling     
+        yield,                  -- :: IO ()
 
-	forkIO,
+        -- ** Blocking
 
+        -- $blocking
 
+        -- * Communication abstractions
 
+        module Control.Concurrent.MVar,
+        module Control.Concurrent.Chan,
+        module Control.Concurrent.QSem,
+        module Control.Concurrent.QSemN,
+        module Control.Concurrent.SampleVar,
 
+        -- * Merging of streams
 
-	-- * Scheduling
+        -- $merge
 
-	-- $conc_scheduling	
-	yield,         		-- :: IO ()
+        -- * GHC's implementation of concurrency
 
-	-- ** Blocking
-	
-	-- $blocking
+        -- |This section describes features specific to GHC's
+        -- implementation of Concurrent Haskell.
 
+        -- ** Haskell threads and Operating System threads
 
+        -- $osthreads
 
+        -- ** Terminating the program
 
+        -- $termination
 
+        -- ** Pre-emption
 
-
-
-	-- * Communication abstractions
-
-	module Control.Concurrent.MVar,
-	module Control.Concurrent.Chan,
-	module Control.Concurrent.QSem,
-	module Control.Concurrent.QSemN,
-	module Control.Concurrent.SampleVar,
-
-	-- * Merging of streams
-
-
-
-
-	-- $merge
-
-
-
-
-
-
-
-
-
-
-
-	-- * GHC's implementation of concurrency
-
-	-- |This section describes features specific to GHC's
-	-- implementation of Concurrent Haskell.
-	
-	-- ** Haskell threads and Operating System threads
-
-	-- $osthreads
-
-	-- ** Terminating the program
-
-	-- $termination
-
-	-- ** Pre-emption
-
-	-- $preemption
+        -- $preemption
     ) where
 
 import Prelude
 
 import Control.Exception as Exception
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Cupid.ConcBase
-
 
 import Control.Concurrent.MVar
 import Control.Concurrent.Chan
@@ -119,9 +75,7 @@ import Control.Concurrent.QSem
 import Control.Concurrent.QSemN
 import Control.Concurrent.SampleVar
 
-
 type ThreadId = ()
-
 
 {- $conc_intro
 
@@ -154,7 +108,6 @@ In GHC, threads may also communicate via exceptions.
     primitives defined in this module.  This means that programs such
     as:
 
-
 >   main = forkIO (write 'a') >> write 'b'
 >     where write c = putChar c >> write c
 
@@ -172,234 +125,6 @@ supports it).  GHC's I\/O system uses non-blocking I\/O internally to
 implement thread-friendly I\/O, so calling standard Haskell I\/O
 functions blocks only the thread making the call.
 -}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- More docs
@@ -483,20 +208,20 @@ functions blocks only the thread making the call.
 >      case cs of
 >        []   -> return ()
 >        m:ms -> do
->    	    putMVar children ms
->    	    takeMVar m
->    	    waitForChildren
+>           putMVar children ms
+>           takeMVar m
+>           waitForChildren
 >    
 >    forkChild :: IO () -> IO ()
 >    forkChild io = do
->    	 mvar <- newEmptyMVar
->    	 childs <- takeMVar children
->    	 putMVar children (mvar:childs)
->    	 forkIO (io `finally` putMVar mvar ())
+>        mvar <- newEmptyMVar
+>        childs <- takeMVar children
+>        putMVar children (mvar:childs)
+>        forkIO (io `finally` putMVar mvar ())
 >
 >     main =
->     	later waitForChildren $
->     	...
+>       later waitForChildren $
+>       ...
 
       The main thread principle also applies to calls to Haskell from
       outside, using @foreign export@.  When the @foreign export@ed

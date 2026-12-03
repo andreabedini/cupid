@@ -19,12 +19,12 @@
 -- trees of /bounded balance/) as described by:
 --
 --    * Stephen Adams, \"/Efficient sets: a balancing act/\",
---	Journal of Functional Programming 3(4):553-562, October 1993,
---	<http://www.swiss.ai.mit.edu/~adams/BB>.
+--      Journal of Functional Programming 3(4):553-562, October 1993,
+--      <http://www.swiss.ai.mit.edu/~adams/BB>.
 --
 --    * J. Nievergelt and E.M. Reingold,
---	\"/Binary search trees of bounded balance/\",
---	SIAM journal of computing 2(1), March 1973.
+--      \"/Binary search trees of bounded balance/\",
+--      SIAM journal of computing 2(1), March 1973.
 --
 -- Note that the implementation is /left-biased/ -- the elements of a
 -- first argument are always preferred to the second, for example in
@@ -47,18 +47,18 @@ module Data.Set  (
             , notMember
             , isSubsetOf
             , isProperSubsetOf
-            
+
             -- * Construction
             , empty
             , singleton
             , insert
             , delete
-            
+
             -- * Combine
             , union, unions
             , difference
             , intersection
-            
+
             -- * Filter
             , filter
             , partition
@@ -66,8 +66,8 @@ module Data.Set  (
             , splitMember
 
             -- * Map
-	    , map
-	    , mapMonotonic
+            , map
+            , mapMonotonic
 
             -- * Fold
             , fold
@@ -88,12 +88,12 @@ module Data.Set  (
             , elems
             , toList
             , fromList
-            
+
             -- ** Ordered list
             , toAscList
             , fromAscList
             , fromDistinctAscList
-                        
+
             -- * Debugging
             , showTree
             , showTreeWith
@@ -112,12 +112,6 @@ import QuickCheck
 import Data.List (nub,sort)
 import qualified Data.List as List
 -}
-
-
-
-
-
-
 
 {--------------------------------------------------------------------
   Operators
@@ -147,24 +141,6 @@ instance Ord a => Monoid (Set a) where
 instance Foldable Set where
     foldMap f Tip = mempty
     foldMap f (Bin _s k l r) = foldMap f l `mappend` f k `mappend` foldMap f r
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 {--------------------------------------------------------------------
   Query
@@ -227,7 +203,6 @@ insert x t
                GT -> balance y l (insert x r)
                EQ -> Bin sz x l r
 
-
 -- | /O(log n)/. Delete an element from a set.
 delete :: Ord a => a -> Set a -> Set a
 delete x t
@@ -247,7 +222,6 @@ isProperSubsetOf :: Ord a => Set a -> Set a -> Bool
 isProperSubsetOf s1 s2
     = (size s1 < size s2) && (isSubsetOf s1 s2)
 
-
 -- | /O(n+m)/. Is this a subset?
 -- @(s1 `isSubsetOf` s2)@ tells whether @s1@ is a subset of @s2@.
 isSubsetOf :: Ord a => Set a -> Set a -> Bool
@@ -260,7 +234,6 @@ isSubsetOfX (Bin _ x l r) t
   = found && isSubsetOfX l lt && isSubsetOfX r gt
   where
     (lt,found,gt) = splitMember x t
-
 
 {--------------------------------------------------------------------
   Minimal, Maximal
@@ -289,7 +262,6 @@ deleteMax (Bin _ x l Tip) = l
 deleteMax (Bin _ x l r)   = balance x l (deleteMax r)
 deleteMax Tip             = Tip
 
-
 {--------------------------------------------------------------------
   Union. 
 --------------------------------------------------------------------}
@@ -297,7 +269,6 @@ deleteMax Tip             = Tip
 unions :: Ord a => [Set a] -> Set a
 unions ts
   = foldlStrict union empty ts
-
 
 -- | /O(n+m)/. The union of two sets, preferring the first set when
 -- equal elements are encountered.
@@ -410,7 +381,6 @@ mapMonotonic f Tip = Tip
 mapMonotonic f (Bin sz x l r) =
     Bin sz (f x) (mapMonotonic f l) (mapMonotonic f r)
 
-
 {--------------------------------------------------------------------
   Fold
 --------------------------------------------------------------------}
@@ -445,7 +415,6 @@ toAscList :: Set a -> [a]
 toAscList t   
   = foldr (:) [] t
 
-
 -- | /O(n*log n)/. Create a set from a list of elements.
 fromList :: Ord a => [a] -> Set a 
 fromList xs 
@@ -455,7 +424,7 @@ fromList xs
 
 {--------------------------------------------------------------------
   Building trees from ascending/descending lists can be done in linear time.
-  
+
   Note that if [xs] is ascending that: 
     fromAscList xs == fromList xs
 --------------------------------------------------------------------}
@@ -476,7 +445,6 @@ fromAscList xs
   combineEq' z (x:xs)
     | z==x      = combineEq' z xs
     | otherwise = z:combineEq' x xs
-
 
 -- | /O(n)/. Build a set from an ascending list of distinct elements in linear time.
 -- /The precondition (input list is strictly ascending) is not checked./
@@ -534,78 +502,14 @@ showSet (x:xs)
 --------------------------------------------------------------------}
 instance (Read a, Ord a) => Read (Set a) where
 
-
-
-
-
-
-
-
   readsPrec p = readParen (p > 10) $ \ r -> do
     ("fromList",s) <- lex r
     (xs,t) <- reads s
     return (fromList xs,t)
 
-
 {--------------------------------------------------------------------
   Typeable/Data
 --------------------------------------------------------------------}
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 setTc = mkTyCon "Set"; instance Typeable1 Set where { typeOf1 _ = mkTyConApp setTc [] }; instance Typeable a => Typeable (Set a) where { typeOf = typeOfDefault }
 
@@ -639,7 +543,7 @@ trim cmplo cmphi t@(Bin sx x l r)
               GT -> t
               le -> trim cmplo cmphi l
       ge -> trim cmplo cmphi r
-              
+
 trimMemberLo :: Ord a => a -> (a -> Ordering) -> Set a -> (Bool, Set a)
 trimMemberLo lo cmphi Tip = (False,Tip)
 trimMemberLo lo cmphi t@(Bin sx x l r)
@@ -649,7 +553,6 @@ trimMemberLo lo cmphi t@(Bin sx x l r)
               le -> trimMemberLo lo cmphi l
       GT -> trimMemberLo lo cmphi r
       EQ -> (True,trim (compare lo) cmphi r)
-
 
 {--------------------------------------------------------------------
   [filterGt x t] filter all values >[x] from tree [t]
@@ -662,7 +565,7 @@ filterGt cmp (Bin sx x l r)
       LT -> join x (filterGt cmp l) r
       GT -> filterGt cmp r
       EQ -> r
-      
+
 filterLt :: (a -> Ordering) -> Set a -> Set a
 filterLt cmp Tip = Tip
 filterLt cmp (Bin sx x l r)
@@ -670,7 +573,6 @@ filterLt cmp (Bin sx x l r)
       LT -> filterLt cmp l
       GT -> join x l (filterLt cmp r)
       EQ -> l
-
 
 {--------------------------------------------------------------------
   Split
@@ -706,7 +608,7 @@ splitLookup x (Bin sy y l r)
   Utility functions that maintain the balance properties of the tree.
   All constructors assume that all values in [l] < [x] and all values
   in [r] > [x], and that [l] and [r] are valid trees.
-  
+
   In order of sophistication:
     [Bin sz x l r]    The type constructor.
     [bin x l r]       Maintains the correct size, assumes that both [l]
@@ -742,7 +644,6 @@ join x l@(Bin sizeL y ly ry) r@(Bin sizeR z lz rz)
   | delta*sizeR <= sizeL  = balance y ly (join x ry r)
   | otherwise             = bin x l r
 
-
 -- insertMin and insertMax don't perform potentially expensive comparisons.
 insertMax,insertMin :: a -> Set a -> Set a 
 insertMax x t
@@ -750,13 +651,13 @@ insertMax x t
       Tip -> singleton x
       Bin sz y l r
           -> balance y l (insertMax x r)
-             
+
 insertMin x t
   = case t of
       Tip -> singleton x
       Bin sz y l r
           -> balance y (insertMin x l) r
-             
+
 {--------------------------------------------------------------------
   [merge l r]: merges two trees.
 --------------------------------------------------------------------}
@@ -778,7 +679,6 @@ glue l Tip = l
 glue l r   
   | size l > size r = let (m,l') = deleteFindMax l in balance m l' r
   | otherwise       = let (m,r') = deleteFindMin r in balance m l r'
-
 
 -- | /O(log n)/. Delete and find the minimal element.
 -- 
@@ -815,8 +715,6 @@ maxView x = return (swap $ deleteFindMax x)
 
 swap (a,b) = (b,a)
 
-
-
 {--------------------------------------------------------------------
   [balance x l r] balances two trees with value x.
   The sizes of the trees should balance after decreasing the
@@ -838,14 +736,14 @@ swap (a,b) = (b,a)
   Note that:
   - [delta] should be larger than 4.646 with a [ratio] of 2.
   - [delta] should be larger than 3.745 with a [ratio] of 1.534.
-  
+
   - A lower [delta] leads to a more 'perfectly' balanced tree.
   - A higher [delta] performs less rebalancing.
 
   - Balancing is automatic for random data and a balancing
     scheme is only necessary to avoid pathological worst cases.
     Almost any choice will do in practice
-    
+
   - Allthough it seems that a rather large [delta] may perform better 
     than smaller one, measurements have shown that the smallest [delta]
     of 4 is actually the fastest on a wide range of operations. It
@@ -893,14 +791,12 @@ singleR x1 (Bin _ x2 t1 t2) t3  = bin x2 t1 (bin x1 t2 t3)
 doubleL x1 t1 (Bin _ x2 (Bin _ x3 t2 t3) t4) = bin x3 (bin x1 t1 t2) (bin x2 t3 t4)
 doubleR x1 (Bin _ x2 t1 (Bin _ x3 t2 t3)) t4 = bin x3 (bin x2 t1 t2) (bin x1 t3 t4)
 
-
 {--------------------------------------------------------------------
   The bin constructor maintains the size of the tree
 --------------------------------------------------------------------}
 bin :: a -> Set a -> Set a -> Set a
 bin x l r
   = Bin (size l + size r + 1) x l r
-
 
 {--------------------------------------------------------------------
   Utilities
@@ -910,7 +806,6 @@ foldlStrict f z xs
       []     -> z
       (x:xx) -> let z' = f z x in seq z' (foldlStrict f z' xx)
 
-
 {--------------------------------------------------------------------
   Debugging
 --------------------------------------------------------------------}
@@ -919,7 +814,6 @@ foldlStrict f z xs
 showTree :: Show a => Set a -> String
 showTree s
   = showTreeWith True False s
-
 
 {- | /O(n)/. The expression (@showTreeWith hang wide map@) shows
  the tree that implements the set. If @hang@ is
@@ -987,7 +881,6 @@ showsTreeHang wide bars t
              showWide wide bars .
              showsTreeHang wide (withEmpty bars) r
 
-
 showWide wide bars 
   | wide      = showString (concat (reverse bars)) . showString "|\n" 
   | otherwise = id
@@ -1025,7 +918,6 @@ balanced t
       Bin sz x l r  -> (size l + size r <= 1 || (size l <= delta*size r && size r <= delta*size l)) &&
                        balanced l && balanced r
 
-
 validsize t
   = (realsize t == Just (size t))
   where
@@ -1059,7 +951,6 @@ qcheck prop
       , configEvery   = \n args -> let s = show n in s ++ [ '\b' | _ <- s ]
       }
 
-
 {--------------------------------------------------------------------
   Arbitrary, reasonably balanced trees
 --------------------------------------------------------------------}
@@ -1082,7 +973,6 @@ arbtree lo hi n
                       ; return (bin (toEnum i) l r)
                       }  
 
-
 {--------------------------------------------------------------------
   Valid tree's
 --------------------------------------------------------------------}
@@ -1103,7 +993,6 @@ forValidIntTree f
 forValidUnitTree :: Testable a => (Set Int -> a) -> Property
 forValidUnitTree f
   = forValid f
-
 
 prop_Valid 
   = forValidUnitTree $ \t -> valid t
@@ -1143,7 +1032,6 @@ prop_Merge x
     let (l,r) = split x t
     in valid (merge l r)
 
-
 {--------------------------------------------------------------------
   Union
 --------------------------------------------------------------------}
@@ -1164,7 +1052,6 @@ prop_UnionAssoc t1 t2 t3
 prop_UnionComm :: Set Int -> Set Int -> Bool
 prop_UnionComm t1 t2
   = (union t1 t2 == union t2 t1)
-
 
 prop_DiffValid
   = forValidUnitTree $ \t1 ->

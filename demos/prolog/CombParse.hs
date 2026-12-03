@@ -71,7 +71,7 @@ sat p (c:is) = [ (c,is) | p c ]
 
 orelse             :: Parser a -> Parser a -> Parser a 
 (p1 `orelse` p2) is = p1 is ++ p2 is
- 
+
 pseq               :: Parser a -> Parser b -> Parser (a,b)
 (p1 `pseq` p2) is   = [((v1,v2),is2) | (v1,is1) <- p1 is, (v2,is2) <- p2 is1]
 

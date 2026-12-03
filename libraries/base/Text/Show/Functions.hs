@@ -11,7 +11,7 @@
 -- Optional instance of 'Text.Show.Show' for functions:
 --
 -- > instance Show (a -> b) where
--- > 	showsPrec _ _ = showString \"\<function\>\"
+-- >    showsPrec _ _ = showString \"\<function\>\"
 --
 -----------------------------------------------------------------------------
 
@@ -19,7 +19,6 @@ module Text.Show.Functions () where
 
 import Prelude
 
-
 instance Show (a -> b) where
-	showsPrec _ _ = showString "<function>"
+        showsPrec _ _ = showString "<function>"
 

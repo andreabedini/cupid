@@ -3,9 +3,9 @@
 -- and for Hugs 1.3 June 1996.
 
 module Prolog
-	( Id, Term(..), Clause(..), Database
-	, varsIn, renClauses, addClause, emptyDb, termlist, clause
-	) where
+        ( Id, Term(..), Clause(..), Database
+        , varsIn, renClauses, addClause, emptyDb, termlist, clause
+        ) where
 
 import Data.List
 import CombParse
@@ -57,7 +57,7 @@ addClause (Db rss) r@(Struct a _ :- _)
              where update []            = [(a,[r])]
                    update (h@(n,rs):rss')
                           | n==a        = (n,rs++[r]) : rss'
-		          | n<a         = h : update rss'
+                          | n<a         = h : update rss'
                           | otherwise   = (a,[r]) : h : rss'
 
 --- Output functions (defined as instances of Show):

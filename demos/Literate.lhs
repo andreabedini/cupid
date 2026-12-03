@@ -47,37 +47,37 @@ In a literate program, program lines begins with a `>' character,
 blank lines contain only whitespace, and all other lines are comment
 lines.
 
-> classify                       	::  String -> Classified
-> classify ('>':s)			=   Program s
-> classify s  |  all isSpace s		=   Blank
-> classify s  |  otherwise		=   Comment
+> classify                              ::  String -> Classified
+> classify ('>':s)                      =   Program s
+> classify s  |  all isSpace s          =   Blank
+> classify s  |  otherwise              =   Comment
 
 In the corresponding program, program lines have the leading `>'
 replaced by a leading space, to preserve tab alignments.
 
-> unclassify                		::  Classified -> String
-> unclassify (Program s)		=   " " ++ s
-> unclassify Blank			=   ""
-> unclassify Comment			=   ""
+> unclassify                            ::  Classified -> String
+> unclassify (Program s)                =   " " ++ s
+> unclassify Blank                      =   ""
+> unclassify Comment                    =   ""
 
 Process a literate program into error messages (if any) and the
 corresponding non-literate program.
 
-> process   	::  String -> (String, String)
-> process lhs	=   (es, hs)
->		where	cs  =  map classify (lines lhs)
->			es  =  unlines (errors cs)
->			hs  =  unlines (map unclassify cs)
+> process       ::  String -> (String, String)
+> process lhs   =   (es, hs)
+>               where   cs  =  map classify (lines lhs)
+>                       es  =  unlines (errors cs)
+>                       hs  =  unlines (map unclassify cs)
 
 Check that each program line is not adjacent to a comment line.
 
-> errors	::  [Classified] -> [String]
-> errors cs	=   concat (zipWith3 adjacent [1..] cs (tail cs))
+> errors        ::  [Classified] -> [String]
+> errors cs     =   concat (zipWith3 adjacent [1..] cs (tail cs))
 
 Given a line number and a pair of adjacent lines, generate a list
 of error messages, which will contain either one entry or none.
 
-> adjacent	::  Int -> Classified -> Classified -> [String]
+> adjacent      ::  Int -> Classified -> Classified -> [String]
 > adjacent n (Program _) Comment  =  [message n "program" "comment"]
 > adjacent n Comment (Program _)  =  [message n "comment" "program"]
 > adjacent n this           next  =  []
@@ -96,6 +96,6 @@ messages on "stdout".
 
 > delit f  = do lhs <- readFile (f ++ ".lhs")
 >               case (process lhs) of
->	          ([],hs) -> writeFile (f ++ ".hs") hs
->	          (es,_)  -> putStr es
+>                 ([],hs) -> writeFile (f ++ ".hs") hs
+>                 (es,_)  -> putStr es
 

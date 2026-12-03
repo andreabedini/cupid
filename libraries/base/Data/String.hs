@@ -10,15 +10,15 @@
 -- overloaded string literals, so 'fromString' must be called explicitly.
 
 module Data.String (
-	String,
-	IsString(..),
-	-- * Functions on strings
-	lines, words, unlines, unwords
-	) where
+        String,
+        IsString(..),
+        -- * Functions on strings
+        lines, words, unlines, unwords
+        ) where
 
 -- | Types that can be built from a 'String'.
 class IsString a where
-	fromString :: String -> a
+        fromString :: String -> a
 
 instance (a ~ Char) => IsString [a] where
-	fromString xs = xs
+        fromString xs = xs

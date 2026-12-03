@@ -3,11 +3,11 @@
 -----------------------------------------------------------------------------
 
 module AnsiScreen(
-	Pos(..),
-	cls,
-	goto, at, home, 
-	highlight
-	) where
+        Pos(..),
+        cls,
+        goto, at, home, 
+        highlight
+        ) where
 
 -- Basic screen control codes:
 

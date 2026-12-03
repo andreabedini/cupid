@@ -22,58 +22,54 @@
 module Data.PackedString 
   {-# DEPRECATED "use Data.ByteString, Data.ByteString.Char8, or plain String." #-}
   (
-	-- * The @PackedString@ type
+        -- * The @PackedString@ type
         PackedString,      -- abstract, instances: Eq, Ord, Show, Typeable
 
          -- * Converting to and from @PackedString@s
-	packString,  -- :: String -> PackedString
-	unpackPS,    -- :: PackedString -> String
+        packString,  -- :: String -> PackedString
+        unpackPS,    -- :: PackedString -> String
 
+        -- * I\/O with @PackedString@s  
+        hPutPS,      -- :: Handle -> PackedString -> IO ()
+        hGetPS,      -- :: Handle -> Int -> IO PackedString
 
-	-- * I\/O with @PackedString@s	
-	hPutPS,      -- :: Handle -> PackedString -> IO ()
-	hGetPS,      -- :: Handle -> Int -> IO PackedString
+        -- * List-like manipulation functions
+        nilPS,       -- :: PackedString
+        consPS,      -- :: Char -> PackedString -> PackedString
+        headPS,      -- :: PackedString -> Char
+        tailPS,      -- :: PackedString -> PackedString
+        nullPS,      -- :: PackedString -> Bool
+        appendPS,    -- :: PackedString -> PackedString -> PackedString
+        lengthPS,    -- :: PackedString -> Int
+        indexPS,     -- :: PackedString -> Int -> Char
+        mapPS,       -- :: (Char -> Char) -> PackedString -> PackedString
+        filterPS,    -- :: (Char -> Bool) -> PackedString -> PackedString
+        reversePS,   -- :: PackedString -> PackedString
+        concatPS,    -- :: [PackedString] -> PackedString
+        elemPS,      -- :: Char -> PackedString -> Bool
+        substrPS,    -- :: PackedString -> Int -> Int -> PackedString
+        takePS,      -- :: Int -> PackedString -> PackedString
+        dropPS,      -- :: Int -> PackedString -> PackedString
+        splitAtPS,   -- :: Int -> PackedString -> (PackedString, PackedString)
 
+        foldlPS,     -- :: (a -> Char -> a) -> a -> PackedString -> a
+        foldrPS,     -- :: (Char -> a -> a) -> a -> PackedString -> a
+        takeWhilePS, -- :: (Char -> Bool) -> PackedString -> PackedString
+        dropWhilePS, -- :: (Char -> Bool) -> PackedString -> PackedString
+        spanPS,      -- :: (Char -> Bool) -> PackedString -> (PackedString, PackedString)
+        breakPS,     -- :: (Char -> Bool) -> PackedString -> (PackedString, PackedString)
+        linesPS,     -- :: PackedString -> [PackedString]
+        unlinesPS,   -- :: [PackedString] -> PackedString
+        wordsPS,     -- :: PackedString -> [PackedString]
+        unwordsPS,   -- :: [PackedString] -> PackedString
+        splitPS,     -- :: Char -> PackedString -> [PackedString]
+        splitWithPS, -- :: (Char -> Bool) -> PackedString -> [PackedString]
 
-	-- * List-like manipulation functions
-	nilPS,       -- :: PackedString
-	consPS,      -- :: Char -> PackedString -> PackedString
-	headPS,      -- :: PackedString -> Char
-	tailPS,      -- :: PackedString -> PackedString
-	nullPS,      -- :: PackedString -> Bool
-	appendPS,    -- :: PackedString -> PackedString -> PackedString
-	lengthPS,    -- :: PackedString -> Int
-	indexPS,     -- :: PackedString -> Int -> Char
-	mapPS,       -- :: (Char -> Char) -> PackedString -> PackedString
-	filterPS,    -- :: (Char -> Bool) -> PackedString -> PackedString
-	reversePS,   -- :: PackedString -> PackedString
-	concatPS,    -- :: [PackedString] -> PackedString
-	elemPS,      -- :: Char -> PackedString -> Bool
-	substrPS,    -- :: PackedString -> Int -> Int -> PackedString
-	takePS,      -- :: Int -> PackedString -> PackedString
-	dropPS,      -- :: Int -> PackedString -> PackedString
-	splitAtPS,   -- :: Int -> PackedString -> (PackedString, PackedString)
-
-	foldlPS,     -- :: (a -> Char -> a) -> a -> PackedString -> a
-	foldrPS,     -- :: (Char -> a -> a) -> a -> PackedString -> a
-	takeWhilePS, -- :: (Char -> Bool) -> PackedString -> PackedString
-	dropWhilePS, -- :: (Char -> Bool) -> PackedString -> PackedString
-	spanPS,      -- :: (Char -> Bool) -> PackedString -> (PackedString, PackedString)
-	breakPS,     -- :: (Char -> Bool) -> PackedString -> (PackedString, PackedString)
-	linesPS,     -- :: PackedString -> [PackedString]
-	unlinesPS,   -- :: [PackedString] -> PackedString
-	wordsPS,     -- :: PackedString -> [PackedString]
-	unwordsPS,   -- :: [PackedString] -> PackedString
-	splitPS,     -- :: Char -> PackedString -> [PackedString]
-	splitWithPS, -- :: (Char -> Bool) -> PackedString -> [PackedString]
-
-	joinPS,      -- :: PackedString -> [PackedString] -> PackedString
+        joinPS,      -- :: PackedString -> [PackedString] -> PackedString
 
     ) where
 
 import Prelude
-
-
 
 import Data.Array.Unboxed
 import Data.Array.IO
@@ -104,62 +100,6 @@ instance Ord PackedString where
 
 instance Show PackedString where
     showsPrec p ps r = showsPrec p (unpackPS ps) r
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 packedStringTc = mkTyCon "PackedString"; instance Typeable PackedString where { typeOf _ = mkTyConApp packedStringTc [] }
 
@@ -251,7 +191,7 @@ takePS :: Int -> PackedString -> PackedString
 takePS n ps = substrPS ps 0 (n-1)
 
 -- | The 'dropPS' function drops the first @n@ characters of a 'PackedString'.
-dropPS	:: Int -> PackedString -> PackedString
+dropPS  :: Int -> PackedString -> PackedString
 dropPS n ps = substrPS ps n (lengthPS ps - 1)
 
 -- | The 'splitWithPS' function splits a 'PackedString' at a given index.
@@ -338,7 +278,7 @@ splitWithPS pred (PS ps) =
  splitify 0
  where
   len = lengthPS (PS ps)
-  
+
   splitify n 
    | n >= len = []
    | otherwise =
@@ -347,15 +287,15 @@ splitWithPS pred (PS ps) =
       in
       if break_pt == n then -- immediate match, empty substring
          nilPS
-	 : splitify (break_pt + 1)
+         : splitify (break_pt + 1)
       else 
          substrPS (PS ps) n (break_pt - 1) -- leave out the matching character
          : splitify (break_pt + 1)
 
 first_pos_that_satisfies pred ps len n = 
    case [ m | m <- [n..len-1], pred (ps ! m) ] of
-	[]    -> len
-	(m:_) -> m
+        []    -> len
+        (m:_) -> m
 
 -- -----------------------------------------------------------------------------
 -- Local utility functions
@@ -399,91 +339,4 @@ hGetPS h i = do
   l <- hGetArray h arr i
   chars <- mapM (\i -> readArray arr i >>= return.chr.fromIntegral) [0..l-1]
   return (packNChars l chars)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

@@ -95,16 +95,7 @@ import Foreign.Storable
 
 import Data.Word
 
-
-
-
-
-
-
-
 import Data.Char ( chr, ord )
-
-
 
 -----------------------------------------------------------------------------
 -- Strings
@@ -208,16 +199,6 @@ peekCAString cp  = do
   cs <- peekArray0 nUL cp
   return (cCharsToChars cs)
 
-
-
-
-
-
-
-
-
-
-
 -- | Marshal a C string with explicit length into a Haskell string.
 --
 peekCAStringLen           :: CStringLen -> IO String
@@ -225,19 +206,6 @@ peekCAStringLen           :: CStringLen -> IO String
 peekCAStringLen (cp, len)  = do
   cs <- peekArray len cp
   return (cCharsToChars cs)
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | Marshal a Haskell string into a NUL terminated C string.
 --
@@ -250,15 +218,6 @@ peekCAStringLen (cp, len)  = do
 newCAString :: String -> IO CString
 
 newCAString  = newArray0 nUL . charsToCChars
-
-
-
-
-
-
-
-
-
 
 -- | Marshal a Haskell string into a C string (ie, character array) with
 -- explicit length information.
@@ -273,17 +232,6 @@ newCAStringLen str  = do
   a <- newArray (charsToCChars str)
   return (pairLength str a)
 
-
-
-
-
-
-
-
-
-
-
-
 -- | Marshal a Haskell string into a NUL terminated C string using temporary
 -- storage.
 --
@@ -297,16 +245,6 @@ withCAString :: String -> (CString -> IO a) -> IO a
 
 withCAString  = withArray0 nUL . charsToCChars
 
-
-
-
-
-
-
-
-
-
-
 -- | Marshal a Haskell string into a C string (ie, character array)
 -- in temporary storage, with explicit length information.
 --
@@ -317,18 +255,6 @@ withCAString  = withArray0 nUL . charsToCChars
 withCAStringLen         :: String -> (CStringLen -> IO a) -> IO a
 
 withCAStringLen str act  = withArray (charsToCChars str) $ act . pairLength str
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- auxiliary definitions
 -- ----------------------
@@ -343,7 +269,6 @@ nUL  = 0
 pairLength :: String -> a -> (a, Int)
 pairLength  = flip (,) . length
 
-
 -- cast [CChar] to [Char]
 --
 cCharsToChars :: [CChar] -> [Char]
@@ -353,7 +278,6 @@ cCharsToChars xs  = map castCCharToChar xs
 --
 charsToCChars :: [Char] -> [CChar]
 charsToCChars xs  = map castCharToCChar xs
-
 
 -----------------------------------------------------------------------------
 -- Wide strings
@@ -440,29 +364,6 @@ wNUL = 0
 cWcharsToChars :: [CWchar] -> [Char]
 charsToCWchars :: [Char] -> [CWchar]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 cWcharsToChars xs  = map castCWcharToChar xs
 charsToCWchars xs  = map castCharToCWchar xs
 
@@ -474,5 +375,4 @@ castCWcharToChar ch = chr (fromIntegral ch )
 
 castCharToCWchar :: Char -> CWchar
 castCharToCWchar ch = fromIntegral (ord ch)
-
 

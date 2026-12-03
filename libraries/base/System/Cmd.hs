@@ -19,24 +19,9 @@ module System.Cmd
 
 import Prelude
 
-import System.Exit 	( ExitCode )
-
-
-
-
-
-
-
-
-
-
+import System.Exit      ( ExitCode )
 
 import Cupid.System
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- system
@@ -62,32 +47,6 @@ passes the command to the Windows command interpreter (@CMD.EXE@ or
 @COMMAND.COM@), hence Unixy shell tricks will not work.
 -}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {-|
 The computation @'rawSystem' cmd args@ runs the operating system command
 @cmd@ in such a way that it receives as arguments the @args@ strings
@@ -98,43 +57,11 @@ The return codes and possible failures are the same as for 'system'.
 -}
 rawSystem :: String -> [String] -> IO ExitCode
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- crude fallback implementation: could do much better than this under Unix
 rawSystem cmd args = system (unwords (map translate (cmd:args)))
 
 translate :: String -> String
 translate str = '\'' : foldr escape "'" str
-  where	escape '\'' = showString "'\\''"
-	escape c    = showChar c
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  where escape '\'' = showString "'\\''"
+        escape c    = showChar c
 

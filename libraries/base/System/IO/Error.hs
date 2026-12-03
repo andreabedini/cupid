@@ -17,20 +17,18 @@
 module System.IO.Error (
 
     -- * I\/O errors
-    IOError,			-- = IOException
+    IOError,                    -- = IOException
 
-    userError,		       	-- :: String  -> IOError
+    userError,                  -- :: String  -> IOError
 
+    mkIOError,                  -- :: IOErrorType -> String -> Maybe Handle
+                                --    -> Maybe FilePath -> IOError
 
-    mkIOError,			-- :: IOErrorType -> String -> Maybe Handle
-				--    -> Maybe FilePath -> IOError
-
-    annotateIOError,		-- :: IOError -> String -> Maybe Handle
-				--    -> Maybe FilePath -> IOError
-
+    annotateIOError,            -- :: IOError -> String -> Maybe Handle
+                                --    -> Maybe FilePath -> IOError
 
     -- ** Classifying I\/O errors
-    isAlreadyExistsError,	-- :: IOError -> Bool
+    isAlreadyExistsError,       -- :: IOError -> Bool
     isDoesNotExistError,
     isAlreadyInUseError,
     isFullError, 
@@ -41,23 +39,21 @@ module System.IO.Error (
 
     -- ** Attributes of I\/O errors
 
-    ioeGetErrorType,		-- :: IOError -> IOErrorType
+    ioeGetErrorType,            -- :: IOError -> IOErrorType
 
-    ioeGetErrorString,		-- :: IOError -> String
-    ioeGetHandle,		-- :: IOError -> Maybe Handle
-    ioeGetFileName,		-- :: IOError -> Maybe FilePath
+    ioeGetErrorString,          -- :: IOError -> String
+    ioeGetHandle,               -- :: IOError -> Maybe Handle
+    ioeGetFileName,             -- :: IOError -> Maybe FilePath
 
-
-    ioeSetErrorType,		-- :: IOError -> IOErrorType -> IOError
-    ioeSetErrorString,		-- :: IOError -> String -> IOError
-    ioeSetHandle,		-- :: IOError -> Handle -> IOError
-    ioeSetFileName,		-- :: IOError -> FilePath -> IOError
-
+    ioeSetErrorType,            -- :: IOError -> IOErrorType -> IOError
+    ioeSetErrorString,          -- :: IOError -> String -> IOError
+    ioeSetHandle,               -- :: IOError -> Handle -> IOError
+    ioeSetFileName,             -- :: IOError -> FilePath -> IOError
 
     -- * Types of I\/O error
-    IOErrorType,		-- abstract
+    IOErrorType,                -- abstract
 
-    alreadyExistsErrorType,	-- :: IOErrorType
+    alreadyExistsErrorType,     -- :: IOErrorType
     doesNotExistErrorType,
     alreadyInUseErrorType,
     fullErrorType,
@@ -67,7 +63,7 @@ module System.IO.Error (
     userErrorType,
 
     -- ** 'IOErrorType' predicates
-    isAlreadyExistsErrorType,	-- :: IOErrorType -> Bool
+    isAlreadyExistsErrorType,   -- :: IOErrorType -> Bool
     isDoesNotExistErrorType,
     isAlreadyInUseErrorType,
     isFullErrorType, 
@@ -78,59 +74,26 @@ module System.IO.Error (
 
     -- * Throwing and catching I\/O errors
 
-    ioError,		       	-- :: IOError -> IO a
+    ioError,                    -- :: IOError -> IO a
 
-    catchIOError,		-- :: IO a -> (IOError -> IO a) -> IO a
-    tryIOError,			-- :: IO a -> IO (Either IOError a)
+    catchIOError,               -- :: IO a -> (IOError -> IO a) -> IO a
+    tryIOError,                 -- :: IO a -> IO (Either IOError a)
 
-
-    modifyIOError,		-- :: (IOError -> IOError) -> IO a -> IO a
+    modifyIOError,              -- :: (IOError -> IOError) -> IO a -> IO a
 
   ) where
 
 import Data.Either
 import Data.Maybe
 
-
-
-
-
-
-
-
-
 import Cupid.Prelude(Handle, IOException(..), IOErrorType(..))
 import qualified Cupid.Prelude (catch)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | The construct 'try' @comp@ exposes IO errors which occur within a
 -- computation, and which are not fully handled.
 --
 -- Non-I\/O exceptions are not caught by this variant; to catch all
 -- exceptions, use 'Control.Exception.try' from "Control.Exception".
-
 
 -- | Catch an 'IOError', and only that: Control.Exception's 'catch' takes
 -- an exception of any type.
@@ -142,8 +105,6 @@ tryIOError     :: IO a -> IO (Either IOError a)
 tryIOError f   =  catchIOError (do { r <- f; return (Right r) })
                                (return . Left)
 
-
-
 -- -----------------------------------------------------------------------------
 -- Constructing an IOError
 
@@ -154,28 +115,11 @@ tryIOError f   =  catchIOError (do { r <- f; return (Right r) })
 mkIOError :: IOErrorType -> String -> Maybe Handle -> Maybe FilePath -> IOError
 mkIOError t location maybe_hdl maybe_filename =
                IOError{ ioe_type = t, 
-			ioe_location = location,
-	   		ioe_description = "",
-			ioe_handle = maybe_hdl, 
-			ioe_filename = maybe_filename
- 			}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                        ioe_location = location,
+                        ioe_description = "",
+                        ioe_handle = maybe_hdl, 
+                        ioe_filename = maybe_filename
+                        }
 
 -- -----------------------------------------------------------------------------
 -- IOErrorType
@@ -226,15 +170,8 @@ isPermissionError    = isPermissionErrorType       . ioeGetErrorType
 isUserError         :: IOError -> Bool
 isUserError          = isUserErrorType             . ioeGetErrorType
 
-
 -- -----------------------------------------------------------------------------
 -- IOErrorTypes
-
-
-
-
-
-
 
 -- | I\/O error where the operation failed because one of its arguments
 -- already exists.
@@ -270,8 +207,8 @@ permissionErrorType      :: IOErrorType
 permissionErrorType       = PermissionDenied
 
 -- | I\/O error that is programmer-defined.
-userErrorType		 :: IOErrorType
-userErrorType		  = UserError
+userErrorType            :: IOErrorType
+userErrorType             = UserError
 
 -- -----------------------------------------------------------------------------
 -- IOErrorType predicates
@@ -324,8 +261,7 @@ isUserErrorType _ = False
 -- -----------------------------------------------------------------------------
 -- Miscellaneous
 
-
-ioeGetErrorType	      :: IOError -> IOErrorType
+ioeGetErrorType       :: IOError -> IOErrorType
 ioeGetErrorString     :: IOError -> String
 ioeGetHandle          :: IOError -> Maybe Handle
 ioeGetFileName        :: IOError -> Maybe FilePath
@@ -340,10 +276,10 @@ ioeGetHandle ioe = ioe_handle ioe
 
 ioeGetFileName ioe = ioe_filename ioe
 
-ioeSetErrorType		:: IOError -> IOErrorType -> IOError
-ioeSetErrorString	:: IOError -> String      -> IOError
-ioeSetHandle		:: IOError -> Handle      -> IOError
-ioeSetFileName		:: IOError -> FilePath    -> IOError
+ioeSetErrorType         :: IOError -> IOErrorType -> IOError
+ioeSetErrorString       :: IOError -> String      -> IOError
+ioeSetHandle            :: IOError -> Handle      -> IOError
+ioeSetFileName          :: IOError -> FilePath    -> IOError
 
 ioeSetErrorType   ioe errtype  = ioe{ ioe_type = errtype }
 ioeSetErrorString ioe str      = ioe{ ioe_description = str }
@@ -371,15 +307,4 @@ annotateIOError (IOError ohdl errTy _ str opath) loc hdl path =
   where
     Nothing `mplus` ys = ys
     xs      `mplus` _  = xs
-
-
-
-
-
-
-
-
-
-
-
 

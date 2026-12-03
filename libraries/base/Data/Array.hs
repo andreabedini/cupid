@@ -23,11 +23,11 @@ module  Data.Array
     ( 
     -- * Immutable non-strict arrays
     -- $intro
-      module Data.Ix		-- export all of Ix 
-    , Array 			-- Array type is abstract
+      module Data.Ix            -- export all of Ix 
+    , Array                     -- Array type is abstract
 
     -- * Array construction
-    , array	    -- :: (Ix a) => (a,a) -> [(a,b)] -> Array a b
+    , array         -- :: (Ix a) => (a,a) -> [(a,b)] -> Array a b
     , listArray     -- :: (Ix a) => (a,a) -> [b] -> Array a b
     , accumArray    -- :: (Ix a) => (b -> c -> b) -> b -> (a,a) -> [(a,c)] -> Array a b
     -- * Accessing arrays
@@ -57,20 +57,7 @@ module  Data.Array
 
 import Data.Ix
 
-
-
-
-
-
-
-
-
 import Cupid.Array
-
-
-
-
-
 
 import Data.Typeable
 

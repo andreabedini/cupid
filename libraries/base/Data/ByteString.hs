@@ -203,12 +203,6 @@ module Data.ByteString (
         hPutStr,                -- :: Handle -> ByteString -> IO ()
         hPutStrLn,              -- :: Handle -> ByteString -> IO ()
 
-
-
-
-
-
-
   ) where
 
 import qualified Prelude as P
@@ -251,37 +245,14 @@ import System.IO                (stdin,stdout,hClose,hFileSize
 
 import Data.Monoid              (Monoid, mempty, mappend, mconcat)
 
-
 import System.IO.Unsafe
 import qualified System.Environment
 import qualified System.IO      (hGetLine)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- -----------------------------------------------------------------------------
 --
 -- Useful macros, until we have bang patterns
 --
-
-
-
-
-
-
 
 -- -----------------------------------------------------------------------------
 
@@ -385,29 +356,13 @@ singleton c = unsafeCreate 1 $ \p -> poke p c
 -- bottleneck. In such cases, consider using packAddress (GHC only).
 pack :: [Word8] -> ByteString
 
-
-
 pack str = unsafeCreate (P.length str) $ \p -> go p str
     where
         go _ []     = return ()
         go p (x:xs) = poke p x >> go (p `plusPtr` 1) xs -- less space than pokeElemOff
 
-
-
-
-
-
-
-
-
-
-
-
-
 -- | /O(n)/ Converts a 'ByteString' to a '[Word8]'.
 unpack :: ByteString -> [Word8]
-
-
 
 unpack (PS _  _ 0) = []
 unpack (PS ps s l) = inlinePerformIO $ withForeignPtr ps $ \p ->
@@ -417,42 +372,6 @@ unpack (PS ps s l) = inlinePerformIO $ withForeignPtr ps $ \p ->
         go p 0 acc = peek p          >>= \e -> return (e : acc)
         go p n acc = peekByteOff p n >>= \e -> go p (n-1) (e : acc)
 {-# INLINE unpack #-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------
 -- Basic interface
@@ -472,10 +391,6 @@ length (PS _ _ l) = assert (l >= 0) $ l
 -- rewrite it as a foldl', and thus avoid allocating the result buffer
 -- worth around 10% in speed testing.
 --
-
-
-
-
 
 lengthU :: ByteString -> Int
 lengthU = foldl' (const . (+1)) (0::Int)
@@ -555,12 +470,6 @@ append xs ys | null xs   = ys
 -- element of @xs@. This function is subject to array fusion.
 map :: (Word8 -> Word8) -> ByteString -> ByteString
 
-
-
-
-
-
-
 map f = loopArr . loopMap f
 
 {-# INLINE map #-}
@@ -619,8 +528,6 @@ transpose ps = P.map pack (List.transpose (P.map unpack ps))
 foldl :: (a -> Word8 -> a) -> a -> ByteString -> a
 
 foldl f z = loopAcc . loopUp (foldEFL f) z
-
-
 
 {-# INLINE foldl #-}
 
@@ -775,11 +682,6 @@ minimum xs@(PS x s l)
 -- allocating a buffer.
 --
 
-
-
-
-
-
 maximumU :: ByteString -> Word8
 maximumU = foldl1' max
 {-# INLINE maximumU #-}
@@ -810,8 +712,6 @@ mapAccumL :: (acc -> Word8 -> (acc, Word8)) -> acc -> ByteString -> (acc, ByteSt
 
 mapAccumL f z = unSP . loopUp (mapAccumEFL f) z
 
-
-
 {-# INLINE mapAccumL #-}
 
 -- | The 'mapAccumR' function behaves like a combination of 'map' and
@@ -841,9 +741,6 @@ mapIndexed f = loopArr . loopUp (mapIndexEFL f) 0
 scanl :: (Word8 -> Word8 -> Word8) -> Word8 -> ByteString -> ByteString
 
 scanl f z ps = loopArr . loopUp (scanEFL f) z $ (ps `snoc` 0)
-
-
-
 
     -- n.b. haskell's List scan returns a list one bigger than the
     -- input, so we need to snoc here to get some extra space, however,
@@ -979,13 +876,6 @@ break p ps = case findIndexOrEnd p ps of n -> (unsafeTake n ps, unsafeDrop n ps)
     break ((==) x) = breakByte x
   #-}
 
-
-
-
-
-
-
-
 -- | 'breakByte' breaks its ByteString argument at the first occurence
 -- of the specified byte. It is more efficient than 'break' as it is
 -- implemented with @memchr(3)@. I.e.
@@ -1033,13 +923,6 @@ spanByte c ps@(PS x s l) = inlinePerformIO $ withForeignPtr x $ \p ->
     span ((==) x) = spanByte x
   #-}
 
-
-
-
-
-
-
-
 -- | 'spanEnd' behaves like 'span' but from the end of the 'ByteString'.
 -- We have
 --
@@ -1064,33 +947,6 @@ spanEnd  p ps = splitAt (findFromEndUntil (not.p) ps) ps
 --
 splitWith :: (Word8 -> Bool) -> ByteString -> [ByteString]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 splitWith _ (PS _ _ 0) = []
 splitWith p ps = loop p ps
     where
@@ -1098,7 +954,6 @@ splitWith p ps = loop p ps
         loop q qs = if null rest then [chunk]
                                  else chunk : loop q (unsafeTail rest)
             where (chunk,rest) = break q qs
-
 
 -- | /O(n)/ Break a 'ByteString' into pieces separated by the byte
 -- argument, consuming the delimiter. I.e.
@@ -1359,12 +1214,6 @@ notElem c ps = not (elem c ps)
 -- predicate. This function is subject to array fusion.
 filter :: (Word8 -> Bool) -> ByteString -> ByteString
 
-
-
-
-
-
-
 filter f = loopArr . loopFilter f
 
 {-# INLINE filter #-}
@@ -1407,13 +1256,6 @@ filterByte w ps = replicate (count w ps) w
       filter ((==) x) = filterByte x
   #-}
 
-
-
-
-
-
-
-
 --
 -- | /O(n)/ A first order equivalent of /filter . (\/=)/, for the common
 -- case of filtering a single byte out of a list. It is more efficient
@@ -1430,13 +1272,6 @@ filterNotByte w = filter (/= w)
 "FPS specialise filter (x /=)" forall x.
     filter ((/=) x) = filterNotByte x
   #-}
-
-
-
-
-
-
-
 
 -- | /O(n)/ The 'find' function takes a predicate and a ByteString,
 -- and returns the first element in matching the predicate, or 'Nothing'
@@ -1553,9 +1388,6 @@ zipWith :: (Word8 -> Word8 -> a) -> ByteString -> ByteString -> [a]
 zipWith f ps qs
     | null ps || null qs = []
     | otherwise = f (unsafeHead ps) (unsafeHead qs) : zipWith f (unsafeTail ps) (unsafeTail qs)
-
-
-
 
 --
 -- | A specialised version of zipWith for the common case of a
@@ -1751,73 +1583,6 @@ hGetLine :: Handle -> IO ByteString
 
 hGetLine h = System.IO.hGetLine h >>= return . pack . P.map c2w
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- ---------------------------------------------------------------------
 -- Block IO
 
@@ -1856,11 +1621,7 @@ hGet h i = createAndTrim i $ \p -> hGetBuf h p i
 -- is available.
 hGetNonBlocking :: Handle -> Int -> IO ByteString
 
-
-
-
 hGetNonBlocking = hGet
-
 
 -- | Read entire handle contents into a 'ByteString'.
 -- This function reads chunks at a time, doubling the chunksize on each
@@ -1971,7 +1732,6 @@ mmap f = do
 #if !defined(__OpenBSD__)
                              let unmap = c_munmap p l >> return ()
 #else
-
 
                              fp <- newForeignPtr p unmap
                              return fp

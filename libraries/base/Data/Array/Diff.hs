@@ -56,7 +56,7 @@ module Data.Array.Diff (
     DiffUArray,    -- = IOToDiffArray IOUArray
 
     -- * Overloaded immutable array interface
-    
+
     -- | Module "Data.Array.IArray" provides the interface of diff arrays.
     -- They are instances of class 'IArray'.
     module Data.Array.IArray,
@@ -85,7 +85,7 @@ import Foreign.StablePtr  ( StablePtr )
 import Data.Int           ( Int8,  Int16,  Int32,  Int64 )
 import Data.Word          ( Word, Word8, Word16, Word32, Word64 )
 
-import System.IO.Unsafe	  ( unsafePerformIO )
+import System.IO.Unsafe   ( unsafePerformIO )
 import Control.Exception  ( evaluate )
 import Control.Concurrent.MVar ( MVar, newMVar, takeMVar, putMVar, readMVar )
 
@@ -263,8 +263,6 @@ instance IArray (IOToDiffArray IOUArray) Word64 where
     unsafeAt      a i    = unsafePerformIO $ a `readDiffArray` i
     unsafeReplace a ies  = unsafePerformIO $ a `replaceDiffArray2` ies
 
-
-
 ------------------------------------------------------------------------
 -- The important stuff.
 
@@ -343,7 +341,6 @@ a `replaceDiffArray2` ies = do
     mapM_ (\(a,b) -> do evaluate a; evaluate b) ies
     a `replaceDiffArray` ies
 
-
 boundsDiffArray :: (MArray a e IO, Ix ix)
                 => IOToDiffArray a ix e
                 -> IO (ix,ix)
@@ -389,7 +386,7 @@ thawDiffArray a = do
     d <- readMVar (varDiffArray a)
     case d of
         Current a' -> do
-	    (l,u) <- getBounds a'
+            (l,u) <- getBounds a'
             a'' <- newArray_ (l,u)
             sequence_ [unsafeRead a' i >>= unsafeWrite a'' i | i <- [0 .. rangeSize (l,u) - 1]]
             return a''

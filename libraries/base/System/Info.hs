@@ -15,10 +15,10 @@
 
 module System.Info
    (
-       os,		    -- :: String
-       arch,		    -- :: String
-       compilerName,	    -- :: String
-       compilerVersion	    -- :: Version
+       os,                  -- :: String
+       arch,                -- :: String
+       compilerName,        -- :: String
+       compilerVersion      -- :: Version
    ) where
 
 import Cupid.SysConfig
@@ -43,57 +43,8 @@ compilerName :: String
 
 compilerVersionRaw :: Int
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                                                                                                                                                                                                                                                                                                                       
-
-
-
-
-
-
-
-                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-                                                         
-
-
-
-
-
-
-
-
-
-
-
 os = hostOS
 arch = hostArch
 compilerName = "cupid"
 compilerVersionRaw = 0  -- ToDo
-
-
-
 

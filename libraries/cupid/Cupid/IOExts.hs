@@ -3,35 +3,35 @@
 -----------------------------------------------------------------------------
 
 module Cupid.IOExts
-	( unsafePerformIO	-- :: IO a -> a
-	, unsafeInterleaveIO	-- :: IO a -> IO a
+        ( unsafePerformIO       -- :: IO a -> a
+        , unsafeInterleaveIO    -- :: IO a -> IO a
 
-	, performGC
+        , performGC
 
-	, IOModeEx(..)	      	-- instance (Eq, Read, Show)
-	, openFileEx	      	-- :: FilePath -> IOModeEx -> IO Handle
+        , IOModeEx(..)          -- instance (Eq, Read, Show)
+        , openFileEx            -- :: FilePath -> IOModeEx -> IO Handle
 
-	, unsafePtrEq
-	, unsafePtrToInt
-	, unsafeCoerce
-	
-	  -- backward compatibility with IOExtensions
-	, readBinaryFile        -- :: FilePath -> IO String
-	, writeBinaryFile       -- :: FilePath -> String -> IO ()
-	, appendBinaryFile      -- :: FilePath -> String -> IO ()
-	, openBinaryFile        -- :: FilePath -> IOMode -> IO Handle
+        , unsafePtrEq
+        , unsafePtrToInt
+        , unsafeCoerce
 
-	, hSetBinaryMode	-- :: Handle -> Bool -> IO ()
-	, hPutBuf	        -- :: Handle -> Ptr a -> Int -> IO ()
-	, hGetBuf	        -- :: Handle -> Ptr a -> Int -> IO Int
+          -- backward compatibility with IOExtensions
+        , readBinaryFile        -- :: FilePath -> IO String
+        , writeBinaryFile       -- :: FilePath -> String -> IO ()
+        , appendBinaryFile      -- :: FilePath -> String -> IO ()
+        , openBinaryFile        -- :: FilePath -> IOMode -> IO Handle
 
-	, argv                  -- :: [String]
+        , hSetBinaryMode        -- :: Handle -> Bool -> IO ()
+        , hPutBuf               -- :: Handle -> Ptr a -> Int -> IO ()
+        , hGetBuf               -- :: Handle -> Ptr a -> Int -> IO Int
 
-	-- Terminal operations
-	, hIsTerminalDevice	-- :: Handle -> IO Bool
-	, hGetEcho		-- :: Handle -> IO Bool
-	, hSetEcho		-- :: Handle -> Bool -> IO ()
-	) where
+        , argv                  -- :: [String]
+
+        -- Terminal operations
+        , hIsTerminalDevice     -- :: Handle -> IO Bool
+        , hGetEcho              -- :: Handle -> IO Bool
+        , hSetEcho              -- :: Handle -> Bool -> IO ()
+        ) where
 
 import Cupid.Prelude
 import Cupid.IO
@@ -55,7 +55,7 @@ primitive unsafeCoerce "primUnsafeCoerce" :: a -> b
 
 valueOf :: IOFinished a -> a
 valueOf (Finished_Return a) = a
-valueOf _ = error "IOExts.valueOf: thread failed"	-- shouldn't happen
+valueOf _ = error "IOExts.valueOf: thread failed"       -- shouldn't happen
 
 -----------------------------------------------------------------------------
 -- Binary files 
@@ -74,27 +74,27 @@ openFileEx fp m =
 argv :: [String]
 argv = unsafePerformIO getArgs
 
-writeBinaryFile		:: FilePath -> String -> IO ()
-writeBinaryFile		 = writeBinaryFile' WriteMode
+writeBinaryFile         :: FilePath -> String -> IO ()
+writeBinaryFile          = writeBinaryFile' WriteMode
 
-appendBinaryFile	:: FilePath -> String -> IO ()
-appendBinaryFile	 = writeBinaryFile' AppendMode
+appendBinaryFile        :: FilePath -> String -> IO ()
+appendBinaryFile         = writeBinaryFile' AppendMode
 
-writeBinaryFile'	:: IOMode -> FilePath -> String -> IO ()
+writeBinaryFile'        :: IOMode -> FilePath -> String -> IO ()
 writeBinaryFile' mode name s = do
   h <- openBinaryFile name mode
   catchException (hPutStr h s) (\e -> hClose h >> throw e)
   hClose h
 
-readBinaryFile		:: FilePath -> IO String
-readBinaryFile name	 = openBinaryFile name ReadMode >>= hGetContents
+readBinaryFile          :: FilePath -> IO String
+readBinaryFile name      = openBinaryFile name ReadMode >>= hGetContents
 
 primitive openBinaryFile         :: FilePath -> IOMode -> IO Handle
 
-primitive hSetBinaryMode	 :: Handle -> Bool -> IO ()
-primitive hPutBuf	    	 :: Handle -> Ptr a -> Int -> IO ()
-primitive hGetBuf	    	 :: Handle -> Ptr a -> Int -> IO Int
+primitive hSetBinaryMode         :: Handle -> Bool -> IO ()
+primitive hPutBuf                :: Handle -> Ptr a -> Int -> IO ()
+primitive hGetBuf                :: Handle -> Ptr a -> Int -> IO Int
 
-primitive hIsTerminalDevice	 :: Handle -> IO Bool
-primitive hGetEcho		 :: Handle -> IO Bool
-primitive hSetEcho		 :: Handle -> Bool -> IO ()
+primitive hIsTerminalDevice      :: Handle -> IO Bool
+primitive hGetEcho               :: Handle -> IO Bool
+primitive hSetEcho               :: Handle -> Bool -> IO ()

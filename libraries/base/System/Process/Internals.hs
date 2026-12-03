@@ -15,20 +15,20 @@
 
 -- #hide
 module System.Process.Internals (
-	 pPrPr_disableITimers, c_execvpe,
-	ignoreSignal, defaultSignal,
-	withFilePathException, withCEnvironment
+         pPrPr_disableITimers, c_execvpe,
+        ignoreSignal, defaultSignal,
+        withFilePathException, withCEnvironment
   ) where
 
 import Cupid.SysConfig
 import Prelude -- necessary to get dependencies right
 
 import System.Posix.Types ( CPid )
-import System.IO 	( Handle )
+import System.IO        ( Handle )
 
-import System.Exit	( ExitCode )
-import Data.Maybe	( fromMaybe )
-import Cupid.Exception	( Exception(..), IOException(..) )
+import System.Exit      ( ExitCode )
+import Data.Maybe       ( fromMaybe )
+import Cupid.Exception  ( Exception(..), IOException(..) )
 
 import Control.Concurrent
 import System.IO.Error ( catchIOError )
@@ -36,24 +36,6 @@ import Foreign.C
 import Foreign
 
 {-# CFILES cbits/execvpe.c  #-}
-
- 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
- 
-
- 
-
- 
 
 -- ----------------------------------------------------------------------------
 

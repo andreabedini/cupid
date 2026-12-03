@@ -3,18 +3,18 @@
 -----------------------------------------------------------------------------
 
 module Cupid.Numeric
-	( fromRat 	-- :: (RealFloat a) => Rational -> a
+        ( fromRat       -- :: (RealFloat a) => Rational -> a
 
-	, showEFloat	-- :: (RealFloat a) => Maybe Int -> a -> ShowS
-	, showFFloat	-- :: (RealFloat a) => Maybe Int -> a -> ShowS
-	, showGFloat	-- :: (RealFloat a) => Maybe Int -> a -> ShowS
-	, showFloat	-- :: (RealFloat a) => a -> ShowS
+        , showEFloat    -- :: (RealFloat a) => Maybe Int -> a -> ShowS
+        , showFFloat    -- :: (RealFloat a) => Maybe Int -> a -> ShowS
+        , showGFloat    -- :: (RealFloat a) => Maybe Int -> a -> ShowS
+        , showFloat     -- :: (RealFloat a) => a -> ShowS
 
-	, floatToDigits -- :: (RealFloat a) => Integer -> a -> ([Int], Int)
-	
-	, showInt       -- :: Integral a => a -> ShowS
-	, showSigned    -- :: Real a => (a -> ShowS) -> Int -> a -> ShowS
-	) where
+        , floatToDigits -- :: (RealFloat a) => Integer -> a -> ([Int], Int)
+
+        , showInt       -- :: Integral a => a -> ShowS
+        , showSigned    -- :: Real a => (a -> ShowS) -> Int -> a -> ShowS
+        ) where
 
 import Data.Char   ( intToDigit )
 import Data.Ratio  ( (%), numerator, denominator )
@@ -120,7 +120,7 @@ formatRealFloat fmt decs x
                     case decs of
                     Nothing ->
                         case ds of
-			 "0"    -> "0.0e0"
+                         "0"    -> "0.0e0"
                          [d]   -> d : ".0e" ++ show (e-1)
                          d:ds  -> d : '.' : ds ++ 'e':show (e-1)
                     Just dec ->
@@ -135,9 +135,9 @@ formatRealFloat fmt decs x
                 FFFixed ->
                   case decs of
                     Nothing 
-		     | e > 0 -> take e (ds ++ repeat '0')
-		     	        ++ '.' : mk0 (drop e ds)
-		     | otherwise -> '0' : '.' : mk0 (replicate (-e) '0' ++ ds)
+                     | e > 0 -> take e (ds ++ repeat '0')
+                                ++ '.' : mk0 (drop e ds)
+                     | otherwise -> '0' : '.' : mk0 (replicate (-e) '0' ++ ds)
                     Just dec ->
                         let dec' = max dec 0 in
                         if e >= 0 then
@@ -150,12 +150,12 @@ formatRealFloat fmt decs x
                                 d : ds = map intToDigit
                                             (if ei > 0 then is' else 0:is')
                             in  d : mkdot0 ds
-		  where
-		    mk0 "" = "0"     -- Used to ensure we print 34.0, not 34.
-	       	    mk0 s  = s       -- and 0.34 not .34
-    
-    		    mkdot0 "" = ""   -- Used to ensure we print 34, not 34.
-		    mkdot0 s  = '.' : s
+                  where
+                    mk0 "" = "0"     -- Used to ensure we print 34.0, not 34.
+                    mk0 s  = s       -- and 0.34 not .34
+
+                    mkdot0 "" = ""   -- Used to ensure we print 34, not 34.
+                    mkdot0 s  = '.' : s
 
 roundTo :: Int -> Int -> [Int] -> (Int, [Int])
 roundTo base d is = case f d is of
@@ -188,8 +188,8 @@ floatToDigits base x =
         minExp = minExp0 - p            -- the real minimum exponent
         -- Haskell requires that f be adjusted so denormalized numbers
         -- will have an impossibly low exponent.  Adjust for this.
-	f :: Integer
-	e :: Int
+        f :: Integer
+        e :: Int
         (f, e) = let n = minExp - e0
                  in  if n > 0 then (f0 `div` (b^n), e0+n) else (f0, e0)
 
@@ -250,11 +250,11 @@ showInt    :: Integral a => a -> ShowS
 showInt n r | n < 0 = error "Numeric.showInt: can't show negative numbers"
             | otherwise =
               let (n',d) = quotRem n 10
-		  r'     = toEnum (fromEnum '0' + fromIntegral d) : r
-	      in  if n' == 0 then r' else showInt n' r'
+                  r'     = toEnum (fromEnum '0' + fromIntegral d) : r
+              in  if n' == 0 then r' else showInt n' r'
 
 showSigned    :: Real a => (a -> ShowS) -> Int -> a -> ShowS
 showSigned showPos p x = if x < 0 then showParen (p > 6)
-						 (showChar '-' . showPos (-x))
-				  else showPos x
+                                                 (showChar '-' . showPos (-x))
+                                  else showPos x
 

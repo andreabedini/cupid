@@ -15,29 +15,17 @@
 
 module Data.Word
   ( 
-	-- * Unsigned integral types
+        -- * Unsigned integral types
 
-	Word,
-	Word8, Word16, Word32, Word64,
-	
-	-- * Notes
-	
-	-- $notes
-	) where
+        Word,
+        Word8, Word16, Word32, Word64,
 
+        -- * Notes
 
-
-
-
+        -- $notes
+        ) where
 
 import Cupid.Word
-
-
-
-
-
-
-
 
 {- $notes
 

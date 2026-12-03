@@ -23,21 +23,8 @@ module System.Exit
 
 import Prelude
 
-
-
-
-
-
 import Cupid.Prelude
 import Cupid.Exception
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- exitWith
@@ -59,15 +46,10 @@ import Cupid.Exception
 -- that cleanup computations added with 'Control.Exception.bracket'
 -- (from "Control.Exception") are also executed properly on 'exitWith'.
 
-
 exitWith :: ExitCode -> IO a
 exitWith ExitSuccess = throwIO (ExitException ExitSuccess)
 exitWith code@(ExitFailure n)
   | n /= 0 = throwIO (ExitException code)
-
-
-
-
 
 -- | The computation 'exitFailure' is equivalent to
 -- 'exitWith' @(@'ExitFailure' /exitfail/@)@,

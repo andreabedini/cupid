@@ -5,8 +5,8 @@
 -- runAllFinalizers give further control.
 
 module Cupid.Weak(Weak,
-	    mkWeak, deRefWeak, finalize, replaceFinalizer,
-	    runFinalizer, finalizerWaiting, runAllFinalizers ) where
+            mkWeak, deRefWeak, finalize, replaceFinalizer,
+            runFinalizer, finalizerWaiting, runAllFinalizers ) where
 
 data Weak a
 
@@ -24,6 +24,6 @@ primitive finalizerWaiting :: IO Bool
 
 runAllFinalizers    :: IO ()
 runAllFinalizers     = do waiting <- finalizerWaiting
-			  if waiting then do runFinalizer
-					     runAllFinalizers
-				     else return ()
+                          if waiting then do runFinalizer
+                                             runAllFinalizers
+                                     else return ()

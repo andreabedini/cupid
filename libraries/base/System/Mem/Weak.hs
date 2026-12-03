@@ -48,36 +48,30 @@
 -----------------------------------------------------------------------------
 
 module System.Mem.Weak (
-	-- * The @Weak@ type
-	Weak,	    		-- abstract
+        -- * The @Weak@ type
+        Weak,                   -- abstract
 
-	-- * The general interface
-	mkWeak,      		-- :: k -> v -> Maybe (IO ()) -> IO (Weak v)
-	deRefWeak, 		-- :: Weak v -> IO (Maybe v)
-	finalize,		-- :: Weak v -> IO ()
+        -- * The general interface
+        mkWeak,                 -- :: k -> v -> Maybe (IO ()) -> IO (Weak v)
+        deRefWeak,              -- :: Weak v -> IO (Maybe v)
+        finalize,               -- :: Weak v -> IO ()
 
-	-- * Specialised versions
-	mkWeakPtr, 		-- :: k -> Maybe (IO ()) -> IO (Weak k)
-	addFinalizer, 		-- :: key -> IO () -> IO ()
-	mkWeakPair, 		-- :: k -> v -> Maybe (IO ()) -> IO (Weak (k,v))
-	-- replaceFinaliser	-- :: Weak v -> IO () -> IO ()
+        -- * Specialised versions
+        mkWeakPtr,              -- :: k -> Maybe (IO ()) -> IO (Weak k)
+        addFinalizer,           -- :: key -> IO () -> IO ()
+        mkWeakPair,             -- :: k -> v -> Maybe (IO ()) -> IO (Weak (k,v))
+        -- replaceFinaliser     -- :: Weak v -> IO () -> IO ()
 
-	-- * A precise semantics
-	
-	-- $precise
+        -- * A precise semantics
+
+        -- $precise
    ) where
 
 import Prelude
 
 import Data.Typeable
 
-
 import Cupid.Weak
-
-
-
-
-
 
 -- | A specialised version of 'mkWeak', where the key and the value are
 -- the same object:
@@ -106,7 +100,7 @@ mkWeakPtr key finalizer = mkWeak key key finalizer
 -}
 addFinalizer :: key -> IO () -> IO ()
 addFinalizer key finalizer = do
-   mkWeakPtr key (Just finalizer)	-- throw it away
+   mkWeakPtr key (Just finalizer)       -- throw it away
    return ()
 
 -- | A specialised version of 'mkWeak' where the value is actually a pair
@@ -118,7 +112,6 @@ addFinalizer key finalizer = do
 -- in addition to the value.
 mkWeakPair :: k -> v -> Maybe (IO ()) -> IO (Weak (k,v))
 mkWeakPair key val finalizer = mkWeak key (key,val) finalizer
-
 
 {- $precise
 

@@ -13,19 +13,15 @@
 -----------------------------------------------------------------------------
 
 module Debug.Trace (
-	-- * Tracing
-	putTraceMsg,      -- :: String -> IO ()
-	trace             -- :: String -> a -> a
+        -- * Tracing
+        putTraceMsg,      -- :: String -> IO ()
+        trace             -- :: String -> a -> a
   ) where
 
 import Prelude
 import System.IO.Unsafe
 
-
-
-
 import System.IO (hPutStrLn,stderr)
-
 
 -- | 'putTraceMsg' function outputs the trace message from IO monad.
 -- Usually the output stream is 'System.IO.stderr' but if the function is called
@@ -35,14 +31,6 @@ putTraceMsg :: String -> IO ()
 putTraceMsg msg = do
 
     hPutStrLn stderr msg
-
-
-
-
-
-
-
-
 
 {-# NOINLINE trace #-}
 {-|

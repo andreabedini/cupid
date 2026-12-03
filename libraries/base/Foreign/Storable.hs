@@ -17,49 +17,19 @@
 -----------------------------------------------------------------------------
 
 module Foreign.Storable
-	( Storable(
-	     sizeOf,         -- :: a -> Int
-	     alignment,      -- :: a -> Int
-	     peekElemOff,    -- :: Ptr a -> Int      -> IO a
-	     pokeElemOff,    -- :: Ptr a -> Int -> a -> IO ()
-	     peekByteOff,    -- :: Ptr b -> Int      -> IO a
-	     pokeByteOff,    -- :: Ptr b -> Int -> a -> IO ()
-	     peek,           -- :: Ptr a             -> IO a
-	     poke)           -- :: Ptr a        -> a -> IO ()
+        ( Storable(
+             sizeOf,         -- :: a -> Int
+             alignment,      -- :: a -> Int
+             peekElemOff,    -- :: Ptr a -> Int      -> IO a
+             pokeElemOff,    -- :: Ptr a -> Int -> a -> IO ()
+             peekByteOff,    -- :: Ptr b -> Int      -> IO a
+             pokeByteOff,    -- :: Ptr b -> Int -> a -> IO ()
+             peek,           -- :: Ptr a             -> IO a
+             poke)           -- :: Ptr a        -> a -> IO ()
         ) where
 
 import Cupid.SysConfig
-import Control.Monad		( liftM )
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
- 
-
- 
-
- 
+import Control.Monad            ( liftM )
 
 import Data.Int
 import Data.Word
@@ -143,7 +113,7 @@ class Storable a where
    --         address and offset.  The following equality holds:
    --
    -- > pokeByteOff addr off x = poke (addr `plusPtr` off) x
-  
+
    peek        :: Ptr a      -> IO a
    -- ^ Read a value from the given memory location.
    --
@@ -157,7 +127,7 @@ class Storable a where
    poke        :: Ptr a -> a -> IO ()
    -- ^ Write the given value to the given memory location.  Alignment
    -- restrictions might apply; see 'peek'.
- 
+
    -- circular default instances
    peekElemOff ptr off = peekByteOff ptr (off * sizeOfPtr ptr undefined)
    pokeElemOff ptr off val = pokeByteOff ptr (off * sizeOf val) val
@@ -179,35 +149,35 @@ instance Storable Bool where
    peekElemOff p i   = liftM (/= (0::HsType_int)) $ peekElemOff (castPtr p) i
    pokeElemOff p i x = pokeElemOff (castPtr p) i (if x then 1 else 0::HsType_int)
 
-instance Storable (Char) where {			    sizeOf    _ = 4;				    alignment _ = 4;			    peekElemOff = readCharOffPtr;				    pokeElemOff = writeCharOffPtr }
+instance Storable (Char) where {                            sizeOf    _ = 4;                                alignment _ = 4;                        peekElemOff = readCharOffPtr;                                   pokeElemOff = writeCharOffPtr }
 
-instance Storable (Int) where {			    sizeOf    _ = 4;				    alignment _ = 4;			    peekElemOff = readIntOffPtr;				    pokeElemOff = writeIntOffPtr }
+instance Storable (Int) where {                     sizeOf    _ = 4;                                alignment _ = 4;                        peekElemOff = readIntOffPtr;                                    pokeElemOff = writeIntOffPtr }
 
-instance Storable (Word) where {			    sizeOf    _ = 4;				    alignment _ = 4;			    peekElemOff = readWordOffPtr;				    pokeElemOff = writeWordOffPtr }
+instance Storable (Word) where {                            sizeOf    _ = 4;                                alignment _ = 4;                        peekElemOff = readWordOffPtr;                                   pokeElemOff = writeWordOffPtr }
 
-instance Storable ((Ptr a)) where {			    sizeOf    _ = 8;				    alignment _ = 8;			    peekElemOff = readPtrOffPtr;				    pokeElemOff = writePtrOffPtr }
+instance Storable ((Ptr a)) where {                         sizeOf    _ = 8;                                alignment _ = 8;                        peekElemOff = readPtrOffPtr;                                    pokeElemOff = writePtrOffPtr }
 
-instance Storable ((FunPtr a)) where {			    sizeOf    _ = 8;				    alignment _ = 8;			    peekElemOff = readFunPtrOffPtr;				    pokeElemOff = writeFunPtrOffPtr }
+instance Storable ((FunPtr a)) where {                      sizeOf    _ = 8;                                alignment _ = 8;                        peekElemOff = readFunPtrOffPtr;                                 pokeElemOff = writeFunPtrOffPtr }
 
-instance Storable ((StablePtr a)) where {			    sizeOf    _ = 8;				    alignment _ = 8;			    peekElemOff = readStablePtrOffPtr;				    pokeElemOff = writeStablePtrOffPtr }
+instance Storable ((StablePtr a)) where {                           sizeOf    _ = 8;                                alignment _ = 8;                        peekElemOff = readStablePtrOffPtr;                              pokeElemOff = writeStablePtrOffPtr }
 
-instance Storable (Float) where {			    sizeOf    _ = 4;				    alignment _ = 4;			    peekElemOff = readFloatOffPtr;				    pokeElemOff = writeFloatOffPtr }
+instance Storable (Float) where {                           sizeOf    _ = 4;                                alignment _ = 4;                        peekElemOff = readFloatOffPtr;                                  pokeElemOff = writeFloatOffPtr }
 
-instance Storable (Double) where {			    sizeOf    _ = 8;				    alignment _ = 8;			    peekElemOff = readDoubleOffPtr;				    pokeElemOff = writeDoubleOffPtr }
+instance Storable (Double) where {                          sizeOf    _ = 8;                                alignment _ = 8;                        peekElemOff = readDoubleOffPtr;                                 pokeElemOff = writeDoubleOffPtr }
 
-instance Storable (Word8) where {			    sizeOf    _ = 1;				    alignment _ = 1;			    peekElemOff = readWord8OffPtr;				    pokeElemOff = writeWord8OffPtr }
+instance Storable (Word8) where {                           sizeOf    _ = 1;                                alignment _ = 1;                        peekElemOff = readWord8OffPtr;                                  pokeElemOff = writeWord8OffPtr }
 
-instance Storable (Word16) where {			    sizeOf    _ = 2;				    alignment _ = 2;			    peekElemOff = readWord16OffPtr;				    pokeElemOff = writeWord16OffPtr }
+instance Storable (Word16) where {                          sizeOf    _ = 2;                                alignment _ = 2;                        peekElemOff = readWord16OffPtr;                                 pokeElemOff = writeWord16OffPtr }
 
-instance Storable (Word32) where {			    sizeOf    _ = 4;				    alignment _ = 4;			    peekElemOff = readWord32OffPtr;				    pokeElemOff = writeWord32OffPtr }
+instance Storable (Word32) where {                          sizeOf    _ = 4;                                alignment _ = 4;                        peekElemOff = readWord32OffPtr;                                 pokeElemOff = writeWord32OffPtr }
 
-instance Storable (Word64) where {			    sizeOf    _ = 8;				    alignment _ = 8;			    peekElemOff = readWord64OffPtr;				    pokeElemOff = writeWord64OffPtr }
+instance Storable (Word64) where {                          sizeOf    _ = 8;                                alignment _ = 8;                        peekElemOff = readWord64OffPtr;                                 pokeElemOff = writeWord64OffPtr }
 
-instance Storable (Int8) where {			    sizeOf    _ = 1;				    alignment _ = 1;			    peekElemOff = readInt8OffPtr;				    pokeElemOff = writeInt8OffPtr }
+instance Storable (Int8) where {                            sizeOf    _ = 1;                                alignment _ = 1;                        peekElemOff = readInt8OffPtr;                                   pokeElemOff = writeInt8OffPtr }
 
-instance Storable (Int16) where {			    sizeOf    _ = 2;				    alignment _ = 2;			    peekElemOff = readInt16OffPtr;				    pokeElemOff = writeInt16OffPtr }
+instance Storable (Int16) where {                           sizeOf    _ = 2;                                alignment _ = 2;                        peekElemOff = readInt16OffPtr;                                  pokeElemOff = writeInt16OffPtr }
 
-instance Storable (Int32) where {			    sizeOf    _ = 4;				    alignment _ = 4;			    peekElemOff = readInt32OffPtr;				    pokeElemOff = writeInt32OffPtr }
+instance Storable (Int32) where {                           sizeOf    _ = 4;                                alignment _ = 4;                        peekElemOff = readInt32OffPtr;                                  pokeElemOff = writeInt32OffPtr }
 
-instance Storable (Int64) where {			    sizeOf    _ = 8;				    alignment _ = 8;			    peekElemOff = readInt64OffPtr;				    pokeElemOff = writeInt64OffPtr }
+instance Storable (Int64) where {                           sizeOf    _ = 8;                                alignment _ = 8;                        peekElemOff = readInt64OffPtr;                                  pokeElemOff = writeInt64OffPtr }
 

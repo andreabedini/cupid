@@ -15,21 +15,21 @@
 -----------------------------------------------------------------------------
 
 module Control.Monad.ST.Lazy (
-	-- * The 'ST' monad
-	ST,
-	runST,
-	fixST,
+        -- * The 'ST' monad
+        ST,
+        runST,
+        fixST,
 
-	-- * Converting between strict and lazy 'ST'
-	strictToLazyST, lazyToStrictST,
+        -- * Converting between strict and lazy 'ST'
+        strictToLazyST, lazyToStrictST,
 
-	-- * Converting 'ST' To 'IO'
-	RealWorld,
-	stToIO,
+        -- * Converting 'ST' To 'IO'
+        RealWorld,
+        stToIO,
 
-	-- * Unsafe operations
-	unsafeInterleaveST,
-	unsafeIOToST
+        -- * Unsafe operations
+        unsafeInterleaveST,
+        unsafeIOToST
     ) where
 
 import Prelude
@@ -39,107 +39,13 @@ import Control.Monad.Fix
 import Control.Monad.ST (RealWorld)
 import qualified Control.Monad.ST as ST
 
-
-
-
-
-
-
-
 import Cupid.LazyST
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 instance MonadFix (ST s) where
-	mfix = fixST
+        mfix = fixST
 
 -- ---------------------------------------------------------------------------
 -- Strict <--> Lazy
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 unsafeIOToST :: IO a -> ST s a
 unsafeIOToST = strictToLazyST . ST.unsafeIOToST

@@ -20,12 +20,12 @@
 
 module Data.Queue
 {-# DEPRECATED "Use Data.Sequence instead: it's faster and has more operations" #-}
-	(Queue,
-	-- * Primitive operations
-	-- | Each of these requires /O(1)/ time in the worst case.
-	emptyQueue, addToQueue, deQueue,
-	-- * Queues and lists
-	listToQueue, queueToList
+        (Queue,
+        -- * Primitive operations
+        -- | Each of these requires /O(1)/ time in the worst case.
+        emptyQueue, addToQueue, deQueue,
+        -- * Queues and lists
+        listToQueue, queueToList
     ) where
 
 import Prelude -- necessary to get dependencies right
@@ -34,74 +34,18 @@ import Data.Typeable
 -- | The type of FIFO queues.
 data Queue a = Q [a] [a] [a]
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 queueTc = mkTyCon "Queue"; instance Typeable1 Queue where { typeOf1 _ = mkTyConApp queueTc [] }; instance Typeable a => Typeable (Queue a) where { typeOf = typeOfDefault }
 
 -- Invariants for Q xs ys xs':
---	length xs = length ys + length xs'
---	xs' = drop (length ys) xs	-- in fact, shared (except after fmap)
+--      length xs = length ys + length xs'
+--      xs' = drop (length ys) xs       -- in fact, shared (except after fmap)
 -- The queue then represents the list xs ++ reverse ys
 
 instance Functor Queue where
-	fmap f (Q xs ys xs') = Q (map f xs) (map f ys) (map f xs')
-	-- The new xs' does not share the tail of the new xs, but it does
-	-- share the tail of the old xs, so it still forces the rotations.
-	-- Note that elements of xs' are ignored.
+        fmap f (Q xs ys xs') = Q (map f xs) (map f ys) (map f xs')
+        -- The new xs' does not share the tail of the new xs, but it does
+        -- share the tail of the old xs, so it still forces the rotations.
+        -- Note that elements of xs' are ignored.
 
 -- | The empty queue.
 emptyQueue :: Queue a
@@ -119,17 +63,17 @@ deQueue (Q [] _ _) = Nothing
 deQueue (Q (x:xs) ys xs') = Just (x, makeQ xs ys xs')
 
 -- Assuming
---	length ys <= length xs + 1
---	xs' = drop (length ys - 1) xs
+--      length ys <= length xs + 1
+--      xs' = drop (length ys - 1) xs
 -- construct a queue respecting the invariant.
 makeQ :: [a] -> [a] -> [a] -> Queue a
 makeQ xs ys [] = listToQueue (rotate xs ys [])
 makeQ xs ys (_:xs') = Q xs ys xs'
 
 -- Assuming length ys = length xs + 1,
---	rotate xs ys zs = xs ++ reverse ys ++ zs
+--      rotate xs ys zs = xs ++ reverse ys ++ zs
 rotate :: [a] -> [a] -> [a] -> [a]
-rotate [] (y:_) zs = y : zs		-- the _ here must be []
+rotate [] (y:_) zs = y : zs             -- the _ here must be []
 rotate (x:xs) (y:ys) zs = x : rotate xs ys (y:zs)
 
 -- | A queue with the same elements as the list.

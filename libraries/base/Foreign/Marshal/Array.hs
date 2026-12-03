@@ -63,18 +63,10 @@ module Foreign.Marshal.Array (
 ) where
 
 import Control.Monad
-import Foreign.Ptr	(Ptr, plusPtr)
-import Foreign.Storable	(Storable(sizeOf,peekElemOff,pokeElemOff))
+import Foreign.Ptr      (Ptr, plusPtr)
+import Foreign.Storable (Storable(sizeOf,peekElemOff,pokeElemOff))
 import Foreign.Marshal.Alloc (mallocBytes, allocaBytes, reallocBytes)
 import Foreign.Marshal.Utils (copyBytes, moveBytes)
-
-
-
-
-
-
-
-
 
 -- allocation
 -- ----------
@@ -122,7 +114,6 @@ reallocArray  = doRealloc undefined
 reallocArray0          :: Storable a => Ptr a -> Int -> IO (Ptr a)
 reallocArray0 ptr size  = reallocArray ptr (size + 1)
 
-
 -- marshalling
 -- -----------
 
@@ -137,7 +128,7 @@ peekArray size ptr | size <= 0 = return []
   where
     f 0 acc = do e <- peekElemOff ptr 0; return (e:acc)
     f n acc = do e <- peekElemOff ptr n; f (n-1) (e:acc)
-  
+
 -- |Convert an array terminated by the given end marker into a Haskell list
 --
 peekArray0            :: (Storable a, Eq a) => a -> Ptr a -> IO [a]
@@ -151,11 +142,6 @@ pokeArray :: Storable a => Ptr a -> [a] -> IO ()
 
 pokeArray ptr vals =  zipWithM_ (pokeElemOff ptr) [0..] vals
 
-
-
-
-
-
 -- |Write the list elements consecutive into memory and terminate them with the
 -- given marker element
 --
@@ -164,12 +150,6 @@ pokeArray0 :: Storable a => a -> Ptr a -> [a] -> IO ()
 pokeArray0 marker ptr vals  = do
   pokeArray ptr vals
   pokeElemOff ptr (length vals) marker
-
-
-
-
-
-
 
 -- combined allocation and marshalling
 -- -----------------------------------
@@ -227,7 +207,6 @@ withArrayLen0 marker vals f  =
   where
     len = length vals
 
-
 -- copying (argument order: destination, source)
 -- -------
 
@@ -249,7 +228,6 @@ moveArray  = doMove undefined
     doMove                     :: Storable a' => a' -> Ptr a' -> Ptr a' -> Int -> IO ()
     doMove dummy dest src size  = moveBytes dest src (size * sizeOf dummy)
 
-
 -- finding the length
 -- ------------------
 
@@ -261,7 +239,6 @@ lengthArray0 marker ptr  = loop 0
     loop i = do
         val <- peekElemOff ptr i
         if val == marker then return i else loop (i+1)
-
 
 -- indexing
 -- --------

@@ -18,55 +18,38 @@
 -----------------------------------------------------------------------------
 
 module Data.HashTable (
-	-- * Basic hash table operations
-	HashTable, new, insert, delete, lookup, update,
-	-- * Converting to and from lists
-	fromList, toList,
-	-- * Hash functions
-	-- $hash_functions
-	hashInt, hashString,
-	prime,
-	-- * Diagnostics
-	longestChain
+        -- * Basic hash table operations
+        HashTable, new, insert, delete, lookup, update,
+        -- * Converting to and from lists
+        fromList, toList,
+        -- * Hash functions
+        -- $hash_functions
+        hashInt, hashString,
+        prime,
+        -- * Diagnostics
+        longestChain
  ) where
 
 -- This module is imported by Data.Dynamic, which is pretty low down in the
 -- module hierarchy, so don't import "high-level" modules
 
+import Prelude  hiding  ( lookup )
 
-
-
-import Prelude	hiding	( lookup )
-
-import Data.Tuple	( fst )
+import Data.Tuple       ( fst )
 import Data.Bits
 import Data.Maybe
-import Data.List	( maximumBy, length, concat, foldl', partition )
-import Data.Int		( Int32 )
+import Data.List        ( maximumBy, length, concat, foldl', partition )
+import Data.Int         ( Int32 )
 
+import Data.Char        ( ord )
+import Data.IORef       ( IORef, newIORef, readIORef, writeIORef )
+import System.IO.Unsafe ( unsafePerformIO )
+import Data.Int         ( Int64 )
 
+import Cupid.IOArray    ( IOArray, newIOArray,
+                          unsafeReadIOArray, unsafeWriteIOArray )
 
-
-
-
-
-
-
-
-
-import Data.Char	( ord )
-import Data.IORef	( IORef, newIORef, readIORef, writeIORef )
-import System.IO.Unsafe	( unsafePerformIO )
-import Data.Int		( Int64 )
-
-import Cupid.IOArray	( IOArray, newIOArray,
-			  unsafeReadIOArray, unsafeWriteIOArray )
-
-
-
-
-import Control.Monad	( mapM, mapM_, sequence_ )
-
+import Control.Monad    ( mapM, mapM_, sequence_ )
 
 -----------------------------------------------------------------------
 
@@ -81,14 +64,6 @@ freezeArray  :: MutArray a -> IO (HTArray a)
 thawArray    :: HTArray a -> IO (MutArray a)
 newMutArray   :: (Int32, Int32) -> a -> IO (MutArray a)
 
-
-
-
-
-
-
-
-
 type MutArray a = IOArray Int32 a
 type HTArray a = MutArray a -- Array Int32 a
 newMutArray = newIOArray
@@ -99,19 +74,18 @@ writeMutArray arr i x = unsafeWriteIOArray arr (fromIntegral i) x
 freezeArray = return -- unsafeFreeze
 thawArray = return -- unsafeThaw
 
-
 data HashTable key val = HashTable {
-	                             cmp     :: !(key -> key -> Bool),
-	                             hash_fn :: !(key -> Int32),
+                                     cmp     :: !(key -> key -> Bool),
+                                     hash_fn :: !(key -> Int32),
                                      tab     :: !(IORef (HT key val))
                                    }
 -- TODO: the IORef should really be an MVar.
 
 data HT key val
   = HT {
-	kcount  :: !Int32,              -- Total number of keys.
+        kcount  :: !Int32,              -- Total number of keys.
         bmask   :: !Int32,
-	buckets :: !(HTArray [(key,val)])
+        buckets :: !(HTArray [(key,val)])
        }
 
 -- ------------------------------------------------------------
@@ -246,7 +220,7 @@ hYSTERESIS = 64                 -- entries to ignore in load computation
 --
 new
   :: (key -> key -> Bool)    -- ^ @eq@: An equality comparison on keys
-  -> (key -> Int32)	     -- ^ @hash@: A hash function on keys
+  -> (key -> Int32)          -- ^ @hash@: A hash function on keys
   -> IO (HashTable key val)  -- ^ Returns: an empty hash table
 
 new cmpr hash = do
@@ -278,7 +252,6 @@ insert :: HashTable key val -> key -> val -> IO ()
 
 insert ht key val =
   updatingBucket CanInsert (\bucket -> ((key,val):bucket, 1, ())) ht key
-
 
 -- ------------------------------------------------------------
 -- The core of the implementation is lurking down here, in findBucket,

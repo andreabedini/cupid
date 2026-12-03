@@ -17,8 +17,8 @@ module Control.Monad.IO.Class (MonadIO(..)) where
 --
 -- * @'liftIO' (m >>= f) = 'liftIO' m >>= ('liftIO' . f)@
 class Monad m => MonadIO m where
-	-- | Lift a computation from the 'IO' monad.
-	liftIO :: IO a -> m a
+        -- | Lift a computation from the 'IO' monad.
+        liftIO :: IO a -> m a
 
 instance MonadIO IO where
-	liftIO = id
+        liftIO = id

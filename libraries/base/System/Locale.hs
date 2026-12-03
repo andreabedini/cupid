@@ -19,7 +19,7 @@ module System.Locale (
     TimeLocale(..)
 
     , defaultTimeLocale
-    
+
     , iso8601DateFormat
     , rfc822DateFormat
     )
@@ -28,14 +28,14 @@ where
 import Prelude
 
 data TimeLocale = TimeLocale {
-	-- |full and abbreviated week days
+        -- |full and abbreviated week days
         wDays  :: [(String, String)],
-	-- |full and abbreviated months
+        -- |full and abbreviated months
         months :: [(String, String)],
         intervals :: [(String, String)],
-	-- |AM\/PM symbols
+        -- |AM\/PM symbols
         amPm   :: (String, String),
-	-- |formatting strings
+        -- |formatting strings
         dateTimeFmt, dateFmt,
         timeFmt, time12Fmt :: String     
         } deriving (Eq, Ord, Show)
@@ -70,7 +70,6 @@ defaultTimeLocale =  TimeLocale {
         time12Fmt = "%I:%M:%S %p"
         }
 
-
 -- |Normally, ISO-8601 just defines YYYY-MM-DD
 -- but we can add a time spec.
 
@@ -79,7 +78,6 @@ iso8601DateFormat timeFmt =
     "%Y-%m-%d" ++ case timeFmt of
              Nothing  -> "" 
              Just fmt -> ' ' : fmt
-
 
 rfc822DateFormat :: String
 rfc822DateFormat = "%a, %_d %b %Y %H:%M:%S %Z"

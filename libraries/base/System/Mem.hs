@@ -13,20 +13,10 @@
 -----------------------------------------------------------------------------
 
 module System.Mem (
- 	performGC	-- :: IO ()
+        performGC       -- :: IO ()
   ) where
- 
+
 import Prelude
 
-
 import Cupid.IOExts
-
-
-
-
-
-
-
-
-
 

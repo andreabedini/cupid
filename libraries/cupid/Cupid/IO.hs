@@ -5,16 +5,16 @@
 module Cupid.IO (
     Handle,          -- instances: Eq, Show.
     HandlePosn,      -- instances: Eq, Show.
-    
+
     IOMode(ReadMode,WriteMode,AppendMode,ReadWriteMode),
     BufferMode(NoBuffering,LineBuffering,BlockBuffering),
     SeekMode(AbsoluteSeek,RelativeSeek,SeekFromEnd),
-    
-    stdin, stdout, stderr,  -- :: Handle
-    openFile,		    -- :: FilePath -> IOMode -> IO Handle
-    hClose, 		    -- :: Handle -> IO ()
 
-    hFileSize,		    -- :: Handle -> IO Integer
+    stdin, stdout, stderr,  -- :: Handle
+    openFile,               -- :: FilePath -> IOMode -> IO Handle
+    hClose,                 -- :: Handle -> IO ()
+
+    hFileSize,              -- :: Handle -> IO Integer
 
     hIsEOF,                 -- :: Handle -> IO Bool
     isEOF,                  -- :: IO Bool
@@ -23,7 +23,7 @@ module Cupid.IO (
     hGetBuffering,          -- :: Handle -> IO BufferMode
 
     hFlush,                 -- :: Handle -> IO ()
-    hGetPosn,		    -- :: Handle -> IO HandlePosn
+    hGetPosn,               -- :: Handle -> IO HandlePosn
     hSetPosn,               -- :: HandlePosn -> IO ()
     hSeek,                  -- :: Handle -> SeekMode -> Integer -> IO ()
     hTell,                  -- :: Handle -> IO Integer
@@ -39,8 +39,8 @@ module Cupid.IO (
     hPutChar,               -- :: Handle -> Char -> IO ()
     hPutStr,                -- :: Handle -> String -> IO ()
 
-    hIsOpen,		    -- :: Handle -> IO Bool
-    hIsClosed,		    -- :: Handle -> IO Bool
+    hIsOpen,                -- :: Handle -> IO Bool
+    hIsClosed,              -- :: Handle -> IO Bool
     hIsReadable,            -- :: Handle -> IO Bool
     hIsWritable,            -- :: Handle -> IO Bool
     hIsSeekable,            -- :: Handle -> IO Bool
@@ -50,10 +50,10 @@ module Cupid.IO (
     openFd                  -- :: Int -> Bool -> IOMode -> Bool -> IO Handle
     ) where
 
-import Cupid.Prelude	( Handle, IOMode(..), stdin, stdout, stderr )
-import Cupid.Prelude	( openFile, hClose, hPutChar, hPutStr )
-import Cupid.Prelude	( hGetContents, hGetChar, hGetLine )
-import Cupid.Prelude	( Ix(..) )
+import Cupid.Prelude    ( Handle, IOMode(..), stdin, stdout, stderr )
+import Cupid.Prelude    ( openFile, hClose, hPutChar, hPutStr )
+import Cupid.Prelude    ( hGetContents, hGetChar, hGetLine )
+import Cupid.Prelude    ( Ix(..) )
 import System.IO.Error
 
 -- data Handle
@@ -125,7 +125,7 @@ hSeek h sMode int
    ioError (userError ("IO.hSeek: seek offset out of supported range"))
  | otherwise = 
    hSeekPrim h (fromEnum sMode) ((fromIntegral int)::Int)
-  
+
 primitive hSeekPrim :: Handle -> Int -> Int -> IO () 
 
 primitive hWaitForInput :: Handle -> Int -> IO Bool
@@ -133,10 +133,10 @@ primitive hWaitForInput :: Handle -> Int -> IO Bool
 primitive hLookAhead    :: Handle -> IO Char
 
 primitive hIsOpen,    
-   	  hIsClosed,  
-   	  hIsReadable,
-   	  hIsWritable,
-	  hIsSeekable :: Handle -> IO Bool
+          hIsClosed,  
+          hIsReadable,
+          hIsWritable,
+          hIsSeekable :: Handle -> IO Bool
 
 -----------------------------------------------------------------------------
 
@@ -147,7 +147,7 @@ primitive handleToFd :: Handle -> IO Int
 -- Creating a handle from a file descriptor/socket.
 --
 primitive openFd    :: Int    -- file descriptor
-		    -> Bool   -- True => it's a socket.
-		    -> IOMode -- what mode to open the handle in.
-		    -> Bool   -- binary?
-		    -> IO Handle
+                    -> Bool   -- True => it's a socket.
+                    -> IOMode -- what mode to open the handle in.
+                    -> Bool   -- binary?
+                    -> IO Handle

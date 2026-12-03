@@ -15,13 +15,13 @@
 
 module Data.Either (
    Either(..),
-   either,	-- :: (a -> c) -> (b -> c) -> Either a b -> c
-   lefts,	-- :: [Either a b] -> [a]
-   rights,	-- :: [Either a b] -> [b]
-   isLeft,	-- :: Either a b -> Bool
-   isRight,	-- :: Either a b -> Bool
-   fromLeft,	-- :: a -> Either a b -> a
-   fromRight,	-- :: b -> Either a b -> b
+   either,      -- :: (a -> c) -> (b -> c) -> Either a b -> c
+   lefts,       -- :: [Either a b] -> [a]
+   rights,      -- :: [Either a b] -> [b]
+   isLeft,      -- :: Either a b -> Bool
+   isRight,     -- :: Either a b -> Bool
+   fromLeft,    -- :: a -> Either a b -> a
+   fromRight,   -- :: b -> Either a b -> b
    partitionEithers -- :: [Either a b] -> ([a],[b])
  ) where
 

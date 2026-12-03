@@ -14,182 +14,22 @@
 
 module System.Environment
     ( 
-      getArgs,	     -- :: IO [String]
+      getArgs,       -- :: IO [String]
       getProgName,   -- :: IO String
       getEnv,        -- :: String -> IO String
 
       withArgs,
       withProgName,
 
-
-
-
   ) where
 
 import Prelude
 
-
-
-
-
-
-
-
-
-
 import Cupid.System
-
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- getArgs, getProgName, getEnv
 
 -- | Computation 'getArgs' returns a list of the program's command
 -- line arguments (not including the program name).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
