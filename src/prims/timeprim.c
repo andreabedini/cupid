@@ -44,7 +44,7 @@ PROTO_PRIM(primGetClockTime);
 PROTO_PRIM(primGetCalTime);
 PROTO_PRIM(primMkTime);
 
-static struct primitive timePrimTable[] = {
+static struct cupid_primitive timePrimTable[] = {
     /* CPUTime primitives */
     {"clockTicks", 0, primClockTicks},
     {"getCPUUsage", 0 + IOArity, primGetCPUUsage},
@@ -54,7 +54,7 @@ static struct primitive timePrimTable[] = {
     {"toClockTimePrim", 7 + IOArity, primMkTime},
     {0, 0, 0}};
 
-struct primInfo timePrims = {NULL, timePrimTable, 0};
+struct cupid_primInfo timePrims = {NULL, timePrimTable, 0};
 
 /* --------------------------------------------------------------------------
  * Time primitives:

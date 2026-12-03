@@ -29,7 +29,7 @@ PROTO_PRIM(primIOWriteArr);
 PROTO_PRIM(primIOFreeze);
 PROTO_PRIM(primIOArrEq);
 
-static struct primitive arrayPrimTable[] = {
+static struct cupid_primitive arrayPrimTable[] = {
     {"primArray", 3, primArray},
     {"primUpdate", 2, primUpdate},
     {"primAccum", 3, primAccum},
@@ -66,7 +66,7 @@ static const Subsystem arraySubsystem = {
     "array", installArray, NULL, NULL, NULL, NULL,
 };
 
-struct primInfo arrayPrims = {&arraySubsystem, arrayPrimTable, 0};
+struct cupid_primInfo arrayPrims = {&arraySubsystem, arrayPrimTable, 0};
 
 /*-------------------------------------------------------------------------*/
 

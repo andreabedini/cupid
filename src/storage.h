@@ -13,10 +13,6 @@
 #include "prelude.h"
 #include <limits.h> /* UCHAR_MAX, for the assertions at the end */
 
-/* HsFFI.h names struct primInfo in the stub table; declare it at file
- * scope first, so that the name means the struct defined below and not a
- * new one local to a parameter list. */
-struct primInfo;
 #include "HsFFI.h" /* the stack pointer and primitive types stubs share */
 
 /* --------------------------------------------------------------------------
@@ -113,30 +109,15 @@ CUPID_inline Syntax mkSyntax(Syntax a, int p) {
  * Primitive functions:
  * ------------------------------------------------------------------------*/
 
-struct primitive { /* entry in table of primitives         */
-    char *ref;     /* primitive reference string           */
-    int arity;     /* primitive function arity     */
-    Prim imp;      /* primitive implementation     */
-};
-
-/* Modules that define new primitive functions may register a Subsystem
- * of lifecycle hooks (connect.h; a null pointer here means it has none)
- * and a (null-terminated) table of primitive functions.
- *
- * They are stored as a linked list - so there are no wired-in limits.
- * A phase's hooks are called in the order the modules were registered, when
- * that phase reaches the controlFuns row of the subsystems table (evaluator.c).
- * Dropping a script unregisters the module its DLL registered.
+/* A module that defines primitives registers a struct cupid_primInfo
+ * (HsFFI.h): its lifecycle hooks and its table of primitives.  The
+ * registered ones are kept in a list, so there are no wired-in limits.  A
+ * phase's hooks are called in the order the modules were registered, when
+ * that phase reaches the controlFuns row of the subsystems table
+ * (evaluator.c).  Dropping a script unregisters the module its DLL
+ * registered.
  */
-struct Subsystem; /* connect.h; storage.h only needs a pointer to it */
-
-struct primInfo {
-    const struct Subsystem *hooks;
-    struct primitive *primFuns;
-    struct primInfo *nextPrimInfo;
-};
-
-extern void registerPrims(struct primInfo *);
+extern void registerPrims(struct cupid_primInfo *);
 extern void installControlFuns(void); /* call every registered module's */
 extern void resetControlFuns(void);   /* hook for the phase named, in   */
 extern void markControlFuns(void);    /* registration order, skipping   */
