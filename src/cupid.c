@@ -189,7 +189,8 @@ void shutdownCupid(void) {
  * ------------------------------------------------------------------------*/
 
 static struct cmd cmds[] = {
-    {":?", HELP},
+    {":help", HELP},
+    {":?", HELP}, /* Hugs's name for :help */
     {":cd", CHGDIR},
     {":add", ADD},
     {":also", ADD}, /* Hugs's name for :add */
@@ -226,7 +227,7 @@ static void menu(void) {
     Printf(":module <module>    set module for evaluating expressions\n");
     Printf("<expr>              evaluate expression\n");
     Printf(":type <expr>        print type of expression\n");
-    Printf(":?                  display this list of commands\n");
+    Printf(":help               display this list of commands\n");
     Printf(":set <options>      set command line options\n");
     Printf(":set                help on command line options\n");
     showUsage();
@@ -249,7 +250,7 @@ static void guidance(void) {
 }
 
 static void forHelp(void) {
-    Printf("Type :? for help.\n");
+    Printf("Type :help for help.\n");
 }
 
 /* --------------------------------------------------------------------------

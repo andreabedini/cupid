@@ -38,7 +38,7 @@ You will see the banner and a prompt:
 
 ```
 Cupid VERSION, a Haskell interpreter based on Hugs 98
-Type :? for help.
+Type :help for help.
 Cupid>
 ```
 

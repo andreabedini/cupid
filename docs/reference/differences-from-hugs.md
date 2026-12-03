@@ -41,6 +41,7 @@ first line as a blank line, so a script is an ordinary `.hs` file; see
 | Hugs | Cupid |
 |---|---|
 | The empty module `Hugs` and the prompt `Hugs>` | The empty module `Cupid` and the prompt `Cupid>` |
+| `:?` lists the commands | `:help`, as in GHCi.  `:?` still works |
 | `:also` loads more modules | `:add`, the name GHCi uses.  `:also` still works |
 | No `:show` | `:show modules` lists the loaded modules and `:show paths` the search path |
 

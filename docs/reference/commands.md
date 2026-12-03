@@ -18,7 +18,7 @@ the start this is the empty module `Cupid`, so the prompt is `Cupid>`.
 At the prompt, a line is either a Haskell expression or a command.
 Commands begin with `:` and may be abbreviated to their first letter:
 `:l` for `:load`, `:t` for `:type`, and so on.  Where two commands
-share a first letter, the one listed first in `:?` wins: `:m` is
+share a first letter, the one listed first in `:help` wins: `:m` is
 `:module` and `:s` is `:set`, so write `:main` and `:show` in full.
 
 Ctrl-C interrupts a load or an evaluation; Cupid prints
@@ -152,9 +152,10 @@ Classes are not found.
 
 ## Information
 
-### `:?`
+### `:help`
 
-Print a summary of the commands.
+Print a summary of the commands.  `:?`, the name Hugs used, is another
+name for `:help`.
 
 ### `:names` [*pattern* ...]
 
