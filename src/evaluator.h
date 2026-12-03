@@ -15,7 +15,7 @@
 
 extern void startEvaluator(void);
 extern void stopEvaluator(void);
-extern void evaluator(Module);
+extern int evaluator(Module);
 extern int runProgram(Module);
 
 /* Call every subsystem's hook for the phase named, in the fixed order

@@ -20,7 +20,12 @@ cupid --version
 
 **With no file**, `cupid` loads the `Prelude` and shows the prompt, as
 described in [Interpreter commands](commands.md).  It still reads
-commands from standard input when that is not a terminal.
+commands from standard input when that is not a terminal, and then
+exits with status 1 if any of them failed: a command that gave an
+error, an unknown command, or an expression that raised an exception or
+called `exitWith` with a failure.  So a script of commands can be
+checked like any other program.  At a terminal, leaving the prompt
+gives 0 whatever happened before.
 
 **With a file**, `cupid` loads *file*, which must contain a `Main`
 module, runs `main`, and exits with the exit code of the action.  The
@@ -129,7 +134,7 @@ Run cupid --help for the usage and options.
 | Status | Condition |
 |---|---|
 | 0 | `main` completed, or the prompt was left, or the stubs were compiled, or `--help` or `--version` printed |
-| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed |
+| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed, or a command read from standard input that is not a terminal failed |
 | 2 | A [mistake on the command line](#mistakes-on-the-command-line) |
 | *n* | `main` called `exitWith (ExitFailure n)` |
 

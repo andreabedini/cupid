@@ -64,6 +64,7 @@ static void highlightInput(ic_highlight_env_t *, const char *, void *);
  * Local data areas:
  * ------------------------------------------------------------------------*/
 static Text evalModule = 0;             /* Name of module we eval exprs in */
+static bool commandFailed = false;      /* a command at the prompt failed  */
 static char *defaultArgv[] = {"Cupid"}; /* program name */
 
 /* --------------------------------------------------------------------------
@@ -304,7 +305,10 @@ int main(int argc, char *argv[]) {
     exitSubsystems();
     shutdownCupid();
 
-    return 0;
+    /* Commands read from a file or a pipe are a script, whose caller needs
+     * to know whether every command worked; a person at the terminal has
+     * seen the errors already, so leaving the prompt is not a failure. */
+    return commandFailed && !isatty(fileno(stdin)) ? 1 : 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1337,6 +1341,8 @@ static void interpreter(int argc, char *argv[], int plain) {
         initialize(argc, argv, plain);
         forHelp();
     }
+    if (errorNumber) /* an error, or an interrupt, ended the last command */
+        commandFailed = true;
 
     for (;;) {
         initInterpreter();
@@ -1380,8 +1386,9 @@ bool doCommand(void) {
     case SETMODULE:
         setModule();
         break;
-    case EVAL:
-        evaluator(findEvalModule());
+    case EVAL: /* an uncaught exception or exitWith (ExitFailure n) */
+        if (evaluator(findEvalModule()) != 0)
+            commandFailed = true;
         break;
     case TYPEOF:
         showtype();
@@ -1400,6 +1407,7 @@ bool doCommand(void) {
         break;
     case BADCMD:
         guidance();
+        commandFailed = true;
         break;
     case SET:
         setOptions();
