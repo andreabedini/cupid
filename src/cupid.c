@@ -356,8 +356,11 @@ static struct cmd cmds[] = {
 };
 
 static void menu(void) {
-    Printf("LIST OF COMMANDS:  Any command may be abbreviated to :c where\n");
-    Printf("c is the first character in the full name.\n\n");
+#if USE_ISOCLINE
+    Printf("LIST OF COMMANDS:  Write each name in full; Tab completes it.\n\n");
+#else
+    Printf("LIST OF COMMANDS:  Write each name in full.\n\n");
+#endif
     Printf(":load <filenames>   load modules from specified files\n");
     Printf(":load               clear all files except prelude\n");
     Printf(":add <filenames>    read additional modules\n");
@@ -384,9 +387,41 @@ static void menu(void) {
     Printf(":quit               exit Cupid interpreter\n");
 }
 
+/* Whether command c starts with the len characters of word, and no
+ * entry before it for the same command does: an alias such as :also is
+ * offered only when :add is not */
+static bool firstStartingWith(const struct cmd *c, const char *word,
+                              size_t len) {
+    const struct cmd *d;
+    if (c->cmdString[0] == '\0' || strlen(c->cmdString) <= len ||
+        strncmp(c->cmdString, word, len) != 0)
+        return false;
+    for (d = cmds; d != c; ++d)
+        if (d->cmdCode == c->cmdCode && d->cmdString[0] != '\0' &&
+            strncmp(d->cmdString, word, len) == 0)
+            return false;
+    return true;
+}
+
+/* An unknown command: name the commands it is the start of, as commands
+ * are not abbreviated */
 static void guidance(void) {
-    Printf("Command not recognised.  ");
-    forHelp();
+    const char *word = commandWord();
+    size_t len = strlen(word);
+    const struct cmd *c;
+    int found = 0;
+
+    Printf("Unknown command %s", word);
+    for (c = cmds; c->cmdString; ++c)
+        if (firstStartingWith(c, word, len))
+            Printf("%s %s", found++ == 0 ? "; did you mean" : " or",
+                   c->cmdString);
+    if (found > 0)
+        Printf("?\n");
+    else {
+        Printf(".  ");
+        forHelp();
+    }
 }
 
 static void forHelp(void) {
@@ -633,7 +668,7 @@ static void show(void) {
  * ------------------------------------------------------------------------*/
 
 /* The command that the first word of line, of length len, names, by the
- * rules readCommand uses: the whole name, or its first letter */
+ * rule readCommand uses: the whole name only */
 static Command commandNamed(const char *word, size_t len) {
     struct cmd *c;
     for (c = cmds; c->cmdString; ++c) {
@@ -641,9 +676,6 @@ static Command commandNamed(const char *word, size_t len) {
             continue;
         if (strlen(c->cmdString) == len &&
             strncmp(c->cmdString, word, len) == 0)
-            return c->cmdCode;
-        if (len == 2 && word[0] == ':' &&
-            tolower((unsigned char)word[1]) == c->cmdString[1])
             return c->cmdCode;
     }
     return BADCMD;
