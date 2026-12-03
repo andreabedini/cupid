@@ -82,7 +82,7 @@ extern void gcCStack(void);
 extern void needPrims(void);
 
 extern char *fromEnv(char *, char *);
-extern bool initSystem(void);
+extern void initSystem(void);
 extern void installSignalHandlers(void);
 
 extern char *dirname(char *);

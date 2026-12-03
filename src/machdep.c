@@ -1767,11 +1767,9 @@ void compileAndLink(char *fn, char *flags) {
 /* --------------------------------------------------------------------------
  * Platform initialisation 
  * ------------------------------------------------------------------------*/
-extern bool initSystem(void);
-bool initSystem(void) {
-    /* Called right away by main()  */
+/* Read the character type from the locale; called first thing by main() */
+void initSystem(void) {
     setlocale(LC_CTYPE, "");
-    return true;
 }
 
 /* --------------------------------------------------------------------------
