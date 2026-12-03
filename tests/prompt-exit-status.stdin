@@ -1,0 +1,2 @@
+error "boom" :: Int
+1+1

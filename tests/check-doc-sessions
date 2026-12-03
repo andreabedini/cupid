@@ -56,15 +56,16 @@ class Unavailable(Exception):
     """Something a session needs isn't here at all, which is not a failure."""
 
 
-def checked_run(command, **options):
-    """Run a command and return its output; a non-zero exit is a failure."""
+def checked_run(command, status=0, **options):
+    """Run a command and return its output; any other exit status than
+    status is a failure."""
     try:
         proc = subprocess.run(
             command, text=True, encoding="utf-8", errors="replace",
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **options)
     except subprocess.TimeoutExpired:
         raise Failed("%s timed out" % os.path.basename(command[0]))
-    if proc.returncode != 0:
+    if proc.returncode != status:
         raise Failed("%s exited with status %d:\n%s" % (
             os.path.basename(command[0]), proc.returncode, proc.stdout[-600:]))
     return proc.stdout.replace("\r\n", "\n")
@@ -74,12 +75,15 @@ class Cupid:
     def __init__(self, program, packages, cwd):
         self.program, self.packages, self.cwd = program, packages, cwd
 
-    def run(self, args, stdin=""):
+    def run(self, args, stdin="", status=0):
         return checked_run([self.program, "-P" + self.packages] + args,
-                           input=stdin, cwd=self.cwd, timeout=120)
+                           status, input=stdin, cwd=self.cwd, timeout=120)
 
-    def prompt(self, args, commands):
-        return self.run(args, "".join(c + "\n" for c in commands) + ":quit\n")
+    def prompt(self, args, commands, status=0):
+        """Run commands at the prompt; with commands from a pipe, cupid
+        exits with 1 if any of them failed."""
+        return self.run(args, "".join(c + "\n" for c in commands) + ":quit\n",
+                        status)
 
     def has_listings(self):
         return "unknown toggle" not in self.prompt([], [":set +D"])
@@ -320,7 +324,7 @@ def claim_first_use_is_charged(cupid):
 def claim_overflow(cupid):
     """Deep recursion through a primitive gives an error, at a depth between these."""
     text = after_banner(cupid.prompt(["-i", "Total.hs"], [
-        "total [1 .. 16000 :: Int]", "total [1 .. 20000 :: Int]"]))
+        "total [1 .. 16000 :: Int]", "total [1 .. 20000 :: Int]"], status=1))
     return "128008000" in text and "Control stack overflow" in text, repr(text[:80])
 
 
