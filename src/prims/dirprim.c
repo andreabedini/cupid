@@ -69,19 +69,6 @@ static bool isDirectory(char *);
 
 #define ToBool(v) ((v) ? nameTrue : nameFalse)
 
-#ifdef _MSC_VER
-/* If not provided, define em. */
-# ifndef R_OK
-#  define R_OK 04
-# endif
-# ifndef W_OK
-#  define W_OK 02
-# endif
-# ifndef X_OK
-#  define X_OK 06
-# endif
-#endif
-
 /* Not every <sys/stat.h> defines these helper macros.  The assumption here is
  * that S_ISDIR() and friends are CPP macros. */
 #if !defined(S_ISDIR)
@@ -106,7 +93,7 @@ primFun(primCreateDirectory) {
                          "illegal directory name", &IOArg(1)));
     }
 
-#if defined(_MSC_VER) || mingw32_HOST_OS
+#if mingw32_HOST_OS
     rc = mkdir(s);
 #else
     rc = mkdir(s, 0777);
@@ -335,15 +322,9 @@ primFun(primGetPermissions) {
                          "illegal flag", NULL));                               \
     }
 
-#ifdef _MSC_VER
-# define READ_FLAG S_IREAD
-# define WRITE_FLAG S_IWRITE
-# define EXEC_FLAG S_IEXEC
-#else
-# define READ_FLAG S_IRUSR
-# define WRITE_FLAG S_IWUSR
-# define EXEC_FLAG S_IXUSR
-#endif
+#define READ_FLAG S_IRUSR
+#define WRITE_FLAG S_IWUSR
+#define EXEC_FLAG S_IXUSR
 
 #define SET_CHMOD_FLAG(x, y) (x ? y : 0)
 
@@ -390,68 +371,7 @@ primFun(primSetPermissions) {
 
 /* FilePath -> IO [FilePath] */
 primFun(primGetDirContents) {
-#ifdef _MSC_VER
-    /* The MS CRT doesn't provide opendir()/readdir(), but uses
-     the 'std' MS find first/next/close group of functions for
-     iterating over the contents of a directory. */
-    int rc;
-    long dirHandle;
-    struct _finddata_t fData;
-    char buffer[FILENAME_MAX + 20];
-    struct stat st;
-    Cell ls;
-    char *fName = evalName(IOArg(1));
-
-    if (!fName) {
-        IOFail(mkIOError(NULL, nameIllegal, "Directory.getDirectoryContents",
-                         "illegal directory name", &IOArg(1)));
-    }
-
-    if (strlen(fName) > FILENAME_MAX) {
-        IOFail(mkIOError(NULL, nameIllegal, "Directory.getDirectoryContents",
-                         "file name too long", &IOArg(1)));
-    }
-
-    /* First, check whether the directory exists... */
-    if (stat(fName, &st) < 0)
-        throwErrno("Directory.getDirectoryContents", false, NO_HANDLE,
-                   &IOArg(1));
-    if (!S_ISDIR(st.st_mode)) {
-        IOFail(mkIOError(NULL, nameIllegal, "Directory.getDirectoryContents",
-                         "not a directory", &IOArg(1)));
-    }
-
-    if (snprintf(buffer, sizeof(buffer) - 1, "%s\\*.*", fName) < 0) {
-        IOFail(mkIOError(NULL, nameIllegal, "Directory.getDirectoryContents",
-                         "illegal directory name", &IOArg(1)));
-    } else {
-        buffer[sizeof(buffer) - 1] = '\0';
-    }
-
-    dirHandle = _findfirst(buffer, &fData);
-    rc = dirHandle;
-
-    ls = nameNil;
-
-    while (rc >= 0) {
-        Cell n;
-        push(ls);
-        pushString(fData.name);
-        n = ap(nameCons, pop());
-        ls = ap(n, pop());
-        rc = _findnext(dirHandle, &fData);
-    }
-    if (errno != ENOENT)
-        throwErrno("Directory.getDirectoryContents", false, NO_HANDLE,
-                   &IOArg(1));
-
-    /* Close and release resources */
-    rc = _findclose(dirHandle);
-    if (rc == -1 && errno != ENOENT)
-        throwErrno("Directory.getDirectoryContents", false, NO_HANDLE,
-                   &IOArg(1));
-    IOReturn(ls);
-#elif HAVE_DIRENT_H
+#if HAVE_DIRENT_H
     /* opendir() / readdir() implementation. */
     DIR *dir;
     struct dirent *pDir;

@@ -1177,7 +1177,7 @@ primFun(primHSetBinaryMode) {
     BoolArg(binary, 1 + IOArity);
 
     checkOpen(h, "System.IO.hSetBinaryMode");
-#if defined(mingw32_HOST_OS) || defined(_MSC_VER)
+#if mingw32_HOST_OS
     setmode(fileno(handles[h].hfp), binary ? _O_BINARY : _O_TEXT);
 #endif
 #if CHAR_ENCODING

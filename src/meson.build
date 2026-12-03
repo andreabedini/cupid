@@ -49,9 +49,8 @@ if use_isocline
   core += files('highlight.c')
 endif
 
-no_opt = cc.get_argument_syntax() == 'msvc' ? '/Od' : '-O0'
 libgc = static_library('cupid-gcsafe', gc_sensitive,
-  c_args: no_opt, include_directories: src_inc)
+  c_args: '-O0', include_directories: src_inc)
 # input.c includes the line-editing header, so the core library needs the
 # dependency's include path; the programs below link the library itself
 libcore = static_library('cupid-core', core, parser,

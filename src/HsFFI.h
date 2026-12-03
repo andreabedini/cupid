@@ -7,13 +7,8 @@ typedef unsigned int cupid_uint32_t;
 typedef signed char cupid_int8_t;
 typedef signed short cupid_int16_t;
 typedef signed int cupid_int32_t;
-#ifdef _MSC_VER
-typedef unsigned __int64 cupid_uint64_t;
-typedef __int64 cupid_int64_t;
-#else
 typedef unsigned long long cupid_uint64_t;
 typedef signed long long cupid_int64_t;
-#endif
 
 /* 
  * The test on __PRELUDE_H__ (the include guard of prelude.h) is a crude
