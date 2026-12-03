@@ -14,7 +14,7 @@
 #include "connect.h"
 #include "errors.h"
 #include "goal.h"
-#include "output.h" /* IWYU pragma: keep -- printExp, under DEBUG_CODE */
+#include "output.h" /* IWYU pragma: keep -- printExp, under DEBUG_PRINTER */
 
 Addr inputCode;          /* Addr of compiled code for expr   */
 static Name currentName; /* Top level name being processed   */
@@ -1435,7 +1435,8 @@ static void liftFundef(int co, List tr, Triple fd) {
  *     to find the required solution.
  */
 
-#if DEBUG_CODE
+#if DEBUG_PRINTER
+/* Print what solve() works on: for a debugger, not called from the code */
 extern void dumpFundefs(List);
 
 void dumpFundefs(List fs) {
