@@ -216,7 +216,7 @@ two-module program both from the shell and from the prompt.
 
 ## Next steps
 
-- [Write a script that runs with cupid](../how-to/write-a-script.md)
+- [Run a script](../how-to/write-a-script.md)
   shows how to make `Main.hs` an executable file.
 - [Make `:edit` open your editor](../how-to/configure-the-editor.md)
   lets you jump to an error's line without leaving Cupid.

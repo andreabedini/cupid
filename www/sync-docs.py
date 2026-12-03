@@ -48,6 +48,7 @@ PAGE_ORDER = {
         "build-on-windows.md",
     ],
     "how-to": [
+        "evaluate-at-the-prompt.md",
         "write-a-script.md",
         "call-c-functions.md",
         "configure-the-editor.md",

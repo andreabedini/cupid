@@ -39,7 +39,7 @@ difference.
 Re-read *str* as an option string containing several options.  This
 exists for `#!` scripts, where the kernel passes everything after the
 program name as one argument.  See
-[Write a script that runs with cupid](../how-to/write-a-script.md).
+[Run a script](../how-to/write-a-script.md).
 
 ## Language
 

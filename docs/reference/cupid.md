@@ -150,7 +150,7 @@ cupid --ffi Hyp.hs clib.c -lm
 ## See also
 
 - [Interpreter commands](commands.md) for the prompt
-- [Write a script that runs with cupid](../how-to/write-a-script.md)
+- [Run a script](../how-to/write-a-script.md)
 - [Call C functions from Haskell](../how-to/call-c-functions.md)
 - [How Cupid runs a program](../inside/how-cupid-runs-a-program.md)
 - [The language Cupid accepts](haskell-2010.md#8-foreign-function-interface)
