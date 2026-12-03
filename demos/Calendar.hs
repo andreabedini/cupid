@@ -138,4 +138,4 @@ calFor year | illFormed = hPutStr stderr "Bad argument" >>
                     (ds,rs)   = span isDigit year
                     yr        = atoi ds
                     atoi s    = foldl (\a d -> 10*a+d) 0 (map digitToInt s)
-       
+

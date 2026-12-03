@@ -205,17 +205,7 @@ module Data.ByteString.Char8 (
         hPutStr,                -- :: Handle -> ByteString -> IO ()
         hPutStrLn,              -- :: Handle -> ByteString -> IO ()
 
-
-
-
-
-
-
-
         -- * Utilities (needed for array fusion)
-
-
-
 
     ) where
 
@@ -247,14 +237,10 @@ import Data.ByteString (empty,null,length,tail,init,append
                        ,packCString,packCStringLen, packMallocCString
                        ,useAsCString,useAsCStringLen, copyCString,copyCStringLen
 
-
-
                        )
 
 import Data.ByteString.Base (
                         ByteString(..)
-
-
 
                        ,c2w, w2c, unsafeTail, isSpaceWord8, inlinePerformIO
                        )
@@ -265,19 +251,6 @@ import qualified Data.List as List (intersperse)
 import System.IO                (openFile,hClose,hFileSize,IOMode(..))
 import Control.Exception        (bracket)
 import Foreign
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ------------------------------------------------------------------------
 
@@ -292,30 +265,9 @@ singleton = B.singleton . c2w
 -- bottleneck. In such cases, consider using packAddress (GHC only).
 pack :: String -> ByteString
 
-
 pack str = B.unsafeCreate (P.length str) $ \p -> go p str
     where go _ []     = return ()
           go p (x:xs) = poke p (c2w x) >> go (p `plusPtr` 1) xs
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | /O(n)/ Converts a 'ByteString' to a 'String'.
 unpack :: ByteString -> [Char]
@@ -521,15 +473,9 @@ takeWhile f = B.takeWhile (f . w2c)
 dropWhile :: (Char -> Bool) -> ByteString -> ByteString
 dropWhile f = B.dropWhile (f . w2c)
 
-
-
-
 -- | 'break' @p@ is equivalent to @'span' ('not' . p)@.
 break :: (Char -> Bool) -> ByteString -> (ByteString, ByteString)
 break f = B.break (f . w2c)
-
-
-
 
 -- | 'span' @p xs@ breaks the ByteString into two segments. It is
 -- equivalent to @('takeWhile' p xs, 'dropWhile' p xs)@

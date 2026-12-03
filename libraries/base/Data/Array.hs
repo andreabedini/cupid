@@ -57,20 +57,7 @@ module  Data.Array
 
 import Data.Ix
 
-
-
-
-
-
-
-
-
 import Cupid.Array
-
-
-
-
-
 
 import Data.Typeable
 

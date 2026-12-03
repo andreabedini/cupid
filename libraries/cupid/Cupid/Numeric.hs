@@ -11,7 +11,7 @@ module Cupid.Numeric
 	, showFloat	-- :: (RealFloat a) => a -> ShowS
 
 	, floatToDigits -- :: (RealFloat a) => Integer -> a -> ([Int], Int)
-	
+
 	, showInt       -- :: Integral a => a -> ShowS
 	, showSigned    -- :: Real a => (a -> ShowS) -> Int -> a -> ShowS
 	) where
@@ -153,7 +153,7 @@ formatRealFloat fmt decs x
 		  where
 		    mk0 "" = "0"     -- Used to ensure we print 34.0, not 34.
 	       	    mk0 s  = s       -- and 0.34 not .34
-    
+
     		    mkdot0 "" = ""   -- Used to ensure we print 34, not 34.
 		    mkdot0 s  = '.' : s
 

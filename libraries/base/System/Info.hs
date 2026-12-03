@@ -43,57 +43,8 @@ compilerName :: String
 
 compilerVersionRaw :: Int
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                                                                                                                                                                                                                                                                                                                       
-
-
-
-
-
-
-
-                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-                                                         
-
-
-
-
-
-
-
-
-
-
-
 os = hostOS
 arch = hostArch
 compilerName = "cupid"
 compilerVersionRaw = 0  -- ToDo
-
-
-
 

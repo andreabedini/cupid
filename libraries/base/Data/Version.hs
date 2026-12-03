@@ -40,16 +40,7 @@ import Prelude -- necessary to get dependencies right
 
 import Text.ParserCombinators.ReadP
 
-
-
-
-
 import Data.Typeable 	( Typeable, TyCon, mkTyCon, mkTyConApp )
-
-
-
-
-
 
 import Data.List	( intersperse, sort )
 import Control.Monad	( liftM )
@@ -100,23 +91,13 @@ data Version =
 	}
   deriving (Read,Show
 
-
-
 	)
-
 
 versionTc :: TyCon
 versionTc = mkTyCon "Version"
 
 instance Typeable Version where
   typeOf _ = mkTyConApp versionTc []
-
-
-
-
-
-
-
 
 instance Eq Version where
   v1 == v2  =  versionBranch v1 == versionBranch v2 
@@ -142,10 +123,6 @@ showVersion (Version branch tags)
 --
 
 parseVersion :: ReadP Version
-
-
-
-
 
 parseVersion = do branch <- sepBy1 (liftM read $ munch1 isDigit) (char '.')
                   tags   <- many (char '-' >> munch1 isAlphaNum)

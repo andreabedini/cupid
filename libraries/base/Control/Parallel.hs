@@ -15,43 +15,9 @@
 module Control.Parallel (
           par, seq -- re-exported
 
-
-
     ) where
 
 import Prelude
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- Maybe parIO and the like could be added here later.
 
@@ -72,8 +38,6 @@ import Prelude
 -- now).  On other implementations, @par a b = b@.
 --
 par :: a -> b -> b
-
-
 
 -- For now, Cupid does not support par properly.
 par a b = b

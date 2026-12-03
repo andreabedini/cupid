@@ -31,7 +31,7 @@ module Data.Dynamic
 	toDyn,		-- :: Typeable a => a -> Dynamic
 	fromDyn,	-- :: Typeable a => Dynamic -> a -> a
 	fromDynamic,	-- :: Typeable a => Dynamic -> Maybe a
-	
+
 	-- * Applying functions of dynamic type
 	dynApply,
 	dynApp,
@@ -39,90 +39,13 @@ module Data.Dynamic
 
   ) where
 
-
 import Data.Typeable
 import Data.Maybe
-
-
-
-
-
-
-
-
 
 import Cupid.Prelude
 import Cupid.IO
 import Cupid.IORef
 import Cupid.IOExts
-
-
-
-
-
-
-
-
-
-
-
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -------------------------------------------------------------
 --
@@ -141,9 +64,6 @@ import Cupid.IOExts
   of the object\'s type; useful for debugging.
 -}
 
-
-
-
 dynamicTc = mkTyCon "Dynamic"; instance Typeable Dynamic where { typeOf _ = mkTyConApp dynamicTc [] }
 
 instance Show Dynamic where
@@ -152,21 +72,6 @@ instance Show Dynamic where
           showString "<<" . 
 	  showsPrec 0 t   . 
 	  showString ">>"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | Converts an arbitrary value into an object of type 'Dynamic'.  
 --

@@ -16,10 +16,6 @@
 module Data.List
    ( 
 
-
-
-
-
    -- * Basic functions
 
      (++)	       -- :: [a] -> [a] -> [a]
@@ -161,12 +157,12 @@ module Data.List
    , unwords           -- :: [String] -> String
 
    -- ** \"Set\" operations
-   
+
    , nub               -- :: (Eq a) => [a] -> [a]
 
    , delete            -- :: (Eq a) => a -> [a] -> [a]
    , (\\)              -- :: (Eq a) => [a] -> [a] -> [a]
-   
+
    , union             -- :: (Eq a) => [a] -> [a] -> [a]
    , intersect         -- :: (Eq a) => [a] -> [a] -> [a]
 
@@ -210,21 +206,10 @@ module Data.List
 
    ) where
 
-
-
-
-
 import Data.Maybe
 import Cupid.Prelude (Foldable(foldl'), find, maximumBy, minimumBy,
 	mapAccumL, mapAccumR)
 import Data.Char	( isSpace )
-
-
-
-
-
-
-
 
 infix 5 \\ -- comment to fool cpp
 
@@ -252,16 +237,7 @@ findIndex p     = listToMaybe . findIndices p
 -- indices of all elements satisfying the predicate, in ascending order.
 findIndices      :: (a -> Bool) -> [a] -> [Int]
 
-
 findIndices p xs = [ i | (x,i) <- zip xs [0..], p x]
-
-
-
-
-
-
-
-
 
 -- | The 'isPrefixOf' function takes two lists and returns 'True'
 -- iff the first list is a prefix of the second.
@@ -294,8 +270,6 @@ isInfixOf needle haystack = any (isPrefixOf needle) (tails haystack)
 -- their own equality test.
 nub                     :: (Eq a) => [a] -> [a]
 
-
-
 -- stolen from HBC
 nub l                   = nub' l []		-- '
   where
@@ -304,14 +278,10 @@ nub l                   = nub' l []		-- '
 	| x `elem` ls   = nub' xs ls		-- '
 	| otherwise     = x : nub' xs (x:ls)	-- '
 
-
 -- | The 'nubBy' function behaves just like 'nub', except it uses a
 -- user-supplied equality predicate instead of the overloaded '=='
 -- function.
 nubBy			:: (a -> a -> Bool) -> [a] -> [a]
-
-
-
 
 nubBy eq l              = nubBy' l []
   where
@@ -328,8 +298,6 @@ nubBy eq l              = nubBy' l []
 elem_by :: (a -> a -> Bool) -> a -> [a] -> Bool
 elem_by _  _ []		=  False
 elem_by eq y (x:xs)	=  x `eq` y || elem_by eq y xs
-
-
 
 -- | 'delete' @x@ removes the first occurrence of @x@ from its list argument.
 -- For example,
@@ -415,7 +383,6 @@ transpose []		 = []
 transpose ([]	: xss)   = transpose xss
 transpose ((x:xs) : xss) = (x : [h | (h:t) <- xss]) : transpose (xs : [ t | (h:t) <- xss])
 
-
 -- | The 'partition' function takes a predicate a list and returns
 -- the pair of lists of elements which do and do not satisfy the
 -- predicate, respectively; i.e.,
@@ -445,47 +412,6 @@ insertBy cmp x ys@(y:ys')
  = case cmp x y of
      GT -> y : insertBy cmp x ys'
      _  -> x : ys
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | The 'genericLength' function is an overloaded version of 'length'.  In
 -- particular, instead of returning an 'Int', it returns any type which is
@@ -618,7 +544,6 @@ unzip7		=  foldr (\(a,b,c,d,e,f,g) ~(as,bs,cs,ds,es,fs,gs) ->
 				(a:as,b:bs,c:cs,d:ds,e:es,f:fs,g:gs))
 			 ([],[],[],[],[],[],[])
 
-
 -- | The 'deleteFirstsBy' function takes a predicate and two lists and
 -- returns the first list with the first occurrence of each element of
 -- the second list removed.
@@ -660,7 +585,6 @@ tails 			:: [a] -> [[a]]
 tails []	        =  [[]]
 tails xxs@(_:xs) 	=  xxs : tails xs
 
-
 ------------------------------------------------------------------------------
 -- Quick Sort algorithm taken from HBC's QSort library.
 
@@ -671,11 +595,6 @@ sort :: (Ord a) => [a] -> [a]
 
 -- | The 'sortBy' function is the non-overloaded version of 'sort'.
 sortBy :: (a -> a -> Ordering) -> [a] -> [a]
-
-
-
-
-
 
 sortBy cmp l = mergesort cmp l
 sort l = mergesort compare l
@@ -782,8 +701,6 @@ rqpart cmp x (y:ys) rle rgt r =
     	_  -> rqpart cmp x ys (y:rle) rgt r
 -}
 
-
-
 -- | The 'unfoldr' function is a \`dual\' to 'foldr': while 'foldr'
 -- reduces a list to a summary value, 'unfoldr' builds a list from
 -- a seed value.  The function takes the element and returns 'Nothing'
@@ -814,81 +731,6 @@ unfoldr f b  =
 foldl1'                  :: (a -> a -> a) -> [a] -> a
 foldl1' f (x:xs)         =  foldl' f x xs
 foldl1' _ []             =  errorEmptyList "foldl1'"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 errorEmptyList :: String -> a
 errorEmptyList fun =

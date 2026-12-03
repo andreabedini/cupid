@@ -50,7 +50,7 @@ module Data.IntMap  (
             , notMember
 	    , lookup
             , findWithDefault
-            
+
             -- * Construction
             , empty
             , singleton
@@ -58,7 +58,7 @@ module Data.IntMap  (
             -- ** Insertion
             , insert
             , insertWith, insertWithKey, insertLookupWithKey
-            
+
             -- ** Delete\/Update
             , delete
             , adjust
@@ -67,7 +67,7 @@ module Data.IntMap  (
             , updateWithKey
             , updateLookupWithKey
             , alter
-  
+
             -- * Combine
 
             -- ** Union
@@ -81,7 +81,7 @@ module Data.IntMap  (
             , difference
             , differenceWith
             , differenceWithKey
-            
+
             -- ** Intersection
             , intersection           
             , intersectionWith
@@ -93,7 +93,7 @@ module Data.IntMap  (
             , mapWithKey
             , mapAccum
             , mapAccumWithKey
-            
+
             -- ** Fold
             , fold
             , foldWithKey
@@ -103,7 +103,7 @@ module Data.IntMap  (
             , keys
 	    , keysSet
             , assocs
-            
+
             -- ** Lists
             , toList
             , fromList
@@ -134,12 +134,11 @@ module Data.IntMap  (
             -- * Submap
             , isSubmapOf, isSubmapOfBy
             , isProperSubmapOf, isProperSubmapOfBy
-            
+
             -- * Debugging
             , showTree
             , showTreeWith
             ) where
-
 
 import Prelude hiding (lookup,map,filter,foldr,foldl,null)
 import Data.Bits 
@@ -157,21 +156,7 @@ import Data.List (nub,sort)
 import qualified Data.List as List
 -}  
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Data.Word
-
 
 infixl 9 \\{-This comment teaches CPP correct behaviour -}
 
@@ -186,14 +171,7 @@ intFromNat w = fromIntegral w
 
 shiftRL :: Nat -> Key -> Nat
 
-
-
-
-
-
-
 shiftRL x i   = shiftR x i
-
 
 {--------------------------------------------------------------------
   Operators
@@ -233,24 +211,6 @@ instance Foldable IntMap where
     foldMap f (Tip _k v) = f v
     foldMap f (Bin _ _ l r) = foldMap f l `mappend` foldMap f r
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {--------------------------------------------------------------------
   Query
 --------------------------------------------------------------------}
@@ -273,7 +233,7 @@ member k m
   = case lookup k m of
       Nothing -> False
       Just x  -> True
-    
+
 -- | /O(log n)/. Is the key not a member of the map?
 notMember :: Key -> IntMap a -> Bool
 notMember k m = not $ member k m
@@ -304,7 +264,6 @@ find' k m
   = case lookup k m of
       Nothing -> error ("IntMap.find: key " ++ show k ++ " is not an element of the map")
       Just x  -> x
-
 
 -- | /O(min(n,W))/. The expression @('findWithDefault' def k map)@
 -- returns the value at key @k@ or returns @def@ when the key is not an
@@ -374,7 +333,6 @@ insertWithKey f k x t
         | otherwise     -> join k (Tip k x) ky t
       Nil -> Tip k x
 
-
 -- | /O(min(n,W))/. The expression (@'insertLookupWithKey' f k x map@)
 -- is a pair where the first element is equal to (@'lookup' k map@)
 -- and the second element equal to (@'insertWithKey' f k x map@).
@@ -389,7 +347,6 @@ insertLookupWithKey f k x t
         | k==ky         -> (Just y,Tip k (f k x y))
         | otherwise     -> (Nothing,join k (Tip k x) ky t)
       Nil -> (Nothing,Tip k x)
-
 
 {--------------------------------------------------------------------
   Deletion
@@ -460,8 +417,6 @@ updateLookupWithKey f k t
         | otherwise     -> (Nothing,t)
       Nil -> (Nothing,Nil)
 
-
-
 -- | /O(log n)/. The expression (@'alter' f k map@) alters the value @x@ at @k@, or absence thereof.
 -- 'alter' can be used to insert, delete, or update a value in a 'Map'.
 -- In short : @'lookup' k ('alter' f k m) = f ('lookup' k m)@
@@ -483,7 +438,6 @@ alter f k t
       Nil               -> case f Nothing of
                              Just x -> Tip k x
                              Nothing -> Nil
-
 
 {--------------------------------------------------------------------
   Union
@@ -609,7 +563,6 @@ differenceWithKey f Nil t       = Nil
 differenceWithKey f t (Tip k y) = updateWithKey (\k x -> f k x y) k t
 differenceWithKey f t Nil       = t
 
-
 {--------------------------------------------------------------------
   Intersection
 --------------------------------------------------------------------}
@@ -671,7 +624,6 @@ intersectionWithKey f t1 (Tip k y)
 intersectionWithKey f Nil t = Nil
 intersectionWithKey f t Nil = Nil
 
-
 {--------------------------------------------------------------------
   Submap
 --------------------------------------------------------------------}
@@ -687,12 +639,12 @@ isProperSubmapOf m1 m2
  all keys in @m1@ are in @m2@, and when @f@ returns 'True' when
  applied to their respective values. For example, the following 
  expressions are all 'True':
- 
+
   > isProperSubmapOfBy (==) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
   > isProperSubmapOfBy (<=) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
 
  But the following are all 'False':
- 
+
   > isProperSubmapOfBy (==) (fromList [(1,1),(2,2)]) (fromList [(1,1),(2,2)])
   > isProperSubmapOfBy (==) (fromList [(1,1),(2,2)]) (fromList [(1,1)])
   > isProperSubmapOfBy (<)  (fromList [(1,1)])       (fromList [(1,1),(2,2)])
@@ -740,13 +692,13 @@ isSubmapOf m1 m2
  all keys in @m1@ are in @m2@, and when @f@ returns 'True' when
  applied to their respective values. For example, the following 
  expressions are all 'True':
- 
+
   > isSubmapOfBy (==) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
   > isSubmapOfBy (<=) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
   > isSubmapOfBy (==) (fromList [(1,1),(2,2)]) (fromList [(1,1),(2,2)])
 
  But the following are all 'False':
- 
+
   > isSubmapOfBy (==) (fromList [(1,2)]) (fromList [(1,1),(2,2)])
   > isSubmapOfBy (<) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
   > isSubmapOfBy (==) (fromList [(1,1),(2,2)]) (fromList [(1,1)])
@@ -802,7 +754,6 @@ mapAccumL f a t
                      in (a2,Bin p m l' r')
       Tip k x     -> let (a',x') = f a k x in (a',Tip k x')
       Nil         -> (a,Nil)
-
 
 -- | /O(n)/. The function @'mapAccumR'@ threads an accumulating
 -- argument throught the map in descending order of keys.
@@ -984,8 +935,6 @@ foldr' f z t
       Tip k x     -> f k x z
       Nil         -> z
 
-
-
 {--------------------------------------------------------------------
   List variations 
 --------------------------------------------------------------------}
@@ -1004,12 +953,10 @@ keys m
 keysSet :: IntMap a -> IntSet.IntSet
 keysSet m = IntSet.fromDistinctAscList (keys m)
 
-
 -- | /O(n)/. Return all key\/value pairs in the map in ascending key order.
 assocs :: IntMap a -> [(Key,a)]
 assocs m
   = toList m
-
 
 {--------------------------------------------------------------------
   Lists 
@@ -1069,7 +1016,6 @@ fromDistinctAscList :: [(Key,a)] -> IntMap a
 fromDistinctAscList xs
   = fromList xs
 
-
 {--------------------------------------------------------------------
   Eq 
 --------------------------------------------------------------------}
@@ -1123,7 +1069,7 @@ showMap (x:xs)
   where
     showTail []     = showChar '}'
     showTail (x:xs) = showChar ',' . showElem x . showTail xs
-    
+
     showElem (k,x)  = shows k . showString ":=" . shows x
 
 {--------------------------------------------------------------------
@@ -1131,78 +1077,14 @@ showMap (x:xs)
 --------------------------------------------------------------------}
 instance (Read e) => Read (IntMap e) where
 
-
-
-
-
-
-
-
   readsPrec p = readParen (p > 10) $ \ r -> do
     ("fromList",s) <- lex r
     (xs,t) <- reads s
     return (fromList xs,t)
 
-
 {--------------------------------------------------------------------
   Typeable
 --------------------------------------------------------------------}
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 intMapTc = mkTyCon "IntMap"; instance Typeable1 IntMap where { typeOf1 _ = mkTyConApp intMapTc [] }; instance Typeable a => Typeable (IntMap a) where { typeOf = typeOfDefault }
 
@@ -1214,7 +1096,6 @@ intMapTc = mkTyCon "IntMap"; instance Typeable1 IntMap where { typeOf1 _ = mkTyC
 showTree :: Show a => IntMap a -> String
 showTree s
   = showTreeWith True False s
-
 
 {- | /O(n)/. The expression (@'showTreeWith' hang wide map@) shows
  the tree that implements the map. If @hang@ is
@@ -1251,7 +1132,7 @@ showsTreeHang wide bars t
       Tip k x
           -> showsBars bars . showString " " . shows k . showString ":=" . shows x . showString "\n" 
       Nil -> showsBars bars . showString "|\n" 
-      
+
 showBin p m
   = "*" -- ++ show (p,m)
 
@@ -1268,7 +1149,6 @@ showsBars bars
 node           = "+--"
 withBar bars   = "|  ":bars
 withEmpty bars = "   ":bars
-
 
 {--------------------------------------------------------------------
   Helpers
@@ -1292,7 +1172,6 @@ bin p m l Nil = l
 bin p m Nil r = r
 bin p m l r   = Bin p m l r
 
-  
 {--------------------------------------------------------------------
   Endian independent bit twiddling
 --------------------------------------------------------------------}
@@ -1311,7 +1190,6 @@ mask :: Key -> Mask -> Prefix
 mask i m
   = maskW (natFromInt i) (natFromInt m)
 
-
 zeroN :: Nat -> Nat -> Bool
 zeroN i m = (i .&. m) == 0
 
@@ -1329,7 +1207,7 @@ shorter m1 m2
 branchMask :: Prefix -> Prefix -> Mask
 branchMask p1 p2
   = intFromNat (highestBitMask (natFromInt p1 `xor` natFromInt p2))
-  
+
 {----------------------------------------------------------------------
   Finding the highest bit (mask) in a word [x] can be done efficiently in
   three ways:
@@ -1382,7 +1260,6 @@ highestBitMask x
          x -> case (x .|. shiftRL x 32) of   -- for 64 bit platforms
           x -> (x `xor` (shiftRL x 1))
 
-
 {--------------------------------------------------------------------
   Utilities 
 --------------------------------------------------------------------}
@@ -1414,7 +1291,6 @@ qcheck prop
       , configEvery   = \n args -> let s = show n in s ++ [ '\b' | _ <- s ]
       }
 
-
 {--------------------------------------------------------------------
   Arbitrary, reasonably balanced trees
 --------------------------------------------------------------------}
@@ -1423,7 +1299,6 @@ instance Arbitrary a => Arbitrary (IntMap a) where
                 ; xs <- mapM (\k -> do{ x <- arbitrary; return (k,x)}) ks
                 ; return (fromList xs)
                 }
-
 
 {--------------------------------------------------------------------
   Single, Insert, Delete
@@ -1440,7 +1315,6 @@ prop_UpdateDelete :: Key -> IntMap Int -> Bool
 prop_UpdateDelete k t
   = update (const Nothing) k t == delete k t
 
-
 {--------------------------------------------------------------------
   Union
 --------------------------------------------------------------------}
@@ -1455,7 +1329,6 @@ prop_UnionAssoc t1 t2 t3
 prop_UnionComm :: IntMap Int -> IntMap Int -> Bool
 prop_UnionComm t1 t2
   = (union t1 t2 == unionWith (\x y -> y) t2 t1)
-
 
 prop_Diff :: [(Key,Int)] -> [(Key,Int)] -> Bool
 prop_Diff xs ys

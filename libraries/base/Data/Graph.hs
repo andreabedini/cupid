@@ -60,10 +60,6 @@ import Data.Maybe
 import Data.Array
 import Data.List
 
-
-
-
-
 -------------------------------------------------------------------------
 --									-
 --	External interface

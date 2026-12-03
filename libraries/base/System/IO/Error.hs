@@ -21,13 +21,11 @@ module System.IO.Error (
 
     userError,		       	-- :: String  -> IOError
 
-
     mkIOError,			-- :: IOErrorType -> String -> Maybe Handle
 				--    -> Maybe FilePath -> IOError
 
     annotateIOError,		-- :: IOError -> String -> Maybe Handle
 				--    -> Maybe FilePath -> IOError
-
 
     -- ** Classifying I\/O errors
     isAlreadyExistsError,	-- :: IOError -> Bool
@@ -47,12 +45,10 @@ module System.IO.Error (
     ioeGetHandle,		-- :: IOError -> Maybe Handle
     ioeGetFileName,		-- :: IOError -> Maybe FilePath
 
-
     ioeSetErrorType,		-- :: IOError -> IOErrorType -> IOError
     ioeSetErrorString,		-- :: IOError -> String -> IOError
     ioeSetHandle,		-- :: IOError -> Handle -> IOError
     ioeSetFileName,		-- :: IOError -> FilePath -> IOError
-
 
     -- * Types of I\/O error
     IOErrorType,		-- abstract
@@ -83,7 +79,6 @@ module System.IO.Error (
     catchIOError,		-- :: IO a -> (IOError -> IO a) -> IO a
     tryIOError,			-- :: IO a -> IO (Either IOError a)
 
-
     modifyIOError,		-- :: (IOError -> IOError) -> IO a -> IO a
 
   ) where
@@ -91,46 +86,14 @@ module System.IO.Error (
 import Data.Either
 import Data.Maybe
 
-
-
-
-
-
-
-
-
 import Cupid.Prelude(Handle, IOException(..), IOErrorType(..))
 import qualified Cupid.Prelude (catch)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | The construct 'try' @comp@ exposes IO errors which occur within a
 -- computation, and which are not fully handled.
 --
 -- Non-I\/O exceptions are not caught by this variant; to catch all
 -- exceptions, use 'Control.Exception.try' from "Control.Exception".
-
 
 -- | Catch an 'IOError', and only that: Control.Exception's 'catch' takes
 -- an exception of any type.
@@ -141,8 +104,6 @@ catchIOError   =  Cupid.Prelude.catch
 tryIOError     :: IO a -> IO (Either IOError a)
 tryIOError f   =  catchIOError (do { r <- f; return (Right r) })
                                (return . Left)
-
-
 
 -- -----------------------------------------------------------------------------
 -- Constructing an IOError
@@ -159,23 +120,6 @@ mkIOError t location maybe_hdl maybe_filename =
 			ioe_handle = maybe_hdl, 
 			ioe_filename = maybe_filename
  			}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- -----------------------------------------------------------------------------
 -- IOErrorType
@@ -226,15 +170,8 @@ isPermissionError    = isPermissionErrorType       . ioeGetErrorType
 isUserError         :: IOError -> Bool
 isUserError          = isUserErrorType             . ioeGetErrorType
 
-
 -- -----------------------------------------------------------------------------
 -- IOErrorTypes
-
-
-
-
-
-
 
 -- | I\/O error where the operation failed because one of its arguments
 -- already exists.
@@ -324,7 +261,6 @@ isUserErrorType _ = False
 -- -----------------------------------------------------------------------------
 -- Miscellaneous
 
-
 ioeGetErrorType	      :: IOError -> IOErrorType
 ioeGetErrorString     :: IOError -> String
 ioeGetHandle          :: IOError -> Maybe Handle
@@ -371,15 +307,4 @@ annotateIOError (IOError ohdl errTy _ str opath) loc hdl path =
   where
     Nothing `mplus` ys = ys
     xs      `mplus` _  = xs
-
-
-
-
-
-
-
-
-
-
-
 

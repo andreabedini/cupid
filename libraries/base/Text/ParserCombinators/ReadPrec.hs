@@ -16,7 +16,7 @@
 module Text.ParserCombinators.ReadPrec
   ( 
   ReadPrec,      -- :: * -> *; instance Functor, Monad, MonadPlus
-  
+
   -- * Precedences
   Prec,          -- :: *; = Int
   minPrec,       -- :: Prec; = 0
@@ -44,7 +44,6 @@ module Text.ParserCombinators.ReadPrec
   )
  where
 
-
 import Text.ParserCombinators.ReadP
   ( ReadP
   , ReadS
@@ -61,10 +60,6 @@ import qualified Text.ParserCombinators.ReadP as ReadP
 
 import Control.Monad( MonadPlus(..), ap )
 import Cupid.Prelude( Alternative(empty, (<|>)) )
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- The readPrec type
@@ -93,7 +88,7 @@ instance Alternative ReadPrec where
 instance MonadPlus ReadPrec
 
 -- precedences
-  
+
 type Prec = Int
 
 minPrec :: Prec

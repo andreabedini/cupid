@@ -79,7 +79,6 @@ Version 3.0     28 May 1997
     -> IO () -> IO ()), rather than producing a string that you then
     print.
 
-
 Version 2.0     24 April 1997
   * Made empty into a left unit for <> as well as a right unit;
     it is also now true that
@@ -107,7 +106,6 @@ Relative to John's original paper, there are the following new features:
 3.  Some random useful extra combinators are provided.  
         <+> puts its arguments beside each other with a space between them,
             unless either argument is empty in which case it returns the other
-
 
         hcat is a list version of <>
         hsep is a list version of <+>
@@ -192,7 +190,7 @@ module Text.PrettyPrint.HughesPJ (
         fsep, fcat, 
 	nest,
         hang, punctuate,
-        
+
 	-- * Predicates on documents
 	isEmpty,
 
@@ -211,7 +209,6 @@ module Text.PrettyPrint.HughesPJ (
         Mode(..), TextDetails(..),
 
   ) where
-
 
 -- This module's (<>) is its own, left associative where the Prelude's is
 -- right associative, as in the pretty package; Doc is a Semigroup with it.
@@ -346,7 +343,6 @@ hang :: Doc -> Int -> Doc -> Doc
 -- | @punctuate p [d1, ... dn] = [d1 \<> p, d2 \<> p, ... dn-1 \<> p, dn]@
 punctuate :: Doc -> [Doc] -> [Doc]
 
-
 -- Displaying @Doc@ values. 
 
 instance Prelude.Semigroup Doc where
@@ -437,7 +433,6 @@ Miscellaneous
 <m2>    (x $$ y) <> z = x $$ (y <> z)
         if y non-empty
 
-
 Laws for list versions
 ~~~~~~~~~~~~~~~~~~~~~~
 <l1>    sep (ps++[empty]++qs)   = sep (ps ++ qs)
@@ -492,7 +487,6 @@ parens p        = char '(' <> p <> char ')'
 brackets p      = char '[' <> p <> char ']'
 braces p        = char '{' <> p <> char '}'
 
-
 hcat = foldr (<>)  empty
 hsep = foldr (<+>) empty
 vcat = foldr ($$)  empty
@@ -525,12 +519,10 @@ data Doc
 
 type RDoc = Doc         -- RDoc is a "reduced Doc", guaranteed not to have a top-level Above or Beside
 
-
 reduceDoc :: Doc -> RDoc
 reduceDoc (Beside p g q) = beside p g (reduceDoc q)
 reduceDoc (Above  p g q) = above  p g (reduceDoc q)
 reduceDoc p              = p
-
 
 data TextDetails = Chr  Char
                  | Str  String
@@ -540,25 +532,24 @@ nl_text    = Chr '\n'
 
 {-
   Here are the invariants:
-  
+
   * The argument of NilAbove is never Empty. Therefore
     a NilAbove occupies at least two lines.
-  
+
   * The arugment of @TextBeside@ is never @Nest@.
-  
-  
+
   * The layouts of the two arguments of @Union@ both flatten to the same 
     string.
-  
+
   * The arguments of @Union@ are either @TextBeside@, or @NilAbove@.
-  
+
   * The right argument of a union cannot be equivalent to the empty set
     (@NoDoc@).  If the left argument of a union is equivalent to the
     empty set (@NoDoc@), then the @NoDoc@ appears in the first line.
-  
+
   * An empty document is always represented by @Empty@.  It can't be
     hidden inside a @Nest@, or a @Union@ of two @Empty@s.
-  
+
   * The first line of every layout in the left argument of @Union@ is
     longer than the first line of any layout in the right argument.
     (1) ensures that the left argument has a first line.  In view of
@@ -578,13 +569,11 @@ nest_ k p = Nest k p
         -- Args of union are always RDocs
 union_ p q = Union p q
 
-
 -- Notice the difference between
 -- 	   * NoDoc (no documents)
 -- 	   * Empty (one empty document; no height and no width)
 -- 	   * text "" (a document containing the empty string;
 -- 		      one line high, but has no width)
-
 
 -- ---------------------------------------------------------------------------
 -- @empty@, @text@, @nest@, @union@
@@ -635,11 +624,11 @@ aboveNest _                   _ k _ | k `seq` False = undefined
 aboveNest NoDoc               g k q = NoDoc
 aboveNest (p1 `Union` p2)     g k q = aboveNest p1 g k q `union_` 
                                       aboveNest p2 g k q
-                                
+
 aboveNest Empty               g k q = mkNest k q
 aboveNest (Nest k1 p)         g k q = nest_ k1 (aboveNest p g (k - k1) q)
                                   -- p can't be Empty, so no need for mkNest
-                                
+
 aboveNest (NilAbove p)        g k q = nilAbove_ (aboveNest p g k q)
 aboveNest (TextBeside s sl p) g k q = k1 `seq` textBeside_ s sl rest
                                     where
@@ -647,7 +636,6 @@ aboveNest (TextBeside s sl p) g k q = k1 `seq` textBeside_ s sl rest
                                       rest = case p of
                                                 Empty -> nilAboveNest g k1 q
                                                 other -> aboveNest  p g k1 q
-
 
 nilAboveNest :: Bool -> Int -> RDoc -> RDoc
 -- Specification: text s <> nilaboveNest g k q 
@@ -675,7 +663,7 @@ p <+> q = beside_ p True  q
 
 beside :: Doc -> Bool -> RDoc -> RDoc
 -- Specification: beside g p q = p <g> q
- 
+
 beside NoDoc               g q   = NoDoc
 beside (p1 `Union` p2)     g q   = (beside p1 g q) `union_` (beside p2 g q)
 beside Empty               g q   = q
@@ -692,7 +680,6 @@ beside (TextBeside s sl p) g q   = textBeside_ s sl rest
                                   rest = case p of
                                            Empty -> nilBeside g q
                                            other -> beside p g q
-
 
 nilBeside :: Bool -> RDoc -> RDoc
 -- Specification: text "" <> nilBeside g p 
@@ -715,7 +702,6 @@ cat = sepX False        -- Don't
 
 sepX x []     = empty
 sepX x (p:ps) = sep1 x (reduceDoc p) 0 ps
-
 
 -- Specification: sep1 g k ys = sep (x : map (nest k) ys)
 --                            = oneLiner (x <g> nest k (hsep ys))
@@ -766,7 +752,6 @@ fcat = fill False
 fill g []     = empty
 fill g (p:ps) = fill1 g (reduceDoc p) 0 ps
 
-
 fill1 :: Bool -> RDoc -> Int -> [Doc] -> Doc
 fill1 g _                   k ys | k `seq` False = undefined
 fill1 g NoDoc               k ys = NoDoc
@@ -791,7 +776,6 @@ fillNB g Empty k (y:ys)    = nilBeside g (fill1 g (oneLiner (reduceDoc y)) k1 ys
                                 | otherwise = k
 
 fillNB g p k ys            = fill1 g p k ys
-
 
 -- ---------------------------------------------------------------------------
 -- Selecting the best layout
@@ -846,7 +830,7 @@ nicest1 w r sl p q | fits ((w `minn` r) - sl) p = p
 fits :: Int     -- Space available
      -> Doc
      -> Bool    -- True if *first line* of Doc fits in space available
- 
+
 fits n p    | n < 0 = False
 fits n NoDoc               = False
 fits n Empty               = True
@@ -879,7 +863,6 @@ oneLiner (TextBeside s sl p) = textBeside_ s sl (oneLiner p)
 oneLiner (Nest k p)          = nest_ k (oneLiner p)
 oneLiner (p `Union` q)       = oneLiner p
 
-
 -- ---------------------------------------------------------------------------
 -- Displaying the best layout
 
@@ -897,7 +880,6 @@ showDoc doc rest = fullRender PageMode 100 1.5 string_txt rest doc
 string_txt (Chr c)   s  = c:s
 string_txt (Str s1)  s2 = s1 ++ s2
 string_txt (PStr s1) s2 = s1 ++ s2
-
 
 fullRender OneLineMode _ _ txt end doc = easy_display space_text txt end (reduceDoc doc)
 fullRender LeftMode    _ _ txt end doc = easy_display nl_text    txt end (reduceDoc doc)
@@ -918,9 +900,9 @@ display mode page_width ribbon_width txt end doc
         lay k _            | k `seq` False = undefined
         lay k (Nest k1 p)  = lay (k + k1) p
         lay k Empty        = end
-    
+
         lay k (NilAbove p) = nl_text `txt` lay k p
-    
+
         lay k (TextBeside s sl p)
             = case mode of
                     ZigZagMode |  k >= gap_width
@@ -936,10 +918,10 @@ display mode page_width ribbon_width txt end doc
                                   lay1 (k + shift) s sl p )))
 
                     other -> lay1 k s sl p
-    
+
         lay1 k _ sl _ | k+sl `seq` False = undefined
         lay1 k s sl p = Str (indent k) `txt` (s `txt` lay2 (k + sl) p)
-    
+
         lay2 k _ | k `seq` False = undefined
         lay2 k (NilAbove p)        = nl_text `txt` lay k p
         lay2 k (TextBeside s sl p) = s `txt` (lay2 (k + sl) p)
@@ -984,11 +966,11 @@ spaces n | n <= 0    = ""
 
    In the example above, d2 and d1 are deeply nested, but `text "+"' is not, 
    so the layout function tries to "out-dent" it.
-   
+
    when I look at the Doc values that are generated, there are lots of
    Nest constructors with negative arguments.  see this sample output of
    d1 (obtained with cupid, :s -u)
-   
+
    tBeside (TextDetails_Chr 'a') 1 Doc_Empty) (Doc_NilAbove (Doc_Nest
    (-241) (Doc_TextBeside (TextDetails_Chr 'a') 1 Doc_Empty)))))
    (Doc_NilAbove (Doc_Nest (-236) (Doc_TextBeside (TextDetails_Chr 'a') 1

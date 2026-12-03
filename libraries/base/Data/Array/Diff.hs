@@ -56,7 +56,7 @@ module Data.Array.Diff (
     DiffUArray,    -- = IOToDiffArray IOUArray
 
     -- * Overloaded immutable array interface
-    
+
     -- | Module "Data.Array.IArray" provides the interface of diff arrays.
     -- They are instances of class 'IArray'.
     module Data.Array.IArray,
@@ -263,8 +263,6 @@ instance IArray (IOToDiffArray IOUArray) Word64 where
     unsafeAt      a i    = unsafePerformIO $ a `readDiffArray` i
     unsafeReplace a ies  = unsafePerformIO $ a `replaceDiffArray2` ies
 
-
-
 ------------------------------------------------------------------------
 -- The important stuff.
 
@@ -342,7 +340,6 @@ replaceDiffArray2 :: (MArray a e IO, Ix i)
 a `replaceDiffArray2` ies = do
     mapM_ (\(a,b) -> do evaluate a; evaluate b) ies
     a `replaceDiffArray` ies
-
 
 boundsDiffArray :: (MArray a e IO, Ix ix)
                 => IOToDiffArray a ix e

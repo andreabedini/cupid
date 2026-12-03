@@ -19,25 +19,13 @@ module Data.Word
 
 	Word,
 	Word8, Word16, Word32, Word64,
-	
+
 	-- * Notes
-	
+
 	-- $notes
 	) where
 
-
-
-
-
-
 import Cupid.Word
-
-
-
-
-
-
-
 
 {- $notes
 

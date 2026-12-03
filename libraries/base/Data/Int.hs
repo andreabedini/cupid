@@ -24,21 +24,7 @@ module Data.Int
 	-- $notes
 	) where
 
-
-
-
-
-
-
 import Cupid.Int ( Int8, Int16, Int32, Int64 )
-
-
-
-
-
-
-
-
 
 {- $notes
 

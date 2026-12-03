@@ -44,10 +44,6 @@ module System.Random
 
 import Prelude
 
-
-
-
-
 import System.CPUTime	( getCPUTime )
 import System.Time	( getClockTime, ClockTime(..) )
 
@@ -59,12 +55,6 @@ import Numeric		( readDec )
 -- The standard nhc98 implementation of Time.ClockTime does not match
 -- the extended one expected in this module, so we lash-up a quick
 -- replacement here.
-
-
-
-
-
-
 
 {- $intro
 
@@ -190,7 +180,6 @@ stdFromString s        = (mkStdGen num, rest)
 	where (cs, rest) = splitAt 6 s
               num        = foldl (\a x -> x + 3 * a) 1 (map ord cs)
 
-
 {- |
 The function 'mkStdGen' provides an alternative way of producing an initial
 generator, by mapping an 'Int' into a generator. Again, distinct arguments
@@ -264,7 +253,6 @@ class Random a where
   randomIO  :: IO a
   randomIO	   = getStdRandom random
 
-
 instance Random Int where
   randomR (a,b) g = randomIvalInteger (toInteger a, toInteger b) g
   random g        = randomR (minBound,maxBound) g
@@ -287,7 +275,7 @@ instance Random Bool where
 	 int2Bool _	= True
 
   random g	  = randomR (minBound,maxBound) g
- 
+
 instance Random Integer where
   randomR ival g = randomIvalInteger ival g
   random g	 = randomR (toInteger (minBound::Int), toInteger (maxBound::Int)) g
@@ -295,7 +283,7 @@ instance Random Integer where
 instance Random Double where
   randomR ival g = randomIvalDouble ival id g
   random g       = randomR (0::Double,1) g
-  
+
 -- hah, so you thought you were saving cycles by using Float?
 instance Random Float where
   random g        = randomIvalDouble (0::Double,1) realToFrac g
@@ -355,7 +343,7 @@ stdNext (StdGen s1 s2) = (z', StdGen s1'' s2'')
 		k    = s1 `quot` 53668
 		s1'  = 40014 * (s1 - k * 53668) - k * 12211
 		s1'' = if s1' < 0 then s1' + 2147483563 else s1'
-    
+
 		k'   = s2 `quot` 52774
 		s2'  = 40692 * (s2 - k' * 52774) - k' * 3791
 		s2'' = if s2' < 0 then s2' + 2147483399 else s2'

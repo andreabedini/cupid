@@ -19,7 +19,6 @@ instance Show Term where
                                            . shows n . showChar ')'
     showsPrec p (Num i)     = shows i
 
-
 -- What are the subterms of a given term?
 
 type Subterm                     = (Term,           -- The subterm expression
@@ -44,7 +43,6 @@ properSubterms (Num n)           = []
 down                            :: (Term -> Term) -> [Subterm] -> [Subterm]
 down f                           = map (\(t, e) -> (t, f.e))
 
-
 -- Some (semi-)general variations on standard themes:
 
 filter'                         :: (a -> Bool) -> [(a, b)] -> [(a, b)]
@@ -52,7 +50,6 @@ filter' p                        = filter (p.fst)
 
 map'                            :: (a -> b) -> [(a, c)] -> [(b, c)]
 map' f                           = map (\(a, c) -> (f a, c))
-
 
 -- Reductions:
 
@@ -82,7 +79,6 @@ redSequences t
        | null ts   = [ [t] ]
        | otherwise = [ t:rs | t'<-ts, rs<-redSequences t' ]
                      where ts = singleStep t
-
 
 -- Particular example:
 

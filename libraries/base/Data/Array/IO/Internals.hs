@@ -27,76 +27,12 @@ import Data.Int
 import Data.Word
 import Data.Typeable
 
-
 import Cupid.IOArray
-
 
 import Control.Monad.ST		( RealWorld, stToIO )
 import Foreign.Ptr		( Ptr, FunPtr )
 import Foreign.StablePtr	( StablePtr )
 import Data.Array.Base
-
-
-
-
-
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 iOArrayTc = mkTyCon "IOArray"; instance Typeable2 IOArray where { typeOf2 _ = mkTyConApp iOArrayTc [] }; instance Typeable a => Typeable1 (IOArray a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable (IOArray a b) where {   typeOf = typeOfDefault }
 
@@ -106,9 +42,6 @@ iOArrayTc = mkTyCon "IOArray"; instance Typeable2 IOArray where { typeOf2 _ = mk
 instance MArray IOArray e IO where
 
     getBounds   = return . boundsIOArray
-
-
-
 
     newArray    = newIOArray
     unsafeRead  = unsafeReadIOArray

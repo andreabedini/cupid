@@ -219,12 +219,6 @@ import Foreign.Storable
 -- Useful macros, until we have bang patterns
 --
 
-
-
-
-
-
-
 -- -----------------------------------------------------------------------------
 
 type ByteString = LazyByteString
@@ -698,7 +692,6 @@ splitAt i (LPS ps) = case splitAt' i ps of (a,b) -> (LPS a, LPS b)
                   P.drop (fromIntegral n) x : xs)
             else let (xs', xs'') = splitAt' (n - fromIntegral (P.length x)) xs
                    in (x:xs', xs'')
-
 
 -- | 'takeWhile', applied to a predicate @p@ and a ByteString @xs@,
 -- returns the longest prefix (possibly empty) of @xs@ of elements that
@@ -1188,19 +1181,7 @@ hGetN k h n = readChunks n >>= return . LPS
 -- is available. Chunks are read on demand, in @k@-sized chunks.
 hGetNonBlockingN :: Int -> Handle -> Int -> IO ByteString
 
-
-
-
-
-
-
-
-
-
-
-
 hGetNonBlockingN = hGetN
-
 
 -- | Read entire handle contents /lazily/ into a 'ByteString'. Chunks
 -- are read on demand, using the default chunk size.
@@ -1215,11 +1196,7 @@ hGet = hGetN defaultChunkSize
 -- waiting for data to become available, instead it returns only whatever data
 -- is available.
 
-
-
-
 hGetNonBlocking = hGet
-
 
 -- | Read an entire file /lazily/ into a 'ByteString'.
 readFile :: FilePath -> IO ByteString
@@ -1280,7 +1257,6 @@ filterMap f (x:xs) = case f x of
                     y | P.null y  ->     filterMap f xs      -- manually fuse the invariant filter
                       | otherwise -> y : filterMap f xs
 {-# INLINE filterMap #-}
-
 
 -- | 'findIndexOrEnd' is a variant of findIndex, that returns the length
 -- of the string if no element is found, rather than Nothing.

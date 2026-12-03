@@ -12,24 +12,6 @@
 --
 -----------------------------------------------------------------------------
 
- 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
- 
-
- 
-
- 
-
 module System.Posix.Signals (
   -- * The Signal type
   Signal,
@@ -345,7 +327,7 @@ getSignalMask = do
   withForeignPtr fp $ \p ->
     throwErrnoIfMinus1_ "getSignalMask" (c_sigprocmask 0 nullPtr p)
   return (SignalSet fp)
-   
+
 sigProcMask :: String -> CInt -> SignalSet -> IO ()
 sigProcMask fn how (SignalSet set) =
   withForeignPtr set $ \p_set ->
@@ -394,7 +376,7 @@ awaitSignal maybe_sigset = do
   return ()
   -- ignore the return value; according to the docs it can only ever be
   -- (-1) with errno set to EINTR.
- 
+
 foreign import ccall unsafe "HsBase.h sigsuspend"
   c_sigsuspend :: Ptr CSigset -> IO CInt
 

@@ -25,47 +25,15 @@ module Data.IORef
 	atomicModifyIORef',   -- :: IORef a -> (a -> (a,b)) -> IO b
 	atomicWriteIORef,     -- :: IORef a -> a -> IO ()
 
-
-
-
 	) where
 
 import Prelude	-- Explicit dependency helps 'make depend' do the right thing
 
-
 import Cupid.IORef
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- |Mutate the contents of an 'IORef'
 modifyIORef :: IORef a -> (a -> a) -> IO ()
 modifyIORef ref f = writeIORef ref . f =<< readIORef ref
-
 
 -- |Atomically modifies the contents of an 'IORef'.
 --
@@ -78,9 +46,6 @@ modifyIORef ref f = writeIORef ref . f =<< readIORef ref
 -- then using 'Control.Concurrent.MVar.MVar' instead is a good idea.
 --
 atomicModifyIORef :: IORef a -> (a -> (a,b)) -> IO b
-
-
-
 
 atomicModifyIORef = plainModifyIORef	-- Cupid has no preemption
   where plainModifyIORef r f = do

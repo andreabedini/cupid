@@ -21,24 +21,6 @@
 -- #hide
 module System.Posix.Internals where
 
- 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
- 
-
- 
-
- 
-
 import Cupid.SysConfig
 import Control.Monad
 import System.Posix.Types
@@ -120,7 +102,6 @@ statGetType p_stat = do
 	 -- Q: map char devices to RawDevice too?
 	| s_isblk c_mode        -> return RawDevice
 	| otherwise		-> ioError ioe_unknownfiletype
-    
 
 ioe_unknownfiletype = IOError Nothing UnsupportedOperation "fdType"
 			"unknown file type" Nothing
@@ -139,7 +120,7 @@ fdGetMode fd = do
 	 | wH        = WriteMode
 	 | rwH       = ReadWriteMode
 	 | otherwise = ReadMode
-	  
+
     return mode
 
 -- ---------------------------------------------------------------------------
@@ -272,7 +253,7 @@ foreign import ccall unsafe "HsBase.h read"
 
 foreign import ccall unsafe "dirUtils.h __hscore_renameFile"
    c_rename :: CString -> CString -> IO CInt
-		     
+
 foreign import ccall unsafe "HsBase.h rewinddir"
    c_rewinddir :: Ptr CDir -> IO ()
 
@@ -342,13 +323,13 @@ foreign import ccall unsafe "HsBase.h waitpid"
 -- traversing directories
 foreign import ccall unsafe "dirUtils.h __hscore_readdir"
   readdir  :: Ptr CDir -> Ptr (Ptr CDirent) -> IO CInt
- 
+
 foreign import ccall unsafe "HsBase.h __hscore_free_dirent"
   freeDirEnt  :: Ptr CDirent -> IO ()
- 
+
 foreign import ccall unsafe "HsBase.h __hscore_end_of_dir"
   end_of_dir :: CInt
- 
+
 foreign import ccall unsafe "HsBase.h __hscore_d_name"
   d_name :: Ptr CDirent -> IO CString
 

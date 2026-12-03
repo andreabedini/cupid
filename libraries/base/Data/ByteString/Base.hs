@@ -41,13 +41,6 @@ module Data.ByteString.Base (
         fromForeignPtr,         -- :: ForeignPtr Word8 -> Int -> ByteString
         toForeignPtr,           -- :: ByteString -> (ForeignPtr Word8, Int, Int)
 
-
-
-
-
-
-
-
         -- * Utilities
         inlinePerformIO,            -- :: IO a -> a
         nullForeignPtr,             -- :: ForeignPtr Word8
@@ -75,9 +68,6 @@ module Data.ByteString.Base (
 
         -- * Internal GHC magic
 
-
-
-
         -- * Chars
         w2c, c2w, isSpaceWord8
 
@@ -94,32 +84,12 @@ import Control.Exception        (assert)
 import Data.Char                (ord)
 import Data.Word                (Word8)
 
-
-
-
-
-
-
-
-
-
-
 import Data.Char                (chr)
 import System.IO.Unsafe         (unsafePerformIO)
 
-
-
-
-
 import Foreign.ForeignPtr       (mallocForeignPtrBytes)
 
-
-
-
-
-
 import Foreign.Ptr              (nullPtr)
-
 
 -- CFILES stuff is Cupid only
 {-# CFILES cbits/fpstring.c #-}
@@ -128,12 +98,6 @@ import Foreign.Ptr              (nullPtr)
 --
 -- Useful macros, until we have bang patterns
 --
-
-
-
-
-
-
 
 -- -----------------------------------------------------------------------------
 
@@ -145,10 +109,6 @@ import Foreign.Ptr              (nullPtr)
 data ByteString = PS {-# UNPACK #-} !(ForeignPtr Word8)
                      {-# UNPACK #-} !Int                -- offset
                      {-# UNPACK #-} !Int                -- length
-
-
-
-
 
 instance Show ByteString where
     showsPrec p ps r = showsPrec p (unpackWith w2c ps) r
@@ -189,8 +149,6 @@ packWith k str = unsafeCreate (length str) $ \p -> go p str
 newtype LazyByteString = LPS [ByteString] -- LPS for lazy packed string
     deriving (Show,Read
 
-
-
              )
 
 ------------------------------------------------------------------------
@@ -201,11 +159,8 @@ empty = PS nullForeignPtr 0 0
 
 nullForeignPtr :: ForeignPtr Word8
 
-
-
 nullForeignPtr = unsafePerformIO $ newForeignPtr_ nullPtr
 {-# NOINLINE nullForeignPtr #-}
-
 
 -- ---------------------------------------------------------------------
 --
@@ -307,66 +262,7 @@ createAndTrim' l f = do
 mallocByteString :: Int -> IO (ForeignPtr a)
 mallocByteString l = do
 
-
-
     mallocForeignPtrBytes l
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ------------------------------------------------------------------------
 
@@ -374,8 +270,6 @@ mallocByteString l = do
 w2c :: Word8 -> Char
 
 w2c = chr . fromIntegral
-
-
 
 {-# INLINE w2c #-}
 
@@ -408,10 +302,7 @@ isSpaceWord8 w = case w of
 {-# INLINE inlinePerformIO #-}
 inlinePerformIO :: IO a -> a
 
-
-
 inlinePerformIO = unsafePerformIO
-
 
 -- | Count the number of occurrences of each byte.
 --
@@ -473,7 +364,6 @@ foreign import ccall unsafe "string.h memmove" memmove
 foreign import ccall unsafe "string.h memset" memset
     :: Ptr Word8 -> Word8 -> CSize -> IO (Ptr Word8)
 
-
 -- ---------------------------------------------------------------------
 --
 -- Uses our C code
@@ -512,8 +402,4 @@ foreign import ccall unsafe "static sys/mman.h munmap" c_munmap
 
 -- ---------------------------------------------------------------------
 -- Internal GHC Haskell magic
-
-
-
-
 

@@ -94,33 +94,6 @@ import Data.Int
 import Data.Word
 import Data.List( foldl )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Cupid.Prelude	( Key(..), TypeRep(..), TyCon(..), Ratio,
 			  Exception, ArithException, IOException,
 			  ArrayException, AsyncException, Handle,
@@ -130,104 +103,6 @@ import Cupid.IOExts	( unsafePerformIO, unsafeCoerce )
 	-- For the Typeable instance
 import Cupid.Array	( Array )
 import Cupid.ConcBase	( MVar )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 	-- 
 	-- let fTy = mkTyCon "Foo" in show (mkTyConApp (mkTyCon ",,")
@@ -475,50 +350,6 @@ typeOf6Default x = typeOf7 x `mkAppTy` typeOf (argType x)
    argType :: t a b c d e f g -> a
    argType =  undefined
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -------------------------------------------------------------
 --
 --		Type-safe cast
@@ -577,7 +408,6 @@ eitherTc = mkTyCon "Either"; instance Typeable2 Either where { typeOf2 _ = mkTyC
 funTc = mkTyCon "->"; instance Typeable2 (->) where { typeOf2 _ = mkTyConApp funTc [] }; instance Typeable a => Typeable1 ((->) a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable ((->) a b) where {   typeOf = typeOfDefault }
 ioTc = mkTyCon "IO"; instance Typeable1 IO where { typeOf1 _ = mkTyConApp ioTc [] }; instance Typeable a => Typeable (IO a) where { typeOf = typeOfDefault }
 
-
 -- Types defined in GHC.IOBase
 mvarTc = mkTyCon "MVar"; instance Typeable1 MVar where { typeOf1 _ = mkTyConApp mvarTc [] }; instance Typeable a => Typeable (MVar a) where { typeOf = typeOfDefault }
 exceptionTc = mkTyCon "Exception"; instance Typeable Exception where { typeOf _ = mkTyConApp exceptionTc [] }
@@ -586,20 +416,8 @@ arithExceptionTc = mkTyCon "ArithException"; instance Typeable ArithException wh
 arrayExceptionTc = mkTyCon "ArrayException"; instance Typeable ArrayException where { typeOf _ = mkTyConApp arrayExceptionTc [] }
 asyncExceptionTc = mkTyCon "AsyncException"; instance Typeable AsyncException where { typeOf _ = mkTyConApp asyncExceptionTc [] }
 
-
 -- Types defined in GHC.Arr
 arrayTc = mkTyCon "Array"; instance Typeable2 Array where { typeOf2 _ = mkTyConApp arrayTc [] }; instance Typeable a => Typeable1 (Array a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable (Array a b) where {   typeOf = typeOfDefault }
-
-
-
-
-
-
-
-
-
-
-
 
 pairTc = mkTyCon ","; instance Typeable2 (,) where { typeOf2 _ = mkTyConApp pairTc [] }; instance Typeable a => Typeable1 ((,) a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable ((,) a b) where {   typeOf = typeOfDefault }
 tup3Tc = mkTyCon ",,"; instance Typeable3 (,,) where { typeOf3 _ = mkTyConApp tup3Tc [] }; instance Typeable a => Typeable2 ((,,) a) where {   typeOf2 = typeOf2Default }; instance (Typeable a, Typeable b) => Typeable1 ((,,) a b) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b, Typeable c) => Typeable ((,,) a b c) where {   typeOf = typeOfDefault }
@@ -627,7 +445,6 @@ tup7Tc = mkTyCon ",,,,,,"
 
 instance Typeable7 (,,,,,,) where
   typeOf7 tu = mkTyConApp tup7Tc []
-
 
 ptrTc = mkTyCon "Ptr"; instance Typeable1 Ptr where { typeOf1 _ = mkTyConApp ptrTc [] }; instance Typeable a => Typeable (Ptr a) where { typeOf = typeOfDefault }
 funPtrTc = mkTyCon "FunPtr"; instance Typeable1 FunPtr where { typeOf1 _ = mkTyConApp funPtrTc [] }; instance Typeable a => Typeable (FunPtr a) where { typeOf = typeOfDefault }
@@ -666,19 +483,11 @@ word64Tc = mkTyCon "Word64"; instance Typeable Word64 where { typeOf _ = mkTyCon
 tyconTc = mkTyCon "TyCon"; instance Typeable TyCon where { typeOf _ = mkTyConApp tyconTc [] }
 typeRepTc = mkTyCon "TypeRep"; instance Typeable TypeRep where { typeOf _ = mkTyConApp typeRepTc [] }
 
-
-
-
-
 ---------------------------------------------
 --
 --		Internals 
 --
 ---------------------------------------------
-
-
-
-
 
 data KeyPr = KeyPr !Key !Key deriving( Eq )
 
@@ -691,10 +500,6 @@ data Cache = Cache { next_key :: !(IORef Key),	-- Not used by GHC (calls genSym 
 
 {-# NOINLINE cache #-}
 
-
-
-
-
 cache :: Cache
 cache = unsafePerformIO $ do
 		empty_tc_tbl <- HT.new (==) HT.hashString
@@ -704,33 +509,13 @@ cache = unsafePerformIO $ do
 					tc_tbl = empty_tc_tbl, 
 					ap_tbl = empty_ap_tbl }
 
-
-
-
-
-
-
-
-
-
-
-
 		return ret
 
-
 newKey :: IORef Key -> IO Key
-
-
 
 newKey kloc = do { k@(Key i) <- readIORef kloc ;
 		   writeIORef kloc (Key (i+1)) ;
 		   return k }
-
-
-
-
-
-
 
 mkTyConKey :: String -> Key
 mkTyConKey str 

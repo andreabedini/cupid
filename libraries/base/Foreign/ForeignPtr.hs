@@ -33,10 +33,6 @@ module Foreign.ForeignPtr
 
 	, withForeignPtr
 
-
-
-
-
 	-- ** Low-level operations
 	, unsafeForeignPtrToPtr
 	, touchForeignPtr
@@ -52,38 +48,9 @@ module Foreign.ForeignPtr
 
 import Foreign.Ptr
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Cupid.ForeignPtr
 
-
-
 import Foreign.Storable	( Storable(sizeOf) )
-
-
-
-
-
-
-
-
-
-
 
 import Foreign.Marshal.Alloc	( malloc, mallocBytes, finalizerFree )
 
@@ -95,9 +62,6 @@ instance Ord (ForeignPtr a) where
 
 instance Show (ForeignPtr a) where
     showsPrec p f = showsPrec p (unsafeForeignPtrToPtr f)
-
-
-
 
 newForeignPtr :: FinalizerPtr a -> Ptr a -> IO (ForeignPtr a)
 -- ^Turns a plain memory reference into a foreign pointer, and
@@ -137,8 +101,6 @@ withForeignPtr fo io
        touchForeignPtr fo
        return r
 
-
-
 -- | This variant of 'newForeignPtr' adds a finalizer that expects an
 -- environment in addition to the finalized pointer.  The environment
 -- that will be passed to the finalizer is fixed by the second argument to
@@ -150,26 +112,6 @@ newForeignPtrEnv finalizer env p
        addForeignPtrFinalizerEnv finalizer env fObj
        return fObj
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 mallocForeignPtr :: Storable a => IO (ForeignPtr a)
 mallocForeignPtr = do
   r <- malloc
@@ -179,7 +121,6 @@ mallocForeignPtrBytes :: Int -> IO (ForeignPtr a)
 mallocForeignPtrBytes n = do
   r <- mallocBytes n
   newForeignPtr finalizerFree r
-
 
 -- | This function is similar to 'Foreign.Marshal.Array.mallocArray',
 -- but yields a memory area that has a finalizer attached that releases

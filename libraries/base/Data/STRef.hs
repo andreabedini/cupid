@@ -23,73 +23,10 @@ module Data.STRef (
 
 import Prelude
 
-
-
-
-
-
-
 import Cupid.ST
 import Data.Typeable
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 stRefTc = mkTyCon "STRef"; instance Typeable2 STRef where { typeOf2 _ = mkTyConApp stRefTc [] }; instance Typeable a => Typeable1 (STRef a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable (STRef a b) where {   typeOf = typeOfDefault }
-
 
 -- |Mutate the contents of an 'STRef'
 modifySTRef :: STRef s a -> (a -> a) -> ST s ()

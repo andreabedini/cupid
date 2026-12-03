@@ -16,12 +16,12 @@
 module Text.Read.Lex
   -- lexing types
   ( Lexeme(..)  -- :: *; Show, Eq
-  		
+
   -- lexer	
   , lex         -- :: ReadP Lexeme	Skips leading spaces
   , hsLex	-- :: ReadP String
   , lexChar	-- :: ReadP Char	Reads just one char, with H98 escapes
-  
+
   , readIntP    -- :: Num a => a -> (Char -> Bool) -> (Char -> Int) -> ReadP a
   , readOctP    -- :: Num a => ReadP a 
   , readDecP    -- :: Num a => ReadP a
@@ -31,22 +31,9 @@ module Text.Read.Lex
 
 import Text.ParserCombinators.ReadP
 
-
-
-
-
-
-
-
-
-
-
-
-
 import Prelude hiding ( lex )
 import Data.Char( chr, ord, isSpace, isAlpha, isAlphaNum )
 import Data.Ratio( Ratio, (%) )
-
 
 import Cupid.Prelude( Ratio(..) )
 
@@ -89,7 +76,6 @@ lexToken = lexEOF     +++
       	   lexId      +++ 
       	   lexNumber
 
-
 -- ----------------------------------------------------------------------
 -- End of file
 lexEOF :: ReadP Lexeme
@@ -131,7 +117,7 @@ lexId = lex_nan <++ lex_id
 	-- we parse them first.  
     lex_nan = (string "NaN"      >> return (Rat notANumber)) +++
   	      (string "Infinity" >> return (Rat infinity))
-  
+
     lex_id = do c <- satisfy isIdsChar
   		s <- munch isIdfChar
   		return (Ident (c:s))
@@ -140,11 +126,9 @@ lexId = lex_nan <++ lex_id
     isIdsChar c = isAlpha c || c == '_'
     isIdfChar c = isAlphaNum c || c `elem` "_'"
 
-
 infinity, notANumber :: Rational
 infinity   = 1 :% 0
 notANumber = 0 :% 0
-
 
 -- ---------------------------------------------------------------------------
 -- Lexing character literals
@@ -172,7 +156,7 @@ lexCharE =
       +++ lexNumeric
         +++ lexCntrlChar
           +++ lexAscii
-  
+
   lexEscChar =
     do c <- get
        case c of
@@ -187,7 +171,7 @@ lexCharE =
          '\"' -> return '\"'
          '\'' -> return '\''
          _    -> pfail
-  
+
   lexNumeric =
     do base <- lexBaseChar <++ return 10
        n    <- lexInteger base
@@ -273,7 +257,6 @@ lexCharE =
          , string "DEL" >> return '\DEL'
          ]
 
-
 -- ---------------------------------------------------------------------------
 -- string literal
 
@@ -291,7 +274,7 @@ lexString =
 
   lexStrItem = (lexEmpty >> lexStrItem)
 	       +++ lexCharE
-  
+
   lexEmpty =
     do char '\\'
        c <- get
@@ -311,7 +294,7 @@ lexNumber
   = lexHexOct  <++	-- First try for hex or octal 0x, 0o etc
 			-- If that fails, try for a decimal number
     lexDecNumber 	-- Start with ordinary digits
-		
+
 lexHexOct :: ReadP Lexeme
 lexHexOct
   = do	char '0'
@@ -337,7 +320,7 @@ lexDecNumber =
      return (value xs mFrac mExp)
  where
   value xs mFrac mExp = valueFracExp (val 10 0 xs) mFrac mExp
-  
+
   valueFracExp :: Integer -> Maybe Digits -> Maybe Integer 
 	       -> Lexeme
   valueFracExp a Nothing Nothing	

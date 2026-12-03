@@ -33,9 +33,6 @@ module Data.HashTable (
 -- This module is imported by Data.Dynamic, which is pretty low down in the
 -- module hierarchy, so don't import "high-level" modules
 
-
-
-
 import Prelude	hiding	( lookup )
 
 import Data.Tuple	( fst )
@@ -43,16 +40,6 @@ import Data.Bits
 import Data.Maybe
 import Data.List	( maximumBy, length, concat, foldl', partition )
 import Data.Int		( Int32 )
-
-
-
-
-
-
-
-
-
-
 
 import Data.Char	( ord )
 import Data.IORef	( IORef, newIORef, readIORef, writeIORef )
@@ -62,11 +49,7 @@ import Data.Int		( Int64 )
 import Cupid.IOArray	( IOArray, newIOArray,
 			  unsafeReadIOArray, unsafeWriteIOArray )
 
-
-
-
 import Control.Monad	( mapM, mapM_, sequence_ )
-
 
 -----------------------------------------------------------------------
 
@@ -81,14 +64,6 @@ freezeArray  :: MutArray a -> IO (HTArray a)
 thawArray    :: HTArray a -> IO (MutArray a)
 newMutArray   :: (Int32, Int32) -> a -> IO (MutArray a)
 
-
-
-
-
-
-
-
-
 type MutArray a = IOArray Int32 a
 type HTArray a = MutArray a -- Array Int32 a
 newMutArray = newIOArray
@@ -98,7 +73,6 @@ readMutArray arr i = unsafeReadIOArray arr (fromIntegral i)
 writeMutArray arr i x = unsafeWriteIOArray arr (fromIntegral i) x
 freezeArray = return -- unsafeFreeze
 thawArray = return -- unsafeThaw
-
 
 data HashTable key val = HashTable {
 	                             cmp     :: !(key -> key -> Bool),
@@ -278,7 +252,6 @@ insert :: HashTable key val -> key -> val -> IO ()
 
 insert ht key val =
   updatingBucket CanInsert (\bucket -> ((key,val):bucket, 1, ())) ht key
-
 
 -- ------------------------------------------------------------
 -- The core of the implementation is lurking down here, in findBucket,

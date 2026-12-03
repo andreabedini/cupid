@@ -28,21 +28,6 @@ import Data.Word
 import Foreign.Ptr
 import Foreign.StablePtr
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Data.Bits
 import Foreign.Storable
 import qualified Cupid.Array as Arr
@@ -51,196 +36,7 @@ import Cupid.Array ( unsafeIndex )
 import Cupid.ST ( STArray, ST(..), runST )
 import Cupid.ByteArray
 
-
 import Data.Typeable
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                                                                                                                                                                        
-
-                                                                                                                                                                                                                                                                                    
-
-
-
-                                                                                                                                                                                                                                                                                                                                                       
-
-
-
-
-
-
-
-                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-                                                         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -----------------------------------------------------------------------------
 -- Class of immutable arrays
@@ -292,7 +88,6 @@ unsafeAccumArrayST f e (l,u) ies = do
         unsafeWrite marr i (f old new)
         | (i, new) <- ies]
     return marr
-
 
 {-# INLINE array #-} 
 
@@ -399,47 +194,6 @@ listUArrayST (l,u) es = do
 -- whatever) applied to unpackCString#. Unfortunately unpackCString#
 -- calls seem to be floated out, then floated back into the middle
 -- of listUArrayST, so I was not able to do this.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 {-# INLINE (!) #-}
 -- | Returns the element of an immutable array at the specified index.
@@ -573,11 +327,7 @@ instance IArray Arr.Array e where
 -- "Data.Array.Unboxed" instead of "Data.Array").
 --
 
-
-
-
 data UArray i e = UArray !i !i !ByteArray
-
 
 uArrayTc = mkTyCon "UArray"; instance Typeable2 UArray where { typeOf2 _ = mkTyConApp uArrayTc [] }; instance Typeable a => Typeable1 (UArray a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable (UArray a b) where {   typeOf = typeOfDefault }
 
@@ -589,20 +339,10 @@ unsafeArrayUArray (l,u) ies default_elem = do
     sequence_ [unsafeWrite marr i e | (i, e) <- ies]
     unsafeFreezeSTUArray marr
 
-
-
-
-
-
-
-
-
-
 unsafeFreezeSTUArray :: STUArray s i e -> ST s (UArray i e)
 unsafeFreezeSTUArray (STUArray l u marr) = do
     arr <- unsafeFreezeMutableByteArray marr
     return (UArray l u arr)
-
 
 {-# INLINE unsafeReplaceUArray #-}
 unsafeReplaceUArray :: (MArray (STUArray s) e (ST s), Ix i)
@@ -679,22 +419,14 @@ showsIArray p a =
 -----------------------------------------------------------------------------
 -- Flat unboxed arrays: instances
 
-
 unsafeAtBArray :: Storable e => UArray i e -> Int -> e
 unsafeAtBArray (UArray _ _ arr) = readByteArray arr
-
 
 instance IArray UArray Bool where
     {-# INLINE bounds #-}
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies False)
-
-
-
-
-
-
 
     unsafeAt (UArray _ _ arr) i =
 	testBit (readByteArray arr (bOOL_INDEX i)::BitSet) (bOOL_SUBINDEX i)
@@ -713,9 +445,6 @@ instance IArray UArray Char where
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies '\0')
     {-# INLINE unsafeAt #-}
 
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -731,10 +460,6 @@ instance IArray UArray Int where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -749,10 +474,6 @@ instance IArray UArray Word where
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -770,9 +491,6 @@ instance IArray UArray (Ptr a) where
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies nullPtr)
     {-# INLINE unsafeAt #-}
 
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -787,10 +505,6 @@ instance IArray UArray (FunPtr a) where
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies nullFunPtr)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -807,10 +521,6 @@ instance IArray UArray Float where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -825,10 +535,6 @@ instance IArray UArray Double where
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -845,10 +551,6 @@ instance IArray UArray (StablePtr a) where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies nullStablePtr)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -860,21 +562,13 @@ instance IArray UArray (StablePtr a) where
 
 -- bogus StablePtr value for initialising a UArray of StablePtr.
 
-
-
-
 nullStablePtr = castPtrToStablePtr nullPtr
-
 
 instance IArray UArray Int8 where
     {-# INLINE bounds #-}
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -891,10 +585,6 @@ instance IArray UArray Int16 where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -909,10 +599,6 @@ instance IArray UArray Int32 where
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -929,10 +615,6 @@ instance IArray UArray Int64 where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -947,10 +629,6 @@ instance IArray UArray Word8 where
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -967,10 +645,6 @@ instance IArray UArray Word16 where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -986,10 +660,6 @@ instance IArray UArray Word32 where
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
 
-
-
-
-
     unsafeAt = unsafeAtBArray
 
     {-# INLINE unsafeReplace #-}
@@ -1004,10 +674,6 @@ instance IArray UArray Word64 where
     bounds (UArray l u _) = (l,u)
     {-# INLINE unsafeArray #-}
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies 0)
-
-
-
-
 
     unsafeAt = unsafeAtBArray
 
@@ -1178,9 +844,7 @@ instance MArray (STArray s) e (Lazy.ST s) where
     {-# INLINE unsafeWrite #-}
     unsafeWrite arr i e = strictToLazyST (ArrST.unsafeWriteSTArray arr i e)
 
-
 sTArrayTc = mkTyCon "STArray"; instance Typeable3 STArray where { typeOf3 _ = mkTyConApp sTArrayTc [] }; instance Typeable a => Typeable2 (STArray a) where {   typeOf2 = typeOf2Default }; instance (Typeable a, Typeable b) => Typeable1 (STArray a b) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b, Typeable c) => Typeable (STArray a b c) where {   typeOf = typeOfDefault }
-
 
 -----------------------------------------------------------------------------
 -- Flat unboxed mutable arrays (ST monad)
@@ -1201,347 +865,9 @@ sTArrayTc = mkTyCon "STArray"; instance Typeable3 STArray where { typeOf3 _ = mk
 -- don\'t use 'STUArray' if you require the non-strictness that
 -- 'STArray' provides.
 
-
-
-
 data STUArray s i a = STUArray !i !i !(MutableByteArray s)
 
-
 stUArrayTc = mkTyCon "STUArray"; instance Typeable3 STUArray where { typeOf3 _ = mkTyConApp stUArrayTc [] }; instance Typeable a => Typeable2 (STUArray a) where {   typeOf2 = typeOf2Default }; instance (Typeable a, Typeable b) => Typeable1 (STUArray a b) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b, Typeable c) => Typeable (STUArray a b c) where {   typeOf = typeOfDefault }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 newMBArray_ :: (Ix i, Storable e) => (i,i) -> ST s (STUArray s i e)
 newMBArray_ = makeArray undefined
@@ -1678,13 +1004,12 @@ bitSetSize = bitSize (0::BitSet)
 
 bOOL_SCALE :: Int -> Int
 bOOL_SCALE n = (n + bitSetSize - 1) `div` bitSetSize
- 
+
 bOOL_INDEX :: Int -> Int
 bOOL_INDEX i = i `div` bitSetSize
 
 bOOL_SUBINDEX :: Int -> Int
 bOOL_SUBINDEX i = i `mod` bitSetSize
-
 
 -----------------------------------------------------------------------------
 -- Freezing
@@ -1698,21 +1023,6 @@ freeze marr = do
   ies <- sequence [do e <- unsafeRead marr i; return (i,e)
                    | i <- [0 .. rangeSize (l,u) - 1]]
   return (unsafeArray (l,u) ies)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- In-place conversion of mutable arrays to immutable ones places
 -- a proof obligation on the user: no other parts of your code can
@@ -1769,29 +1079,10 @@ thaw arr = case bounds arr of
                | i <- [0 .. rangeSize (l,u) - 1]]
     return marr
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 thawSTUArray :: Ix i => UArray i e -> ST s (STUArray s i e)
 thawSTUArray (UArray l u arr) = do
     marr <- thawByteArray arr
     return (STUArray l u marr)
-
 
 -- In-place conversion of immutable arrays to mutable ones places
 -- a proof obligation on the user: no other parts of your code can
@@ -1835,27 +1126,9 @@ thawSTUArray (UArray l u arr) = do
 unsafeThaw :: (Ix i, IArray a e, MArray b e m) => a i e -> m (b i e)
 unsafeThaw = thaw
 
-
-
-
-
-
-
-
-
-
-
-
-
 -- | Casts an 'STUArray' with one element type into one with a
 -- different element type.  All the elements of the resulting array
 -- are undefined (unless you know what you\'re doing...).
-
-
-
-
-
-
 
 castSTUArray :: STUArray s ix a -> ST s (STUArray s ix b)
 castSTUArray (STUArray l u marr) = return (STUArray l u marr)

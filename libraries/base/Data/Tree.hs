@@ -24,10 +24,6 @@ module Data.Tree(
 	unfoldTreeM_BF, unfoldForestM_BF,
     ) where
 
-
-
-
-
 import Control.Applicative (Applicative(..), (<$>))
 import Control.Monad
 import Data.Monoid (Monoid(..))
@@ -37,84 +33,15 @@ import Data.Foldable (Foldable(foldMap), toList)
 import Data.Traversable (Traversable(traverse))
 import Data.Typeable
 
-
-
-
-
 -- | Multi-way trees, also known as /rose trees/.
 data Tree a   = Node {
 		rootLabel :: a,		-- ^ label value
 		subForest :: Forest a	-- ^ zero or more child trees
 	}
 
-
-
-
   deriving (Eq, Read, Show)
 
-
-
-
-
-
-
 type Forest a = [Tree a]
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 treeTc = mkTyCon "Tree"; instance Typeable1 Tree where { typeOf1 _ = mkTyConApp treeTc [] }; instance Typeable a => Typeable (Tree a) where { typeOf = typeOfDefault }
 
