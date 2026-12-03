@@ -215,8 +215,9 @@ evaluate expression.
 \fB:type\fP \fIexpr\fP
 print type of expression.
 .TP
-.B :?
+.B :help
 display this list of commands.
+\fB:?\fP is another name for \fB:help\fP.
 .TP
 \fB:set\fP \fIoptions\fP
 set command line options.

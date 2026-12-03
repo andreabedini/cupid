@@ -86,7 +86,7 @@ class Cupid:
 
 
 def after_banner(text):
-    return text.split("Type :? for help.\n", 1)[-1]
+    return text.split("Type :help for help.\n", 1)[-1]
 
 
 def rows(lines):
