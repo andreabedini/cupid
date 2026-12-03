@@ -1120,13 +1120,17 @@ Command readCommand(struct cmd *cmds, Char start, Char sys) {
         } while (c0 != EOF && !isIn(c0, SPACE));
     endToken();
 
+    /* Only the whole name: an abbreviation would stop meaning the same
+     * command once another is added with the same start */
     for (; cmds->cmdString; ++cmds)
-        if (strcmp((cmds->cmdString), tokenStr) == 0 ||
-            (tokenStr[0] == start &&
-             tolower(tokenStr[1]) == (cmds->cmdString)[1] &&
-             tokenStr[2] == '\0'))
+        if (strcmp((cmds->cmdString), tokenStr) == 0)
             return (cmds->cmdCode);
     return BADCMD;
+}
+
+/* The word readCommand read last: after BADCMD, what was typed */
+const char *commandWord(void) {
+    return tokenStr;
 }
 
 /* Read filename from input (if any) */

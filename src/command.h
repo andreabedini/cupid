@@ -19,6 +19,7 @@ struct cmd {
 };
 
 extern Command readCommand(struct cmd *, Char, Char);
+extern const char *commandWord(void);
 
 #define EDIT 0
 #define FIND 1

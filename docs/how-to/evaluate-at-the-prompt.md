@@ -79,7 +79,7 @@ Shapes> map toUpper "circle"
 `cupid -i Shapes.hs` starts the interpreter with the module already
 loaded.
 
-After you change the file, `:reload` (or `:r`) loads it again.
+After you change the file, `:reload` loads it again.
 `:edit` opens the file in your editor, at the line of the last error if
 there was one, and reloads when the editor exits; [Make `:edit` open
 your editor](configure-the-editor.md) sets which editor that is.
