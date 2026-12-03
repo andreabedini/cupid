@@ -4,10 +4,12 @@ What to expect first, with links to the details.
 
 ## What it is
 
-<a id="summary"></a><a id="see-also"></a>Cupid accepts Haskell 2010: the Haskell 98 language with hierarchical
-module names, the foreign function interface, pattern guards, empty
-data declarations and `then` and `else` at do-block indentation.  The
-n+k patterns that Haskell 2010 removed are not accepted.
+<a id="summary"></a><a id="see-also"></a>Cupid accepts Haskell 2010, with the deviations listed in
+[Haskell 2010 conformance](haskell-2010.md).  Haskell 2010 is the
+Haskell 98 language with hierarchical module names, the foreign function
+interface, pattern guards, empty data declarations and `then` and `else`
+at do-block indentation.  The n+k patterns that Haskell 2010 removed are
+not accepted.
 
 `LANGUAGE` pragmas are read as comments.  The [extensions](extensions.md)
 Cupid has are always on, except overlapping instances, which need `+o`.  Two
