@@ -91,7 +91,7 @@ couldn't pass as arguments, and added that the ability to pun, treating a value 
 one type as another, had turned out to be quite convenient (RR-1030, p. 5).  Cupid
 keeps the aliases for a further reason: wrapper structs would fight the thousands
 of uses of generic operations such as `hd` and `cons`, and a typed heap would be a
-rewrite of the runtime.  Instead, in a `checks` build, the entry points where
+rewrite of the runtime.  Instead, in a debug build, the entry points where
 categories meet check a tree's shape at run time (`tagcheck.c`).
 
 ## `INFIX` and `ONLY`: two kinds of tag

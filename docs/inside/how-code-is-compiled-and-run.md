@@ -4,8 +4,8 @@
 with no addition in it and no call: the code for `total` looks at its
 argument, builds a graph and returns.  This chapter explains why that is
 the right thing for it to do, and how `src/compiler.c` and `src/machine.c`
-get there.  By the end you should be able to read what the `+D` toggle
-prints, and to predict the shape of a listing before you see it.
+get there.  By the end you should be able to read what `:code` prints,
+and to predict the shape of a listing before you see it.
 
 The listings here have their addresses replaced by labels and carry
 hand-written comments, and invented names are written descriptively; [How
@@ -683,7 +683,7 @@ and `sp` is the stack pointer:
 
 There is a single `FAIL` instruction, written once at a fixed address when
 the machine is installed, and every failing branch jumps to it.  That's the
-`FAIL` in the listings, where a raw listing prints its address, `0x0000`.
+`FAIL` in the listings, where `:trace` prints its address, `0x0000`.
 
 A string constant is kept as its `Text` and expanded into list cells lazily
 as it is consumed (`evalString`), so a long literal costs nothing until
@@ -755,13 +755,14 @@ counts, compare them from fresh sessions, as the next section does.
 
 ## Seeing the code
 
-A `checks` build has the `+D` toggle.  With it, `:load` prints each
-definition as the code generator receives it and the instructions it
-produces, and evaluating an expression traces `run` and `eval`.  A raw
-listing has addresses where these have labels, and invented names such as
-`v87` where these have `dNumInt`.  A raw cell prints as `$` and its integer
-value, so `$302` in a `codeGen =` line is an offset, and `$203` in a listing
-is what's written `(,)` above.
+`:code` followed by a function's name prints its listing as this chapter
+does, labels and all, followed by the listing of any local function lifted
+out of it.  Only the invented names differ: where these listings have
+`dNumInt` or `go'`, `:code` prints a name such as `v87`.
+
+`:trace` followed by an expression evaluates it, printing each name `eval`
+enters and leaves and each instruction `run` executes, with the address
+where `:code` has a label.
 
 These exercises are optional, and they matter more once you've read the whole
 chapter.  The programs are in `tests/doc-sessions/Exercises.hs`.  Write down
@@ -869,9 +870,7 @@ pick, arity 2
 
 **4.** Write `map` for yourself and annotate its listing as was done for
 `total`.  Which node does `ROOT` save?  Then look at the listing for the
-`Prelude`'s own `map`, by starting a `checks` build with `CUPIDFLAGS=+D` in the
-environment so that the `Prelude`'s compilation is printed too.  Why is it two
-functions?
+`Prelude`'s own `map`, with `:code map`.  Why is it two functions?
 
 **5.** Change the source.  How much is the root optimisation worth today?  In
 `analyseAp` in `machine.c`, make the test `e == cg->definingName` always false,

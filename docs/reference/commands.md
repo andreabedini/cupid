@@ -164,6 +164,31 @@ Cupid> :type 1+2
 
 Defaulting is not applied unless the `+T` option is set.
 
+### `:trace` *expr*
+
+Evaluate *expr* as the prompt does, and print what the machine does on
+the way: each name as evaluation enters it and, when a function is
+applied to all its arguments, as it leaves, and in between each
+instruction executed, at its address, where `:code` prints a label.  The
+indentation is the height of the machine's stack.  The trace starts with
+the code that prints the result, so the expression itself comes some
+way in, and the result is printed among the trace as it is produced:
+
+```
+Cupid> :trace not True
+...
+                     Entering not
+                      0x0078: LEVAL	1
+                       Entering True
+                      0x007A: TEST	True	0x0080
+                      0x007D: CELL	False
+                      0x007F: RUPDATE
+                     Leaving not
+...
+```
+
+The trace ends with the evaluation, or at an error or an interrupt.
+
 ### `:main` *argument* ...
 
 Run `main` from the current module with `getArgs` returning the
@@ -298,6 +323,47 @@ instance Show a => Show (Maybe a)
 
 With `+k` set, classes and type constructors are shown with their
 kinds.  With no argument, `:info` lists the loaded files.
+
+### `:code` *name* ...
+
+List the code compiled for each named function: the instructions of the
+machine that runs it, which [How code is compiled and
+run](../inside/how-code-is-compiled-and-run.md) explains.  The listing
+starts with the function's name and arity.  A jump target is a label,
+`L1`, `L2` and so on, and a jump to the shared instruction that reports a
+failed match says `FAIL`.  A local function is compiled as a function of
+its own, under a name the compiler invents, and its listing follows that
+of the function it came from:
+
+```
+Cupid> :code map
+map, arity 2
+        LOAD    1
+        LOAD    2
+        CELL    v1325
+        MKAP    1
+        RUPDAP
+
+v1325, arity 2
+        LEVAL   1
+        TEST    []  L1
+        CELL    []
+        RUPDATE
+L1:     TEST    :  FAIL
+        LOAD    3
+        ROOT    1
+        MKAP    1
+        LOAD    4
+        LOAD    2
+        MKAP    1
+        CELL    :
+        MKAP    1
+        RUPDAP
+```
+
+The invented names, such as `v1325`, change as the libraries do.  A
+constructor or a primitive has no code of its own, and `:code` says so.
+Qualified names are looked up as `:info` looks them up.
 
 ### `:browse` [`all`] [*module* ...]
 
