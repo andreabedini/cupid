@@ -112,7 +112,7 @@ Print type after each evaluation (default: off)
 Apply the Haskell defaulting rules before printing types (default: off)
 .TP
 .B +g
-Print number of cells recovered after each garbage collection (default: off)
+Print number of cells free after each garbage collection (default: off)
 .TP
 .B +Q
 Qualify names when printing (default: off)
@@ -193,8 +193,9 @@ Once the interpreter has been loaded, the following commands are available:
 clear all modules except the prelude,
 and load the specified modules.
 .TP
-\fB:also\fP \fImodules\fP
+\fB:add\fP \fImodules\fP
 read additional modules.
+\fB:also\fP is another name for \fB:add\fP.
 .TP
 .B :reload
 repeat last \fBload\fP command.
@@ -214,14 +215,21 @@ evaluate expression.
 \fB:type\fP \fIexpr\fP
 print type of expression.
 .TP
-.B :?
+.B :help
 display this list of commands.
+\fB:?\fP is another name for \fB:help\fP.
 .TP
 \fB:set\fP \fIoptions\fP
 set command line options.
 .TP
 .B :set
 help on command line options.
+.TP
+.B :show modules
+list the loaded modules and their files.
+.TP
+.B :show paths
+show the working directory and the module search path.
 .TP
 \fB:names\fP [\fIpatterns\fP]
 list names currently in scope matching any of the shell-style patterns.
@@ -258,7 +266,8 @@ exit Cupid interpreter.
 .PP
 Any command may be abbreviated to \fB:\fIc\fR where
 \fIc\fP is the first character in the full name,
-except \fB:main\fP, because \fB:m\fP means \fB:module\fP.
+except \fB:main\fP and \fB:show\fP, because \fB:m\fP means \fB:module\fP
+and \fB:s\fP means \fB:set\fP.
 On most systems, you can also
 exit from \fICupid\fP by typing the end-of-file character (^D).
 .PP

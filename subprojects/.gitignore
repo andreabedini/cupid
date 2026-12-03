@@ -1,0 +1,6 @@
+# What meson downloads and unpacks; only the wraps and our build files
+# for them are sources.
+/*
+!/.gitignore
+!/*.wrap
+!/packagefiles/

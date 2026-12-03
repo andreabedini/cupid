@@ -31,7 +31,7 @@ Cupid> length [1..60000]
 {{Gc:982638}}60000
 ```
 
-Each `{{Gc:n}}` is a collection that recovered `n` cells.  With the
+Each `{{Gc:n}}` is a collection after which `n` cells are free.  With the
 default heap of a million cells most evaluations trigger few
 collections, so for this step start Cupid with a small heap to see the
 pattern:
@@ -46,7 +46,7 @@ Cupid> length [1..60000]
 {{Gc:232614}}{{Gc:232619}}{{Gc:232616}}{{Gc:232612}}{{Gc:232618}}{{Gc:232617}}{{Gc:232612}}60000
 ```
 
-The number recovered is nearly the same at every collection, so the
+The number free is nearly the same at every collection, so the
 computation runs in constant space.  Compare:
 
 ```
@@ -57,7 +57,7 @@ Cupid> let xs = [1..60000] in sum xs `div` length xs
 {{Gc:58828}}{{Gc:78437}}{{Gc:104584}}{{Gc:139443}}{{Gc:185925}}30000
 ```
 
-The amount recovered falls steadily while `sum` traverses the list,
+The number free falls steadily while `sum` traverses the list,
 because `xs` is kept alive for `length`, and climbs again once
 `length` starts consuming it.  The messages are interleaved with the
 program's own output, and one more appears just before the next prompt,

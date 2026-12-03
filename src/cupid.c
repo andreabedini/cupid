@@ -22,6 +22,10 @@
 #include "module.h"
 #include "run.h"
 #include <setjmp.h>
+#if USE_ISOCLINE
+# include <isocline.h>
+# include "highlight.h"
+#endif
 #include <ctype.h>
 
 #include <stdio.h>
@@ -36,6 +40,8 @@ static void load(void);
 static void editor(void);
 static void find(void);
 static void setModule(void);
+static void show(void);
+static void showUsage(void);
 static void showtype(void);
 static char *objToStr(Module, Cell);
 static void info(void);
@@ -47,6 +53,10 @@ static void expandPath(char *, char *, unsigned int);
 static void browse(void);
 static void initialize(int, char *[]);
 static void clearEvalModule(void);
+#if USE_ISOCLINE
+static void completeInput(ic_completion_env_t *, const char *);
+static void highlightInput(ic_highlight_env_t *, const char *, void *);
+#endif
 
 /* --------------------------------------------------------------------------
  * Local data areas:
@@ -81,6 +91,11 @@ static void initialize(int argc, char *argv[]) {
     setCupidArgs(1, defaultArgv);
 
     clearEvalModule(); /* evaluate wrt last module by default */
+#if USE_ISOCLINE
+    ic_set_default_completer(completeInput, NULL);
+    defineHighlightStyles();
+    ic_set_default_highlighter(highlightInput, NULL);
+#endif
     readScripts(0);
 }
 
@@ -187,29 +202,48 @@ void shutdownCupid(void) {
  * ------------------------------------------------------------------------*/
 
 static struct cmd cmds[] = {
-    {":?", HELP},         {":cd", CHGDIR},  {":also", ALSO},
-    {":type", TYPEOF},    {":!", SYSTEM},   {":load", LOAD},
-    {":reload", RELOAD},  {":gc", COLLECT}, {":edit", EDIT},
-    {":quit", QUIT},      {":set", SET},    {":find", FIND},
-    {":names", NAMES},    {":info", INFO},  {":module", SETMODULE},
-    {":browse", BROWSE},  {":main", MAIN},  {":xplain", XPLAIN},
-    {":version", PNTVER}, {"", EVAL},       {0, 0}};
+    {":help", HELP},
+    {":?", HELP}, /* Hugs's name for :help */
+    {":cd", CHGDIR},
+    {":add", ADD},
+    {":also", ADD}, /* Hugs's name for :add */
+    {":type", TYPEOF},
+    {":!", SYSTEM},
+    {":load", LOAD},
+    {":reload", RELOAD},
+    {":gc", COLLECT},
+    {":edit", EDIT},
+    {":quit", QUIT},
+    {":set", SET},
+    {":find", FIND},
+    {":names", NAMES},
+    {":info", INFO},
+    {":module", SETMODULE},
+    {":browse", BROWSE},
+    {":main", MAIN},
+    {":xplain", XPLAIN},
+    {":version", PNTVER},
+    {":show", SHOW},
+    {"", EVAL},
+    {0, 0},
+};
 
 static void menu(void) {
     Printf("LIST OF COMMANDS:  Any command may be abbreviated to :c where\n");
     Printf("c is the first character in the full name.\n\n");
     Printf(":load <filenames>   load modules from specified files\n");
     Printf(":load               clear all files except prelude\n");
-    Printf(":also <filenames>   read additional modules\n");
+    Printf(":add <filenames>    read additional modules\n");
     Printf(":reload             repeat last load command\n");
     Printf(":edit <filename>    edit file\n");
     Printf(":edit               edit last module\n");
     Printf(":module <module>    set module for evaluating expressions\n");
     Printf("<expr>              evaluate expression\n");
     Printf(":type <expr>        print type of expression\n");
-    Printf(":?                  display this list of commands\n");
+    Printf(":help               display this list of commands\n");
     Printf(":set <options>      set command line options\n");
     Printf(":set                help on command line options\n");
+    showUsage();
     Printf(":names [pat]        list names currently in scope\n");
     Printf(":info <names>       describe named objects\n");
     Printf(":browse <modules>   browse names exported by <modules>\n");
@@ -229,7 +263,7 @@ static void guidance(void) {
 }
 
 static void forHelp(void) {
-    Printf("Type :? for help.\n");
+    Printf("Type :help for help.\n");
 }
 
 /* --------------------------------------------------------------------------
@@ -384,8 +418,15 @@ static void setModule(void) {
         Text t = findText(s);
         Module m = findModule(t);
         if (isNull(m)) {
+            bool onPath = findMPathname(s) != NULL;
             errHead(0);
-            errPrintf("Cannot find module \"%s\"", s);
+            if (onPath)
+                errPrintf("Module \"%s\" is not loaded; :add %s loads it", s,
+                          s);
+            else
+                errPrintf("Module \"%s\" is not loaded, and the search path "
+                          "has no file for it",
+                          s);
             errFail();
         } else {
             evalModule = t;
@@ -396,6 +437,248 @@ static void setModule(void) {
         setLastEdit(fileOfModule(lastModule()), 0);
     }
 }
+
+/* --------------------------------------------------------------------------
+ * Show the interpreter's state:
+ * ------------------------------------------------------------------------*/
+
+static void showUsage(void) {
+    Printf(":show modules       list the loaded modules and their files\n");
+    Printf(":show paths         show the working directory and search path\n");
+}
+
+static void showPaths(void) {
+    char cwd[FILENAME_MAX + 1];
+
+    Printf("current working directory:\n");
+    if (getcwd(cwd, sizeof(cwd)))
+        Printf("  %s\n", cwd);
+    else
+        Printf("  (unknown)\n");
+    Printf("module search path:\n");
+    printSearchPath();
+}
+
+/* :show item, where item names what to show */
+static void show(void) {
+    enum { MODULES, PATHS } item;
+    char *s = readFilename();
+
+    if (!s) {
+        showUsage();
+        return;
+    }
+    if (strcmp(s, "modules") == 0) {
+        item = MODULES;
+    } else if (strcmp(s, "paths") == 0) {
+        item = PATHS;
+    } else {
+        errHead(0);
+        errPrintf("Cannot show \"%s\"; try modules or paths", s);
+        errFail();
+    }
+    if (readFilename()) {
+        errHead(0);
+        errPrintf(":show takes one argument");
+        errFail();
+    }
+    switch (item) {
+    case MODULES:
+        listModules(findEvalModule());
+        break;
+    case PATHS:
+        showPaths();
+        break;
+    }
+}
+
+#if USE_ISOCLINE
+/* --------------------------------------------------------------------------
+ * Tab completion at the prompt.
+ *
+ * isocline calls completeInput with the line up to the cursor.  Tab at
+ * the start of a line lists the commands.  The first word of a line that starts
+ * with ':' is completed as a command; after
+ * it, what a word is completed as depends on the command.  Anything else
+ * is an expression, whose words are completed as names in scope in the
+ * current module.  This runs while the interpreter waits for a line, so
+ * it only reads the tables: it must not allocate cells or fail.
+ * ------------------------------------------------------------------------*/
+
+/* The command that the first word of line, of length len, names, by the
+ * rules readCommand uses: the whole name, or its first letter */
+static Command commandNamed(const char *word, size_t len) {
+    struct cmd *c;
+    for (c = cmds; c->cmdString; ++c) {
+        if (c->cmdString[0] == '\0')
+            continue;
+        if (strlen(c->cmdString) == len &&
+            strncmp(c->cmdString, word, len) == 0)
+            return c->cmdCode;
+        if (len == 2 && word[0] == ':' &&
+            tolower((unsigned char)word[1]) == c->cmdString[1])
+            return c->cmdCode;
+    }
+    return BADCMD;
+}
+
+/* Offer word if it starts with prefix, followed by a space, as GHCi
+ * does, so that what comes next can be typed at once; false if isocline
+ * wants no more */
+static bool offer(ic_completion_env_t *cenv, const char *prefix,
+                  const char *word) {
+    char completion[256];
+    if (!ic_starts_with(word, prefix))
+        return true;
+    if ((size_t)snprintf(completion, sizeof(completion), "%s ", word) >=
+        sizeof(completion))
+        return true;
+    return ic_add_completion_ex(cenv, completion, word, NULL);
+}
+
+static bool offerText(ic_completion_env_t *cenv, const char *prefix, Text t) {
+    return offer(cenv, prefix, textToStr(t));
+}
+
+/* Offer each of the strings that starts with prefix */
+static void completeFrom(ic_completion_env_t *cenv, const char *prefix,
+                         const char **words) {
+    for (; *words; ++words)
+        if (!offer(cenv, prefix, *words))
+            return;
+}
+
+static void completeCommand(ic_completion_env_t *cenv, const char *prefix) {
+    struct cmd *c;
+    for (c = cmds; c->cmdString; ++c)
+        if (c->cmdString[0] != '\0' && !offer(cenv, prefix, c->cmdString))
+            return;
+}
+
+static void completeModule(ic_completion_env_t *cenv, const char *prefix) {
+    Module m;
+    for (m = MODMIN; isValidModule(m); ++m)
+        if (!offerText(cenv, prefix, moduleRec(m)->text))
+            return;
+}
+
+/* The names, types and classes in scope in the current module: its own
+ * and those it imports */
+static void completeName(ic_completion_env_t *cenv, const char *prefix) {
+    Module m = findEvalModule();
+    List xs;
+    if (prefix[0] == '\0') /* too many to be useful */
+        return;
+    for (xs = moduleRec(m)->names; nonNull(xs); xs = tl(xs))
+        if (isName(hd(xs)) && !inventedText(nameRec(hd(xs))->text) &&
+            !offerText(cenv, prefix, nameRec(hd(xs))->text))
+            return;
+    for (xs = moduleRec(m)->tycons; nonNull(xs); xs = tl(xs))
+        if (isTycon(hd(xs)) && !offerText(cenv, prefix, tyconRec(hd(xs))->text))
+            return;
+    for (xs = moduleRec(m)->classes; nonNull(xs); xs = tl(xs))
+        if (isClass(hd(xs)) &&
+            !offerText(cenv, prefix, cclassRec(hd(xs))->text))
+            return;
+}
+
+static void completeShowItem(ic_completion_env_t *cenv, const char *prefix) {
+    static const char *items[] = {"modules", "paths", 0};
+    completeFrom(cenv, prefix, items);
+}
+
+static bool isNameChar(const char *s, long len) {
+    return len == 1 && (isalnum((unsigned char)*s) || *s == '_' || *s == '\'');
+}
+
+static bool isCommandChar(const char *s, long len) {
+    return len == 1 &&
+           (*s == ':' || isalpha((unsigned char)*s) || *s == '?' || *s == '!');
+}
+
+static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
+    const char *line = prefix;
+    const char *end;
+
+    while (*line == ' ' || *line == '\t')
+        line++;
+    /* Nothing before the cursor: the commands.  (isocline 1.1.0 declares
+     * ic_completion_input, which would show the rest of the line, but
+     * does not define it.) */
+    if (*line == '\0') {
+        ic_complete_word(cenv, prefix, completeCommand, isCommandChar);
+        return;
+    }
+    if (*line != ':') {
+        ic_complete_word(cenv, prefix, completeName, isNameChar);
+        return;
+    }
+    for (end = line; *end && *end != ' ' && *end != '\t'; end++)
+        ;
+    if (*end == '\0') { /* still in the command's name */
+        ic_complete_word(cenv, prefix, completeCommand, isCommandChar);
+        return;
+    }
+    switch (commandNamed(line, (size_t)(end - line))) {
+    case LOAD:
+    case ADD:
+    case EDIT:
+    case CHGDIR:
+    case SYSTEM:
+# if DOS_FILENAMES
+        ic_complete_filename(cenv, prefix, '\\', NULL, NULL);
+# else
+        ic_complete_filename(cenv, prefix, '/', NULL, NULL);
+# endif
+        break;
+    case SETMODULE:
+    case BROWSE:
+        ic_complete_word(cenv, prefix, completeModule, NULL);
+        break;
+    case SHOW:
+        ic_complete_word(cenv, prefix, completeShowItem, NULL);
+        break;
+    case TYPEOF:
+    case INFO:
+    case FIND:
+    case NAMES:
+    case MAIN:
+        ic_complete_word(cenv, prefix, completeName, isNameChar);
+        break;
+    default:
+        break;
+    }
+}
+
+/* Colour the line as it is typed: a command's name, and the Haskell in
+ * an expression or in the arguments of the commands that take names */
+static void highlightInput(ic_highlight_env_t *henv, const char *input,
+                           void *arg) {
+    long start = 0, end;
+    (void)arg;
+    while (input[start] == ' ' || input[start] == '\t')
+        start++;
+    if (input[start] != ':') {
+        highlightHaskell(henv, input, start);
+        return;
+    }
+    for (end = start; input[end] && input[end] != ' ' && input[end] != '\t';
+         end++)
+        ;
+    highlightCommand(henv, start, end - start);
+    switch (commandNamed(input + start, (size_t)(end - start))) {
+    case TYPEOF:
+    case INFO:
+    case FIND:
+    case SETMODULE:
+    case BROWSE:
+        highlightHaskell(henv, input, end);
+        break;
+    default:
+        break;
+    }
+}
+#endif
 
 /* Module in which to eval expressions */
 Module findEvalModule(void) {
@@ -939,7 +1222,7 @@ bool doCommand(void) {
         forgetAllScripts();
         load();
         break;
-    case ALSO:
+    case ADD:
         forgetScriptsFrom(numLoadedScripts());
         load();
         break;
@@ -973,6 +1256,9 @@ bool doCommand(void) {
     case SET:
         setOptions();
         break;
+    case SHOW:
+        show();
+        break;
     case SYSTEM:
         if (shellEsc(readLine()))
             Printf("Warning: Shell escape terminated abnormally\n");
@@ -992,7 +1278,7 @@ bool doCommand(void) {
         consGC = false;
         garbageCollect();
         consGC = true;
-        Printf("Garbage collection recovered %d cells\n", cellsRecovered);
+        Printf("%d cells free after garbage collection\n", cellsRecovered);
         break;
     case NOCMD:
         break;

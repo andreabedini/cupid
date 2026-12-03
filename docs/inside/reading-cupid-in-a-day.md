@@ -194,7 +194,7 @@ a line of `...` stands for lines left out, and traces show only the names entere
 the trees and stack pictures, and the "as if you had written" Haskell.
 
 Everything was produced from `src/` and `libraries/` as of commit `7a38d5c`, on
-x86-64 Linux with gcc, built as above with `-Dreadline=disabled` as well.  The
+x86-64 Linux with gcc, built as above.  The
 programs are in `tests/doc-sessions/`.  With `CUPIDDIR` set as above, this shows a raw
 listing, the tokens and cells from running the program under gdb, and a listing's
 normalised form:

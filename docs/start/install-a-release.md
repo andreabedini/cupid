@@ -142,7 +142,7 @@ cupid
 
 ```
 Cupid VERSION, a Haskell interpreter based on Hugs 98
-Type :? for help.
+Type :help for help.
 ```
 
 If it stops with `FATAL ERROR: Unable to load Prelude`, `CUPIDDIR` is

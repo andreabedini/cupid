@@ -50,6 +50,7 @@ extern void forgetAScript(Script);
 extern char *scriptFile;
 
 extern void whatScripts(void);
+extern void listModules(Module);
 extern void readScripts(int);
 
 extern void exitScript(void); /* discard every loaded script */

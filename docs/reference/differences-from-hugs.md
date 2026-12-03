@@ -30,6 +30,7 @@ first line as a blank line, so a script is an ordinary `.hs` file; see
 | `HUGSDIR` | `CUPIDDIR` |
 | `{Hugs}` in the search path | `{Cupid}` |
 | `lib/hugs/packages` | `lib/cupid/packages` |
+| `/usr/local/lib/hugs/packages/*` on the default search path | Not on it.  Add a library under `{Cupid}/packages` or `{Home}/lib/cupid/packages` |
 | `LC_CTYPE` chooses the encoding of `Char` | UTF-8 everywhere, unless Cupid was built with `-Dchar-encoding=locale`; see [Character encoding](../inside/character-encoding.md) |
 | Options in the Windows registry, the WinHugs settings or the Mac "Hugs Preferences" file | Read only from `CUPIDFLAGS` and the command line |
 | `EMACS`, `IGNORE_USER_REGISTRY` | Not read |
@@ -41,9 +42,12 @@ first line as a blank line, so a script is an ordinary `.hs` file; see
 | Hugs | Cupid |
 |---|---|
 | The empty module `Hugs` and the prompt `Hugs>` | The empty module `Cupid` and the prompt `Cupid>` |
+| `:?` lists the commands | `:help`, as in GHCi.  `:?` still works |
+| `:also` loads more modules | `:add`, the name GHCi uses.  `:also` still works |
+| No `:show` | `:show modules` lists the loaded modules and `:show paths` the search path |
 
-Every command is one that Hugs had; [Interpreter commands](commands.md)
-lists them.
+Apart from these, every command is one that Hugs had;
+[Interpreter commands](commands.md) lists them.
 
 ## Options
 

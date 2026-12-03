@@ -230,6 +230,8 @@ extern void runEditor(void);
 extern Module findEvalModule(void);
 
 extern bool startsQual(Char);
+extern bool isReservedWord(const char *, size_t);
+extern bool isReservedSymbol(const char *, size_t);
 extern void consoleInput(char *);
 extern void stringInput(char *);
 extern bool parseScript(char *, long);
@@ -353,6 +355,7 @@ extern void setCupidArgs(int, char *[]);
 extern char *findPathname(char *);
 extern char *findMPathname(char *);
 extern char *findMInDir(char *, char *);
+extern void printSearchPath(void);
 extern bool readable(char *, bool);
 extern bool pathIsDirectory(char *);
 #if PROFILING

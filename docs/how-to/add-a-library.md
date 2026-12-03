@@ -10,18 +10,22 @@ Make a directory of Haskell modules importable from any Cupid session.
 
 ### 1. Put the modules in a package directory
 
-On Linux, macOS and the BSDs, the default search path already includes
-every immediate subdirectory of two package directories (on Windows it
-is only `.;{Cupid}\packages\*`, so use step 2, with `;` in place of
-`:`):
+The default search path already includes every immediate subdirectory
+of two package directories:
 
 ```
 {Home}/lib/cupid/packages/*
-/usr/local/lib/cupid/packages/*
+{Cupid}/packages/*
 ```
 
-`{Home}` is your home directory.  So the simplest way to add a library
-called `mylib` for yourself is:
+`{Home}` is your home directory, and `{Cupid}` is the library directory,
+whose `packages` holds the shipped `base` and `cupid`; `:show paths`
+prints both expanded.  A library under `{Cupid}/packages` is there for
+everyone who uses the installation.  On Windows only that one is on the
+path.
+
+The simplest way to add a library called `mylib` for yourself, on
+Linux, macOS and the BSDs, is:
 
 ```sh
 mkdir -p ~/lib/cupid/packages

@@ -79,11 +79,11 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build bison libreadline-dev
+          sudo apt-get install -y meson ninja-build bison
 
       - name: Install build dependencies (macOS)
         if: runner.os == 'macOS'
-        run: brew install meson ninja readline
+        run: brew install meson ninja
 
       # The grammar must build with the bison macOS ships; see src/meson.build.
       # Make sure it is that one the build finds, not one installed by
@@ -123,7 +123,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build bison libreadline-dev
+          sudo apt-get install -y meson ninja-build bison
       - run: meson setup build --werror
       - run: ninja -C build
       - run: meson test -C build
@@ -170,17 +170,10 @@ jobs:
     env:
       # The oldest macOS the binaries run on.
       MACOSX_DEPLOYMENT_TARGET: "13.0"
-      # The libedit linked into the Linux binaries; see below.
-      LIBEDIT: libedit-20260512-3.1
-      LIBEDIT_SHA256: 432d5e7ea8b0116dd39f2eca7bc11d0eed77faa6b77ea526ace89907c23ea4a0
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Line editing comes from libedit, which is BSD-licensed like Cupid,
-      # not from GNU readline, whose GPL would cover the binaries.  Without
-      # libreadline-dev, meson falls back to libedit.
-      #
       # Ubuntu 22.04's meson is older than the 1.1 that meson.build needs, and
       # its GCC 11 is not a C23 compiler (bool, true and false are not keywords
       # before GCC 13), so GCC 13 comes from the Ubuntu toolchain PPA.  The
@@ -194,45 +187,13 @@ jobs:
         run: |
           sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
           sudo apt-get update
-          sudo apt-get remove -y libreadline-dev libedit-dev || true
-          sudo apt-get install -y gcc-13 ninja-build bison libncurses-dev python3-pip
+          sudo apt-get install -y gcc-13 ninja-build bison python3-pip
           sudo ln -sf gcc-13 /usr/bin/gcc
           python3 -m pip install --user meson==1.5.2
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "CC=gcc" >> "$GITHUB_ENV"
 
-      # libedit comes from upstream's source because Ubuntu's static library
-      # would pull in libbsd.  meson.build says why it and libtinfo are linked
-      # statically.
-      - name: Restore libedit (Linux)
-        if: runner.os == 'Linux'
-        id: libedit
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/libedit
-          key: ${{ env.LIBEDIT }}-${{ env.LIBEDIT_SHA256 }}-${{ runner.os }}-${{ runner.arch }}-static
-
-      - name: Build libedit (Linux)
-        if: runner.os == 'Linux' && steps.libedit.outputs.cache-hit != 'true'
-        working-directory: ${{ runner.temp }}
-        run: |
-          # A small site; one runner has failed to connect at all. Retry
-          # for a few minutes before giving up.
-          curl -fsSLO --retry 8 --retry-all-errors --retry-delay 15 --connect-timeout 30 \
-            "https://thrysoee.dk/editline/$LIBEDIT.tar.gz"
-          echo "$LIBEDIT_SHA256  $LIBEDIT.tar.gz" | sha256sum -c -
-          tar -xzf "$LIBEDIT.tar.gz"
-          cd "$LIBEDIT"
-          ./configure --prefix="$RUNNER_TEMP/libedit" --disable-shared --enable-static --quiet
-          make --quiet -j"$(nproc)"
-          make --quiet install
-
-      - name: Use libedit (Linux)
-        if: runner.os == 'Linux'
-        run: echo "PKG_CONFIG_PATH=$RUNNER_TEMP/libedit/lib/pkgconfig" >> "$GITHUB_ENV"
-
-      # macOS's own libedit, in /usr/lib, provides the readline interface,
-      # and its own bison, /usr/bin/bison, generates the parser.
+      # macOS's own bison, /usr/bin/bison, generates the parser.
       - name: Install build dependencies (macOS)
         if: runner.os == 'macOS'
         run: brew install meson ninja
@@ -240,10 +201,8 @@ jobs:
       # The prefix does not matter: an installation that has been moved
       # finds its libraries relative to its executable.  libdir is set so that
       # the archive has lib/cupid and not lib/x86_64-linux-gnu/cupid.
-      # Line editing is required, not auto: a release without it would
-      # otherwise pass unnoticed. On Linux it is the static libedit above.
       - name: Configure
-        run: meson setup build --prefix=/usr/local --libdir=lib -Dbuildtype=release -Dreadline=enabled -Dstatic-readline=${{ runner.os == 'Linux' }}
+        run: meson setup build --prefix=/usr/local --libdir=lib -Dbuildtype=release
 
       - name: Build
         run: |
@@ -271,8 +230,7 @@ jobs:
         run: codesign --force --sign - cupid
 
       # The binaries must only need glibc, the one library every
-      # distribution has with a stable ABI.  libedit and libtinfo are linked
-      # statically above and must not appear here.
+      # distribution has with a stable ABI.
       - name: Check shared libraries
         if: runner.os == 'Linux'
         working-directory: out/${{ env.ARCHIVE }}/bin
@@ -286,7 +244,7 @@ jobs:
             fi
           done
 
-      # Only system libraries; e.g. no Homebrew readline.
+      # Only system libraries, nothing from Homebrew.
       - name: Check shared libraries
         if: runner.os == 'macOS'
         working-directory: out/${{ env.ARCHIVE }}/bin
@@ -380,11 +338,14 @@ jobs:
           }
           Expand-Archive $zip "$env:RUNNER_TEMP\win_flex_bison"
 
-      # win_bison must run from its own directory, which holds its data
+      # win_bison must run from its own directory, which holds its data.
+      # Git is there for Meson, which applies the isocline wrap's patch
+      # with git when there is no patch command.
       - name: Make a PATH of native programs only
         run: |
           $dirs = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin",
                   "$env:RUNNER_TEMP\win_flex_bison",
+                  "$env:ProgramFiles\Git\cmd",
                   "$env:SystemRoot\System32", "$env:SystemRoot",
                   "$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           Add-Content $env:GITHUB_ENV "NATIVE_PATH=$($dirs -join ';')"

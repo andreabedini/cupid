@@ -90,20 +90,62 @@ static void parseInput(int);
  * Text values for reserved words and special symbols:
  * ------------------------------------------------------------------------*/
 
-static Text textCase, textOfK, textData, textType, textIf;
-static Text textThen, textElse, textWhere, textLet, textIn;
-static Text textInfix, textInfixl, textInfixr, textPrim, textNewtype;
-static Text textDefault, textDeriving, textDo, textClass, textInstance;
+/* The reserved words and symbols, and the token yylex returns for each.
+ * The highlighter at the prompt reads these tables too, through
+ * isReservedWord and isReservedSymbol.  -, +, ! and . are tokens of their
+ * own as well, but they are operators, not reserved: yylex checks them
+ * separately.                                                          */
+struct reserved {
+    const char *name;
+    int token;
+};
 
-static Text textCoco, textEq, textUpto, textAs, textLambda;
-static Text textBar, textMinus, textFrom, textArrow, textLazy;
-static Text textBang, textDot, textAll, textImplies;
+static const struct reserved reservedWords[] = {
+    {"case", CASEXP},
+    {"of", OF},
+    {"data", DATA},
+    {"type", TYPE},
+    {"if", IF},
+    {"then", THEN},
+    {"else", ELSE},
+    {"where", WHERE},
+    {"let", LET},
+    {"in", IN},
+    {"infix", INFIXN},
+    {"infixl", INFIXL},
+    {"infixr", INFIXR},
+    {"primitive", PRIMITIVE},
+    {"newtype", TNEWTYPE},
+    {"default", DEFAULT},
+    {"deriving", DERIVING},
+    {"do", DO},
+    {"class", TCLASS},
+    {"instance", TINSTANCE},
+    {"module", TMODULE},
+    {"import", IMPORT},
+    {"hiding", HIDING},
+    {"qualified", QUALIFIED},
+    {"as", ASMOD},
+    {"needPrims_cupid", NEEDPRIMS},
+    {"foreign", FOREIGN},
+    {"forall", ALL},
+    {"_", '_'},
+};
 
-static Text textModule, textImport;
+static const struct reserved reservedSymbols[] = {
+    {"::", COCO}, {"=", '='},   {"..", UPTO},  {"@", '@'}, {"\\", '\\'},
+    {"|", '|'},   {"<-", FROM}, {"->", ARROW}, {"~", '~'}, {"=>", IMPLIES},
+};
+
+#define NUM_RESERVED_WORDS (sizeof reservedWords / sizeof reservedWords[0])
+#define NUM_RESERVED_SYMBOLS                                                   \
+    (sizeof reservedSymbols / sizeof reservedSymbols[0])
+
+static Text reservedWordTexts[NUM_RESERVED_WORDS];
+static Text reservedSymbolTexts[NUM_RESERVED_SYMBOLS];
+
+static Text textMinus, textBang, textDot;
 static Text textHiding, textQualified, textAsMod;
-static Text textWildcard;
-static Text textNeedPrims;
-static Text textForeign;
 
 Text textCCall;      /* ccall                           */
 Text textSafe;       /* safe                            */
@@ -165,28 +207,19 @@ static bool inputIsPipe = false; /* is inputStream a -F filter?          */
 static ProcId filterPid;         /* and if so, the filter's process id   */
 static char *nextStringChar;     /* next char in string buffer       */
 
-#if USE_READLINE           /* for command line editors         */
-# include READLINE_H       /* editline or GNU readline; the    */
-# ifdef READLINE_HISTORY_H /* build system says which headers  */
-#  include READLINE_HISTORY_H
-# endif
+#if USE_ISOCLINE
+# include <isocline.h>
 static char *currentLine;
 static char *nextChar;
 # define nextConsoleChar() (*nextChar == '\0' ? '\n' : ExtractChar(nextChar))
-/* GNU readline 5 or later.  Not RL_READLINE_VERSION: libedit and
- * WinEditLine define it too, the latter as its own version (0x020208),
- * but only GNU readline defines RL_VERSION_MAJOR.                     */
-# if defined(RL_VERSION_MAJOR) && RL_VERSION_MAJOR >= 5
-#  define HAVE_RL_EVENT_HOOK 1
-# endif
 #else
 # define nextConsoleChar() consoleGetChar()
 #endif
 
-/* When the console is read from stdin rather than through readline, a
+/* When the console is read from stdin rather than through isocline, a
  * command that stops before the end of its line, such as an unknown one
  * or one with a syntax error, leaves the rest in the stream.  The next
- * prompt discards it, as readline does by reading a fresh line.        */
+ * prompt discards it, as isocline does by reading a fresh line.        */
 static bool consoleLinePending = false; /* rest of a stdin line unread? */
 
 static Char consoleGetChar(void) {
@@ -225,22 +258,29 @@ static int litLast;       /* the kind of the line before:       */
 #define LIT_COMMENT 1     /* - commentary                       */
 #define LIT_PROGRAM 2     /* - program text                     */
 
-#if HAVE_RL_EVENT_HOOK
-static int readlineInterrupted(void) {
-    /* Called by readline every tenth of a second while it waits for a
-     * key.  The SIGINT handler only sets "broken" (see ctrlbrk in
-     * prelude.h), so this is where a Ctrl-C at the prompt is acted on:
-     * abandon the line being edited and make readline() return, and
-     * consoleInput reports the interrupt.  (readline's signal event hook
-     * would be the obvious place, but readline does not look at rl_done
-     * after calling it and blocks again until the next key.)  Without
-     * the hook, as with libedit, the flag is only noticed once the line
-     * is submitted.                                                     */
-    if (broken) {
-        rl_replace_line("", 0);
-        rl_done = 1;
+#if USE_ISOCLINE
+/* isocline reads its prompt as markup, in which [ starts a style and \
+ * escapes; escape both, so that a prompt set with -p shows as it is. */
+static char *promptMarkup(char *prompt) {
+    static char *markup = 0;
+    static size_t size = 0;
+    size_t need = 2 * strlen(prompt) + 1;
+    char *out;
+
+    if (need > size) {
+        char *bigger = realloc(markup, need);
+        if (!bigger)
+            return prompt;
+        markup = bigger;
+        size = need;
     }
-    return 0;
+    for (out = markup; *prompt; prompt++) {
+        if (*prompt == '[' || *prompt == '\\')
+            *out++ = '\\';
+        *out++ = *prompt;
+    }
+    *out = '\0';
+    return markup;
 }
 #endif
 
@@ -252,35 +292,38 @@ void consoleInput(char *prompt) {
     column = (-1);
     row = 0;
 
-#if HAVE_ISATTY && USE_READLINE
+#if HAVE_ISATTY && USE_ISOCLINE
     if (!isatty(fileno(stdin))) { /* not reading from a tty: */
-        reading = NOKEYBOARD;     /* don't try readline      */
+        reading = NOKEYBOARD;     /* don't try isocline      */
         Printf("%s", prompt);
         FlushStdout();
         return;
     }
 #endif
-#if USE_READLINE
+#if USE_ISOCLINE
     if (currentLine) {
-        char *oldCurrentLine = currentLine;
+        ic_free(currentLine);
         currentLine = 0;
-        free(oldCurrentLine);
     }
-# if HAVE_RL_EVENT_HOOK
-    rl_event_hook = readlineInterrupted;
-# endif
-    currentLine = readline(prompt);
-    if (broken) {                /* Ctrl-C while editing the line:  */
-        broken = false;          /* drop the line and report it the */
-        if (currentLine)         /* way an interrupted evaluation   */
-            *currentLine = '\0'; /* is reported                     */
+    /* Ctrl-C while editing is a key, which isocline answers with an empty
+     * line, and Ctrl-D on an empty line gives NULL.  isocline adds each
+     * line to the history itself.                                       */
+    static bool started = false;
+    if (!started) {
+        ic_set_prompt_marker("", ""); /* the prompt has its own "> "    */
+        ic_enable_multiline(false);   /* a line ends at Enter, always   */
+        ic_set_history(NULL, -1);     /* in memory only, as before      */
+        started = true;
+    }
+    currentLine = ic_readline(promptMarkup(prompt));
+    if (broken) { /* SIGINT from elsewhere: report it */
+        broken = false;
+        if (currentLine)
+            *currentLine = '\0';
         Printf("{Interrupted!}\n");
     }
     nextChar = currentLine;
-    if (currentLine) {
-        if (*currentLine)
-            add_history(currentLine);
-    } else
+    if (!currentLine)
         c0 = c1 = EOF;
 #else
     Printf("%s", prompt);
@@ -1278,6 +1321,33 @@ static void skipWhitespaceTok(void) {
 static bool firstToken;  /* Set to true for first token      */
 static int firstTokenIs; /* ... with token value stored here */
 
+/* The token of the reserved word or symbol t, or 0 if it is not one */
+static int reservedToken(const struct reserved *table, const Text *texts,
+                         size_t n, Text t) {
+    for (size_t i = 0; i < n; i++)
+        if (texts[i] == t)
+            return table[i].token;
+    return 0;
+}
+
+static bool isReserved(const struct reserved *table, size_t n, const char *s,
+                       size_t len) {
+    for (size_t i = 0; i < n; i++)
+        if (strlen(table[i].name) == len && strncmp(table[i].name, s, len) == 0)
+            return true;
+    return false;
+}
+
+/* Is the len bytes at s a reserved word, or a reserved symbol?  These
+ * read only the tables, so they are safe while the lexer is busy */
+bool isReservedWord(const char *s, size_t len) {
+    return isReserved(reservedWords, NUM_RESERVED_WORDS, s, len);
+}
+
+bool isReservedSymbol(const char *s, size_t len) {
+    return isReserved(reservedSymbols, NUM_RESERVED_SYMBOLS, s, len);
+}
+
 int yylex(void) {
     static bool insertOpen = false;
     static bool insertClose = false;
@@ -1473,64 +1543,12 @@ int yylex(void) {
     if (isIdStart(c0)) {
         Text it = readIdent();
 
-        if (it == textCase)
-            return CASEXP;
-        if (it == textOfK)
-            lookAhead(OF);
-        if (it == textData)
-            return DATA;
-        if (it == textType)
-            return TYPE;
-        if (it == textIf)
-            return IF;
-        if (it == textThen)
-            return THEN;
-        if (it == textElse)
-            return ELSE;
-        if (it == textWhere)
-            lookAhead(WHERE);
-        if (it == textLet)
-            lookAhead(LET);
-        if (it == textIn)
-            return IN;
-        if (it == textInfix)
-            return INFIXN;
-        if (it == textInfixl)
-            return INFIXL;
-        if (it == textInfixr)
-            return INFIXR;
-        if (it == textPrim)
-            return PRIMITIVE;
-        if (it == textNewtype)
-            return TNEWTYPE;
-        if (it == textDefault)
-            return DEFAULT;
-        if (it == textDeriving)
-            return DERIVING;
-        if (it == textDo)
-            lookAhead(DO);
-        if (it == textClass)
-            return TCLASS;
-        if (it == textInstance)
-            return TINSTANCE;
-        if (it == textModule)
-            return TMODULE;
-        if (it == textImport)
-            return IMPORT;
-        if (it == textHiding)
-            return HIDING;
-        if (it == textQualified)
-            return QUALIFIED;
-        if (it == textNeedPrims)
-            return NEEDPRIMS;
-        if (it == textForeign)
-            return FOREIGN;
-        if (it == textAsMod)
-            return ASMOD;
-        if (it == textWildcard)
-            return '_';
-        if (it == textAll)
-            return ALL;
+        int token = reservedToken(reservedWords, reservedWordTexts,
+                                  NUM_RESERVED_WORDS, it);
+        if (token == OF || token == WHERE || token == LET || token == DO)
+            lookAhead(token);
+        if (token != 0)
+            return token;
 
         if (it == textRepeat && readingRepeat)
             return repeatLast();
@@ -1542,20 +1560,10 @@ int yylex(void) {
     if (isIn(c0, SYMBOL)) {
         Text it = readOperator();
 
-        if (it == textCoco)
-            return COCO;
-        if (it == textEq)
-            return '=';
-        if (it == textUpto)
-            return UPTO;
-        if (it == textAs)
-            return '@';
-        if (it == textLambda)
-            return '\\';
-        if (it == textBar)
-            return '|';
-        if (it == textFrom)
-            return FROM;
+        int token = reservedToken(reservedSymbols, reservedSymbolTexts,
+                                  NUM_RESERVED_SYMBOLS, it);
+        if (token != 0)
+            return token;
         if (it == textMinus)
             return '-';
         if (it == textPlus)
@@ -1564,12 +1572,6 @@ int yylex(void) {
             return '!';
         if (it == textDot)
             return '.';
-        if (it == textArrow)
-            return ARROW;
-        if (it == textLazy)
-            return '~';
-        if (it == textImplies)
-            return IMPLIES;
         if (it == textRepeat && readingRepeat)
             return repeatLast();
 
@@ -1686,49 +1688,20 @@ static Cell *const inputRoots[] = {
 
 void installInput(void) {
     registerRoots(inputRoots);
-    textCase = findText("case");
-    textOfK = findText("of");
-    textData = findText("data");
-    textType = findText("type");
-    textIf = findText("if");
-    textThen = findText("then");
-    textElse = findText("else");
-    textWhere = findText("where");
-    textLet = findText("let");
-    textIn = findText("in");
-    textInfix = findText("infix");
-    textInfixl = findText("infixl");
-    textInfixr = findText("infixr");
-    textPrim = findText("primitive");
-    textNewtype = findText("newtype");
-    textDefault = findText("default");
-    textDeriving = findText("deriving");
-    textDo = findText("do");
-    textClass = findText("class");
-    textInstance = findText("instance");
-    textCoco = findText("::");
-    textEq = findText("=");
-    textUpto = findText("..");
-    textAs = findText("@");
-    textLambda = findText("\\");
-    textBar = findText("|");
+    /* findText only reads the names */
+    for (size_t i = 0; i < NUM_RESERVED_WORDS; i++)
+        reservedWordTexts[i] = findText((char *)reservedWords[i].name);
+    for (size_t i = 0; i < NUM_RESERVED_SYMBOLS; i++)
+        reservedSymbolTexts[i] = findText((char *)reservedSymbols[i].name);
     textMinus = findText("-");
     textPlus = findText("+");
-    textFrom = findText("<-");
-    textArrow = findText("->");
-    textLazy = findText("~");
     textBang = findText("!");
     textDot = findText(".");
-    textImplies = findText("=>");
     textPrelude = findText(STD_PRELUDE_CUPID);
     textUserPrelude = findText(STD_PRELUDE);
     textNum = findText("Num");
-    textModule = findText("module");
-    textImport = findText("import");
     textHiding = findText("hiding");
     textQualified = findText("qualified");
-    textNeedPrims = findText("needPrims_cupid");
-    textForeign = findText("foreign");
     textExport = findText("export");
     textCCall = findText("ccall");
     textSafe = findText("safe");
@@ -1738,8 +1711,6 @@ void installInput(void) {
     textStdcall = findText("stdcall");
 #endif
     textAsMod = findText("as");
-    textWildcard = findText("_");
-    textAll = findText("forall");
     varMinus = mkVar(textMinus);
     varPlus = mkVar(textPlus);
     varBang = mkVar(textBang);

@@ -64,7 +64,7 @@ struct options toggle[] =
     {/* List of command line toggles    */
      {'s', "Print no. reductions/cells after eval", &showStats},
      {'t', "Print type after evaluation", &addType},
-     {'g', "Print no. cells recovered after gc", &gcMessages},
+     {'g', "Print no. cells free after gc", &gcMessages},
      {'.', "Print dots to show progress", &useDots},
      {'q', "Print nothing to show progress", &quiet},
      {'Q', "Qualify names when printing", &useQualifiedNames},

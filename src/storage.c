@@ -1525,7 +1525,7 @@ FILE *profile = 0;            /* pointer to profiler log, if any */
 #endif
 long numCells;
 int numGcs;         /* number of garbage collections   */
-int cellsRecovered; /* number of cells recovered       */
+int cellsRecovered; /* cells free after the last gc    */
 
 static Cell freeList;     /* free list of unused cells       */
 static Cell lsave, rsave; /* save components of pair         */

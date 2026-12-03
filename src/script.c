@@ -326,6 +326,28 @@ void whatScripts(void) {
     Putchar('\n');
 }
 
+/* List the modules loaded since the Prelude, each with its file, and mark
+ * the module current, which is where the prompt evaluates expressions */
+void listModules(Module current) {
+    int width = 0;
+    int i;
+
+    for (i = scriptsStable; i < numScripts; ++i) {
+        int len = (int)strlen(textToStr(moduleRec(moduleOfScript(i))->text));
+        if (len > width)
+            width = len;
+    }
+    if (width == 0) {
+        Printf("No modules loaded; :load or :add loads one\n");
+        return;
+    }
+    for (i = scriptsStable; i < numScripts; ++i) {
+        Module m = moduleOfScript(i);
+        Printf("%-*s  %s%s\n", width, textToStr(moduleRec(m)->text),
+               scriptName(i)->fileName, m == current ? "  (current)" : "");
+    }
+}
+
 /* Discard every loaded script. */
 void exitScript(void) {
     stopScripts();

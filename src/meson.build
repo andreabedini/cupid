@@ -45,6 +45,9 @@ core = files(
   'prims/array.c', 'prims/bignums.c', 'prims/builtin.c', 'prims/dirprim.c',
   'prims/iomonad.c', 'prims/printer.c', 'prims/timeprim.c',
 )
+if use_isocline
+  core += files('highlight.c')
+endif
 
 no_opt = cc.get_argument_syntax() == 'msvc' ? '/Od' : '-O0'
 libgc = static_library('cupid-gcsafe', gc_sensitive,
@@ -53,7 +56,7 @@ libgc = static_library('cupid-gcsafe', gc_sensitive,
 # dependency's include path; the programs below link the library itself
 libcore = static_library('cupid-core', core, parser,
   include_directories: src_inc,
-  dependencies: use_readline ? [readline_dep] : [])
+  dependencies: line_editor_dep)
 
 # The two groups reference each other, so link them as objects rather than
 # as archives to avoid link-order problems
@@ -62,10 +65,7 @@ core_objs = [
   libgc.extract_all_objects(recursive: true),
 ]
 
-deps = [libm, libdl]
-if use_readline
-  deps += readline_dep
-endif
+deps = [libm, libdl] + line_editor_dep
 
 # The C stack of the main thread is fixed when the program is linked on
 # Windows, 2 MB by default with MinGW-w64; give it the 8 MB that Linux and
