@@ -548,6 +548,7 @@ struct strName {
     Cell type;
     Cell defn;
     Addr code;
+    Addr codeEnd;     /* last word of code, if codeGen made it, else 0 */
     Text extFun;      /* for foreign import/export       */
     int foreignId;    /* per module identifier           */
     int foreignFlags; /* encoding safety + calling conv  */
@@ -580,6 +581,7 @@ extern struct strName DECTABLE(tabName);
 
 extern Name newName(Text, Cell);
 extern Name findName(Text);
+extern Name nameMax(void);
 extern Name addName(Name);
 extern void removeName(Name);
 extern Name findQualName(Cell);

@@ -44,6 +44,7 @@ extern const char *commandWord(void);
 #define NOCMD 20
 #define MAIN 22
 #define SHOW 23
+#define CODE 24
 
 /*-------------------------------------------------------------------------*/
 
