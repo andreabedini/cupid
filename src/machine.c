@@ -11,15 +11,8 @@
 #include "storage.h"
 #include "connect.h"
 #include "errors.h"
-#include "opts.h" /* IWYU pragma: keep -- declares debugCode, defined here under DEBUG_CODE */
-#if DEBUG_CODE
-# include "output.h" /* printExp, for the disassembler's headings */
-#endif
 #include <setjmp.h>
 
-#if DEBUG_CODE
-bool debugCode = false; /* true => print G-code to screen  */
-#endif
 bool traceEval = false; /* :trace => print each name entered and each
                            instruction run, while it evaluates */
 
@@ -705,11 +698,11 @@ Name cfunByNum(Name n, int i) {
 /* --------------------------------------------------------------------------
  * Disassembler:
  *
- * A listing comes in two forms.  +D, in a checks build, prints each
- * instruction at its address as the code is generated.  :code prints the
- * code of a function as the documentation quotes it: a jump target is a
- * label, L1, L2, ..., numbered by first use, and a jump to the shared FAIL
- * instruction (noMatch) says FAIL.
+ * A listing comes in two forms.  :trace prints each instruction at its
+ * address as it is executed.  :code prints the code of a function as the
+ * documentation quotes it: a jump target is a label, L1, L2, ..., numbered
+ * by first use, and a jump to the shared FAIL instruction (noMatch) says
+ * FAIL.
  * ------------------------------------------------------------------------*/
 
 /* What operands an instruction has, after its opcode */
@@ -861,7 +854,7 @@ static Addr dissInstr(Listing *l, Addr pc) {
     int ops;
     const char *name = instrOperands(pc, &ops);
     bool operands = ops != OPS_NONE && ops != OPS_TABLE;
-    /* +D separates fields with tabs; :code pads them as the docs do */
+    /* :trace separates fields with tabs; :code pads them as the docs do */
     const char *sep = l->labelled ? "  " : "\t";
 
     if (l->labelled) {
@@ -1365,17 +1358,6 @@ Addr codeGen(Name n, int arity, Cell e) {
     CodeGen state;
     CodeGen *cg = &state;
 
-#if DEBUG_CODE
-    if (debugCode) {
-        Printf("------------------\n");
-        if (nonNull(n))
-            Printf("name=%s\n", textToStr(nameRec(n)->text));
-        Printf("Arity   = %d\n", arity);
-        Printf("codeGen = ");
-        printExp(stdout, e);
-        Putchar('\n');
-    }
-#endif
     asSTART(cg);
     cg->definingName = n;
     cg->definingArity = arity;
@@ -1391,15 +1373,6 @@ Addr codeGen(Name n, int arity, Cell e) {
     asEND(cg);
     if (nonNull(n))
         nameRec(n)->codeEnd = cg->lastInstr;
-#if DEBUG_CODE
-    if (debugCode) {
-        Listing l = {false, NULL, 0};
-        if (nonNull(n))
-            Printf("name=%s\n", textToStr(nameRec(n)->text));
-        dissassemble(&l, cg->startInstr, cg->lastInstr);
-        Printf("------------------\n");
-    }
-#endif
     return cg->startInstr;
 }
 
@@ -1429,18 +1402,6 @@ void implementCfun(Name c, List scs) {
         asEND(cg);
         nameRec(n)->code = cg->startInstr;
         nameRec(n)->codeEnd = cg->lastInstr;
-#if DEBUG_CODE
-        if (debugCode) {
-            Printf("Implement constructor ");
-            printExp(stdout, c);
-            Printf(" using ");
-            printExp(stdout, n);
-            Listing l = {false, NULL, 0};
-            Printf(" with code:\n");
-            dissassemble(&l, cg->startInstr, cg->lastInstr);
-            Printf("------------------\n");
-        }
-#endif
     }
 }
 
@@ -1472,14 +1433,9 @@ long numReductions; /* number of reductions counted    */
 static Cell exception;         /* Exception thrown                */
 static jmp_buf *evalError = 0; /* jump buffer for eval errors     */
 
-/* Whether eval() and run() print what they do: for :trace, and for +D in a
- * checks build */
+/* Whether eval() and run() print what they do, for :trace */
 static bool tracing(void) {
-#if DEBUG_CODE
-    return __builtin_expect(traceEval || debugCode, 0);
-#else
     return __builtin_expect(traceEval, 0);
-#endif
 }
 
 /* Print that eval() is entering or leaving n, indented by the height of the
