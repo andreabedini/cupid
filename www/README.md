@@ -39,6 +39,11 @@ one rebuild.
 - writes a redirect page into `static/docs/` for each old address in its
   `MOVED_PAGES` and `MOVED_ANCHORS` tables.
 
+`config.toml` has Zola build a search index of every page, and
+`static/search.js` drives the search box in the header.  The box stays hidden
+without JavaScript, and the index (about 170 KB compressed) is fetched only
+when a reader first focuses the box.
+
 `check-redirects.py public` checks a built site against `old-urls.txt`, every
 page and anchor the site had before its sections moved.  That check is separate
 from `zola build`, which knows nothing about those addresses, and CI doesn't run

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="{{ get_url(path='main.css') }}">
 <link rel="stylesheet" href="{{ get_url(path='giallo-light.css') }}" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="{{ get_url(path='giallo-dark.css') }}" media="(prefers-color-scheme: dark)">
+<script src="{{ get_url(path='search.js') }}" defer></script>
 </head>
 <body>
 
@@ -43,6 +44,15 @@
     <a href="{{ get_url(path='@/docs/_index.md') }}">Documentation</a>
     <a href="{{ config.extra.repo_url }}">GitHub</a>
   </nav>
+  {#- search.js shows this and loads the index; see there. #}
+  <div class="search" role="search" data-site="{{ site }}" data-root="{{ root }}" hidden>
+    <input type="search" placeholder="Search the docs" aria-label="Search the documentation"
+           autocomplete="off" spellcheck="false">
+    <div class="search-results" hidden>
+      <p class="search-status" aria-live="polite"></p>
+      <ol></ol>
+    </div>
+  </div>
 </header>
 
 <main id="main">
