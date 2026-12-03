@@ -87,34 +87,14 @@ _Static_assert(sizeof(void *) == SIZEOF_INTP, "platform.h: SIZEOF_INTP");
 /* CUPID_inline marks the small functions in the headers.  They must inline
  * even in the files built without optimisation (see src/meson.build), so the
  * attribute is not optional. */
-#if defined(__GNUC__) || defined(__clang__)
-# define CUPID_inline static inline __attribute__((always_inline))
-#elif defined(_MSC_VER)
-# define CUPID_inline static __forceinline
-#else
-# define CUPID_inline static inline
-#endif
+#define CUPID_inline static inline __attribute__((always_inline))
 
 /* CUPID_printf(f,a): the function takes a printf format as parameter f
  * and its arguments from parameter a on, so the compiler checks them */
-#if defined(__GNUC__) || defined(__clang__)
-# define CUPID_printf(f, a) __attribute__((format(printf, f, a)))
-#else
-# define CUPID_printf(f, a)
-#endif
+#define CUPID_printf(f, a) __attribute__((format(printf, f, a)))
 
-#ifdef __GNUC__ /* Avoid spurious warnings                             */
-# if __GNUC__ > 2 || __GNUC__ == 2 && __GNUC_MINOR__ >= 7
-#  define CUPID_noreturn __attribute__((noreturn))
-#  define CUPID_unused __attribute__((unused))
-# else
-#  define CUPID_noreturn
-#  define CUPID_unused
-# endif
-#else
-# define CUPID_noreturn
-# define CUPID_unused
-#endif
+#define CUPID_noreturn __attribute__((noreturn)) /* no spurious warnings */
+#define CUPID_unused __attribute__((unused))
 
 /*---------------------------------------------------------------------------
  * Dynamic linking tricks
@@ -267,7 +247,7 @@ _Static_assert(sizeof(void *) == SIZEOF_INTP, "platform.h: SIZEOF_INTP");
  * File operations:
  *-------------------------------------------------------------------------*/
 
-#if !HAVE_UNISTD_H && !_MSC_VER
+#if !HAVE_UNISTD_H
 extern int chdir(const char *);
 #endif
 
@@ -305,12 +285,6 @@ extern int chdir(const char *);
 #else
 # define filenamecmp(s1, s2) strcmp(s1, s2)
 #endif
-
-#ifdef __GNUC__                      /* look for GCC 2.x extensions         */
-# if __GNUC__ >= 2 && !defined(NeXT) /* NeXT cc lies and says it's 2.x  */
-
-# endif
-#endif /* defined(__GNUC__) */
 
 /*---------------------------------------------------------------------------
  * General settings:
