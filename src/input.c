@@ -21,6 +21,7 @@ extern int yyparse(void); /* not in parser.h from older bisons, as 2.3 */
 #include "goal.h"
 #include "machdep.h"
 #include "char.h"
+#include "strutil.h"
 #include <ctype.h>
 
 #if HAVE_WINDOWS_H
@@ -51,6 +52,7 @@ int defaultLine = 0;       /* line in which default defs occur*/
 List evalDefaults = NIL;   /* defaults for evaluator          */
 
 Cell inputExpr = NIL;    /* input expression                */
+List inputBinds = NIL;   /* definitions typed at the prompt */
 Cell inputContext = NIL; /* input context                   */
 
 char *repeatStr = 0; /* Repeat last expr                */
@@ -222,6 +224,30 @@ static char *nextChar;
  * prompt discards it, as isocline does by reading a fresh line.        */
 static bool consoleLinePending = false; /* rest of a stdin line unread? */
 
+/* The text of the console line read so far, kept so that a definition
+ * typed at the prompt can be read again before each later expression. */
+static char *consoleText = 0;
+static size_t consoleTextLen = 0;
+static size_t consoleTextMax = 0;
+
+static void keepConsoleChar(Char c) {
+    char buf[8], *p = buf;
+    size_t n;
+    AddChar(c, p);
+    n = (size_t)(p - buf);
+    if (consoleTextLen + n + 1 > consoleTextMax) {
+        size_t max = consoleTextMax ? 2 * consoleTextMax : 128;
+        char *t = realloc(consoleText, max);
+        if (!t)
+            fatal("keepConsoleChar");
+        consoleText = t;
+        consoleTextMax = max;
+    }
+    memcpy(consoleText + consoleTextLen, buf, n);
+    consoleTextLen += n;
+    consoleText[consoleTextLen] = '\0';
+}
+
 static Char consoleGetChar(void) {
     Char c = FGetChar(stdin);
     consoleLinePending = c != '\n' && c != EOF;
@@ -286,6 +312,9 @@ static char *promptMarkup(char *prompt) {
 
 void consoleInput(char *prompt) {
     discardConsoleLine();
+    consoleTextLen = 0;
+    if (consoleText)
+        *consoleText = '\0';
     reading = KEYBOARD; /* keyboard input is Line oriented, */
     c0 =                /* i.e. input terminated by '\n'    */
         c1 = ' ';
@@ -388,9 +417,9 @@ void stringInput(char *s) {
     c0 = EOF;
     c1 = EOF;
     if (*s)
-        c0 = *s++;
+        c0 = ExtractChar(s);
     if (*s)
-        c1 = *s++;
+        c1 = ExtractChar(s);
     column = 1;
     row = 1;
 
@@ -530,9 +559,13 @@ static void skip(void) {
                 if (EOF == c1 && (!feof(stdin) || broken == true)) {
                     c1 = ' ';
                 }
+                if (c1 != '\n' && c1 != EOF)
+                    keepConsoleChar(c1);
             }
         } else if (reading == NOKEYBOARD) {
             c1 = c0 == '\n' ? EOF : consoleGetChar();
+            if (c1 != '\n' && c1 != EOF)
+                keepConsoleChar(c1);
         } else if (reading == STRING) {
             c1 = ExtractChar(nextStringChar);
             if (c1 == '\0')
@@ -1608,7 +1641,10 @@ bool isModuleId(char *s) {
 }
 
 /* Obtain last expression entered */
+static bool usedRepeat = false; /* has the input used repeatStr?   */
+
 static int repeatLast(void) {
+    usedRepeat = true;
     if (isNull(yylval = getLastExpr())) {
         errHead(row);
         errPrintf("Cannot use %s without any previous input", repeatStr);
@@ -1673,8 +1709,92 @@ bool parseScript(char *nm, long len) {
 }
 
 void parseExp(void) {
+    inputExpr = NIL;
+    inputBinds = NIL;
     parseInput(EXPR);
+    if (nonNull(inputBinds)) {
+        errHead(row);
+        errPrintf("Expected an expression, not a definition");
+        errFail();
+    }
     setLastExpr(inputExpr);
+}
+
+/* --------------------------------------------------------------------------
+ * Definitions typed at the prompt:
+ *
+ * The prompt reads either an expression or definitions, which it keeps as
+ * their source text.  An expression is read inside the ones it uses, as
+ * if written let d1 in let d2 in ... in e (see withPromptDefns), so a
+ * later definition of a name hides an earlier one, as in GHCi, and each
+ * expression evaluates the definitions afresh.  Text, not cells, because
+ * the names and strings read at the prompt are dropped with the rest of
+ * its storage before the next line is read.
+ * ------------------------------------------------------------------------*/
+
+static char **promptDefns = 0; /* source of each, oldest first      */
+static int numDefns = 0;
+static int maxDefns = 0;
+static List promptDecls = NIL; /* promptDefns read again            */
+
+/* Read the console line, an expression into inputExpr or definitions into
+ * inputBinds */
+void parsePromptInput(void) {
+    inputExpr = NIL;
+    inputBinds = NIL;
+    usedRepeat = false;
+    parseInput(EXPR);
+    if (nonNull(inputExpr))
+        setLastExpr(inputExpr);
+    else if (usedRepeat) {
+        errHead(row);
+        errPrintf("Cannot use %s in a definition", repeatStr);
+        errFail();
+    }
+}
+
+/* Keep the definitions just read from the console */
+void keepPromptDefns(void) {
+    if (numDefns == maxDefns) {
+        int max = maxDefns ? 2 * maxDefns : 16;
+        char **ds = realloc(promptDefns, (size_t)max * sizeof(char *));
+        if (!ds)
+            fatal("keepPromptDefns");
+        promptDefns = ds;
+        maxDefns = max;
+    }
+    promptDefns[numDefns++] = strCopy(consoleText ? consoleText : "");
+}
+
+/* Read the definitions kept from the prompt again: a list of lists of
+ * equations, the newest first.  Each is read as it was typed, which
+ * cannot fail, since the scope it was checked in is the scope it is read
+ * in: forgetPromptDefns() drops them when the current module changes. */
+List readPromptDefns(void) {
+    int i;
+    promptDecls = NIL;
+    for (i = 0; i < numDefns; i++) {
+        stringInput(promptDefns[i]);
+        inputBinds = NIL;
+        parseInput(EXPR);
+        promptDecls = cons(inputBinds, promptDecls);
+    }
+    inputBinds = NIL;
+    return promptDecls;
+}
+
+void forgetPromptDefns(void) {
+    while (numDefns > 0)
+        free(promptDefns[--numDefns]);
+    promptDecls = NIL;
+}
+
+int numPromptDefns(void) {
+    return numDefns;
+}
+
+const char *promptDefn(int i) {
+    return promptDefns[i];
 }
 
 void parseContext(void) {
@@ -1685,9 +1805,10 @@ static Cell *const inputRoots[] = {
     &tyconDefns,   &typeInDefns,   &kindSigDefns,   &valDefns,
     &classDefns,   &instDefns,     &selDefns,       &genDefns,
     &primDefns,    &unqualImports, &foreignImports, &foreignExports,
-    &defaultDefns, &evalDefaults,  &inputExpr,      &varMinus,
-    &varPlus,      &varBang,       &varDot,         &varHiding,
-    &varQualified, &varAsMod,      &conMain,        &imps,
+    &defaultDefns, &evalDefaults,  &inputExpr,      &inputBinds,
+    &promptDecls,  &varMinus,      &varPlus,        &varBang,
+    &varDot,       &varHiding,     &varQualified,   &varAsMod,
+    &conMain,      &imps,
 };
 
 void installInput(void) {

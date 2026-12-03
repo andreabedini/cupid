@@ -16,6 +16,9 @@
 extern void startEvaluator(void);
 extern void stopEvaluator(void);
 extern int evaluator(Module);
+extern void withPromptDefns(void);
+extern Cell withoutPromptDefns(Cell);
+extern int numPromptLets(void);
 extern int runProgram(Module);
 
 /* Call every subsystem's hook for the phase named, in the fixed order

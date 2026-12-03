@@ -81,16 +81,117 @@ void stopEvaluator(void) {
  * is where they differ, so the three steps they share are here.
  * ------------------------------------------------------------------------*/
 
-/* Check the expression waiting in the input buffer, in module m */
-static Type typeInputExpr(Module m) {
+/* Prepare to read input to check in module m */
+static void startInput(Module m) {
     setCurrModule(m);
     scriptFile = 0;
     startNewScript(0); /* Enables recovery of storage      */
                        /* allocated during evaluation      */
-    parseExp();
+}
+
+/* Check inputExpr, read in the current module, whose outermost promptLets
+ * lets are definitions made at the prompt */
+static Type checkInputExpr(int promptLets) {
     checkExp();
     defaultDefns = evalDefaults;
-    return typeCheckExp(true);
+    return typeCheckExp(true, promptLets);
+}
+
+/* Check the expression waiting in the input buffer, in module m */
+static Type typeInputExpr(Module m) {
+    startInput(m);
+    parseExp();
+    return checkInputExpr(0);
+}
+
+static int numWrapped = 0; /* lets withPromptDefns() put round inputExpr */
+
+/* Add to vs every variable named anywhere in c, bound or free */
+static List varsIn(Cell c, List vs) {
+    while (isPair(c)) {
+        if (isBoxTag(fst(c))) {
+            if ((fst(c) == VARIDCELL || fst(c) == VAROPCELL) &&
+                isNull(varIsMember(textOf(c), vs)))
+                vs = cons(c, vs);
+            return vs;
+        }
+        vs = varsIn(fst(c), vs);
+        c = snd(c);
+    }
+    return vs;
+}
+
+/* Does one of the equations ds define a variable in vs? */
+static bool definesOneOf(List ds, List vs) {
+    for (; nonNull(ds); ds = tl(ds)) {
+        Cell d = hd(ds);
+        List bound = NIL;
+        if (fst(d) == FUNBIND)
+            bound = singleton(getHead(fst(snd(d))));
+        else if (fst(d) == PATBIND)
+            bound = varsIn(fst(snd(d)), NIL);
+        for (; nonNull(bound); bound = tl(bound))
+            if (nonNull(varIsMember(textOf(hd(bound)), vs)))
+                return true;
+    }
+    return false;
+}
+
+/* Put inputExpr inside the definitions made at the prompt that it uses,
+ * directly or through other definitions, the newest innermost so that it
+ * hides the older.  Leaving out the rest keeps a pattern binding, whose
+ * type the monomorphism restriction leaves open, from adding its
+ * constraints to every expression typed after it. */
+void withPromptDefns(void) {
+    List dss = readPromptDefns(); /* newest first */
+    List used = varsIn(inputExpr, NIL);
+    List keep = NIL;
+    for (; nonNull(dss); dss = tl(dss))
+        if (definesOneOf(hd(dss), used)) {
+            used = varsIn(hd(dss), used);
+            keep = cons(hd(dss), keep);
+        }
+    numWrapped = 0;
+    for (keep = rev(keep); nonNull(keep); keep = tl(keep)) {
+        inputExpr = ap(LETREC, pair(hd(keep), inputExpr));
+        numWrapped++;
+    }
+}
+
+/* How many lets withPromptDefns() put round inputExpr */
+int numPromptLets(void) {
+    return numWrapped;
+}
+
+/* The checked expression e as it was typed, without the lets
+ * withPromptDefns() put round it, nor the dictionary parameters
+ * typeCheckExp() added round those */
+Cell withoutPromptDefns(Cell e) {
+    int n = numWrapped;
+    if (n > 0 && whatIs(e) == LAMBDA && whatIs(snd(snd(snd(e)))) == LETREC)
+        e = snd(snd(snd(e)));
+    for (; n > 0 && whatIs(e) == LETREC; n--)
+        e = snd(snd(e));
+    return e;
+}
+
+/* Check the definitions just read at the prompt, as the bindings of a let
+ * whose body is (), and keep them if they pass */
+static void definePrompt(void) {
+    inputExpr = ap(LETREC, pair(inputBinds, nameUnit));
+    withPromptDefns();
+    Type type = checkInputExpr(numWrapped + 1);
+    if (isPolyType(type))
+        type = monotypeOf(type);
+    if (whatIs(type) == QUAL) { /* a constraint no default resolves */
+        errHead(0);
+        errPrintf("Unresolved overloading in definition");
+        errPrintf("\n*** Requires     : ");
+        errContext(fst(snd(type)));
+        errPrintf("\n");
+        errFail();
+    }
+    keepPromptDefns();
 }
 
 /* Compile the checked expression and build the graph to reduce */
@@ -141,15 +242,24 @@ static int exitCodeOnStack(void) {
     return whnfInt;
 }
 
-/* Evaluate expr and print value; return the exit code it asked for, 1
- * after an uncaught exception and 0 when it ran to the end */
+/* Read a line at the prompt: evaluate an expression and print its value,
+ * or keep definitions for the expressions that follow.  Return the exit
+ * code an expression asked for, 1 after an uncaught exception and 0 when
+ * it ran to the end */
 int evaluator(Module m) {
     Type type, bd, t;
     Kinds ks = NIL;
     Cell temp = NIL;
     int exitCode = 0;
 
-    type = typeInputExpr(m);
+    startInput(m);
+    parsePromptInput();
+    if (nonNull(inputBinds)) {
+        definePrompt();
+        return 0;
+    }
+    withPromptDefns();
+    type = checkInputExpr(numWrapped);
     if (isPolyType(type)) {
         ks = polySigOf(type);
         bd = monotypeOf(type);
@@ -162,7 +272,7 @@ int evaluator(Module m) {
         errPrintf("\n*** Type       : ");
         errType(type);
         errPrintf("\n*** Expression : ");
-        errExpr(inputExpr);
+        errExpr(withoutPromptDefns(inputExpr));
         errPrintf("\n");
         errFail();
     }
@@ -184,7 +294,7 @@ int evaluator(Module m) {
                     errHead(0);
                     errPrintf("Cannot find \"show\" function for IO result:");
                     errPrintf("\n*** Expression : ");
-                    errExpr(inputExpr);
+                    errExpr(withoutPromptDefns(inputExpr));
                     errPrintf("\n*** Of type    : ");
                     errType(type);
                     errPrintf("\n");
@@ -205,7 +315,7 @@ int evaluator(Module m) {
                 errHead(0);
                 errPrintf("Cannot find \"show\" function for:");
                 errPrintf("\n*** Expression : ");
-                errExpr(inputExpr);
+                errExpr(withoutPromptDefns(inputExpr));
                 errPrintf("\n*** Of type    : ");
                 errType(type);
                 errPrintf("\n");

@@ -246,6 +246,9 @@ set command line options.
 .B :set
 help on command line options.
 .TP
+.B :show bindings
+list the definitions made at the prompt.
+.TP
 .B :show modules
 list the loaded modules and their files.
 .TP
