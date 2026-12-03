@@ -121,13 +121,24 @@ static void printBanner(void) {
  * they are taken out of argv here, so nothing else sees them: they are not
  * options that CUPIDFLAGS or :set could hold, where they would apply to
  * every file.
+ *
+ * --help (or -h on its own, as -h with a number is the heap size) and
+ * --version print and exit, whatever else is on the command line.  When
+ * a file is run they too count only before it, since the words after it
+ * are the program's; at the prompt they count anywhere.
  * ------------------------------------------------------------------------*/
-typedef enum { PROMPT_MODE, RUN_MODE, FFI_MODE } Mode;
+typedef enum { PROMPT_MODE, RUN_MODE, FFI_MODE, HELP_MODE, VERSION_MODE } Mode;
 
 static bool chooseMode(int *, char *[], Mode *);
+static void printUsage(void);
+
+static bool isHelp(const char *arg) {
+    return strcmp(arg, "--help") == 0 || strcmp(arg, "-h") == 0;
+}
 
 static bool chooseMode(int *argc, char *argv[], Mode *mode) {
     bool interactive = false, ffi = false, file = false;
+    bool help = false, version = false;
     int i, j;
 
     for (i = j = 1; i < *argc; ++i) {
@@ -136,6 +147,10 @@ static bool chooseMode(int *argc, char *argv[], Mode *mode) {
         else if (!file && strcmp(argv[i], "--ffi") == 0)
             ffi = true;
         else {
+            if (!file && isHelp(argv[i]))
+                help = true;
+            else if (!file && strcmp(argv[i], "--version") == 0)
+                version = true;
             file = file || !isOption(argv[i]);
             argv[j++] = argv[i];
         }
@@ -143,12 +158,60 @@ static bool chooseMode(int *argc, char *argv[], Mode *mode) {
     argv[j] = NULL;
     *argc = j;
 
+    if (interactive || !file) /* the words after a file are not a program's */
+        for (i = 1; i < *argc; ++i) {
+            help = help || isHelp(argv[i]);
+            version = version || strcmp(argv[i], "--version") == 0;
+        }
+
+    if (help) {
+        *mode = HELP_MODE;
+        return true;
+    }
+    if (version) {
+        *mode = VERSION_MODE;
+        return true;
+    }
     if (interactive && ffi) {
         fprintf(stderr, "cupid: -i and --ffi cannot be used together\n");
         return false;
     }
     *mode = ffi ? FFI_MODE : interactive || !file ? PROMPT_MODE : RUN_MODE;
     return true;
+}
+
+/* --------------------------------------------------------------------------
+ * cupid --help: what the command line can hold.  The options are listed
+ * by optionList(), which :set also uses, so the two cannot disagree.
+ * ------------------------------------------------------------------------*/
+static void printUsage(void) {
+    Printf(
+        "Usage: cupid [option ...]                        start the prompt\n"
+        "       cupid [option ...] file [argument ...]    run main in file\n"
+        "       cupid [option ...] -i file-or-module ...  load them at the prompt\n"
+        "       cupid [option ...] --ffi file [compiler-argument ...]\n"
+        "                          compile the C stubs for the foreign imports of file\n"
+        "\n"
+        "Examples:\n"
+        "  cupid hello.hs         run main in hello.hs\n"
+        "  cupid -i hello.hs      load hello.hs and give the prompt\n"
+        "  cupid +t -h4M          give the prompt, showing types, with a bigger heap\n"
+        "\n"
+        "MODES: before the file, and only on the command line\n"
+        "-i          Load the files at the prompt instead of running main\n"
+        "--ffi       Compile the stubs for the foreign imports of the file\n"
+        "-h, --help  Show this help and exit\n"
+        "--version   Show the version and exit\n"
+        "\n");
+    optionList();
+    Printf(
+        "\n"
+        "Options are read from CUPIDFLAGS first, then from the command line.\n"
+        "When a file is run, the words after it are the program's arguments.\n"
+        "\n"
+        "Documentation: man cupid, or https://cupid-haskell.org/docs/reference/cupid/\n"
+        "Report bugs at https://github.com/andreabedini/cupid/issues\n");
+    FlushStdout();
 }
 
 /* --------------------------------------------------------------------------
@@ -164,6 +227,15 @@ int main(int argc, char *argv[]) {
 
     if (!chooseMode(&argc, argv, &mode))
         exit(1);
+    if (mode == HELP_MODE) {
+        printUsage();
+        return 0;
+    }
+    if (mode == VERSION_MODE) {
+        Printf("cupid %s\n", versionString);
+        FlushStdout();
+        return 0;
+    }
 
     if (!initSystem()) {
         Printf("%0: failed to initialize, exiting\n", (argv ? argv[0] : ""));
