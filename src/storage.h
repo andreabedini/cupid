@@ -1276,8 +1276,6 @@ typedef void (*CFinalizerEnv)(void *, void *);
 
 extern struct strMallocPtr mallocPtrs[];
 extern Cell newMallocPtr(void *);
-extern Cell mkMallocPtr(void *, CFinalizer);
-extern void freeMallocPtr(Cell);
 extern void incMallocPtrRefCnt(int, int);
 
 extern int mallocPtr_hw;

@@ -2823,17 +2823,6 @@ Cell newMallocPtr(void *ptr) {
     return (mallocPtrs[i].mpcell = ap(MPCELL, i));
 }
 
-/* Like newMallocPtr, with cleanup as the first finalizer */
-Cell mkMallocPtr(void *ptr, CFinalizer cleanup) {
-    Cell mp;
-    int i;
-    mp = newMallocPtr(ptr);
-    i = mpOf(mp);
-    mallocPtrs[i].finalizers =
-        cons(mkPtr((void *)cleanup), mallocPtrs[i].finalizers);
-    return mp;
-}
-
 /* Change ref count of MallocPtr */
 void incMallocPtrRefCnt(int n, int i) {
     if (!(0 <= n && n < NUM_MALLOCPTRS && mallocPtrs[n].refCount > 0))
