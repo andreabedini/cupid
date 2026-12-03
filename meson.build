@@ -160,7 +160,7 @@ endif
 subdir('docs')
 
 install_subdir('demos', install_dir: cupiddir)
-install_data('README.md', 'License', 'Credits', install_dir: cupiddir)
+install_data('README.md', 'LICENSE', install_dir: cupiddir)
 
 summary({
   'cupiddir': cupiddir,
