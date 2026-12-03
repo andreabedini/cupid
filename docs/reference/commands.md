@@ -19,7 +19,7 @@ At the prompt, a line is either a Haskell expression or a command.
 Commands begin with `:` and may be abbreviated to their first letter:
 `:l` for `:load`, `:t` for `:type`, and so on.  Where two commands
 share a first letter, the one listed first in `:?` wins: `:m` is
-`:module`, so write `:main` in full.
+`:module` and `:s` is `:set`, so write `:main` and `:show` in full.
 
 Ctrl-C interrupts a load or an evaluation; Cupid prints
 `{Interrupted!}` and returns to the prompt.  Ctrl-D at the prompt
@@ -130,8 +130,10 @@ nothing is read.  Use this after editing a file.
 
 ### `:module` [*module*]
 
-Make *module* the current module.  It must be loaded.  With no argument,
-return to the last module loaded.
+Make *module* the current module.  It must already be loaded:
+`:module` loads nothing, and for a module that is not loaded it says so
+and, if the search path has a file for it, suggests `:also`.  With no
+argument, return to the last module loaded.
 
 ### `:edit` [*file*]
 
@@ -211,6 +213,26 @@ their types.  With `all`, list every name in scope inside the module
 rather than only the exports.  With no module, describe the current
 module.
 
+### `:show` *item*
+
+Show part of the interpreter's state.  *item* is one of:
+
+- `modules`: the modules loaded with `:load` and `:also`, and the
+  modules they import, each with its file.  The current module is
+  marked `(current)`.  The `Prelude` and the modules it uses are always
+  loaded and are not listed.
+- `paths`: the working directory, then the search path one directory
+  per line, with `{Cupid}` and `{Home}` replaced by their values.
+
+With no argument, list the items.
+
+```
+Cupid> :load Main.hs
+Main> :show modules
+Shapes  ./Shapes.hs
+Main    Main.hs  (current)
+```
+
 ### `:version`
 
 Print the version:
@@ -257,7 +279,9 @@ are the places where a GHCi habit does not carry over:
 | `:{` and `:}` enter several lines | Not available: an expression must fit on one line |
 | `it` is the last value | `$$` is the last expression, evaluated again; see [`-r`](options.md#-rstr) |
 | An `IO` action's result is shown unless it is `()` | The result is discarded unless `+I` is set |
-| `:module + A B` puts several modules in scope | `:module` takes one module, and the scope is that module's top level.  To use names from several, load a module that imports them all |
+| `import M` at the prompt puts `M` in scope | A syntax error.  `:also M` loads `M` and makes it the current module; to keep your own module's names in scope too, import `M` in your module |
+| `:module + A B` puts several modules in scope | `:module` takes one module, which must be loaded, and the scope is that module's top level.  To use names from several, load a module that imports them all |
+| `:show imports`, `:show bindings` and the other `:show` items | Only `:show modules` and `:show paths`.  The scope is the current module, which `:show modules` marks, and the prompt makes no bindings |
 | `:kind T` | Not a command.  `:info T` describes `T`, and shows its kind when `+k` is set |
 | `:set -XExtension` turns on an extension | Every extension is always on except overlapping instances, which need `+o`; `-X` re-reads an option string.  See [Language extensions](extensions.md) |
 | `:set +s` shows time and bytes allocated | `+s` shows reductions and cells allocated |

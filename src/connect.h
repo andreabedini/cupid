@@ -353,6 +353,7 @@ extern void setCupidArgs(int, char *[]);
 extern char *findPathname(char *);
 extern char *findMPathname(char *);
 extern char *findMInDir(char *, char *);
+extern void printSearchPath(void);
 extern bool readable(char *, bool);
 extern bool pathIsDirectory(char *);
 #if PROFILING

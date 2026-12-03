@@ -1,0 +1,11 @@
+:show modules
+:module ScriptAux
+:show modules
+:module
+:show
+:show bogus
+:show modules extra
+:module System.Environment
+:module NoSuchModule
+:load
+:show modules
