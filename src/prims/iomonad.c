@@ -158,8 +158,6 @@ PROTO_PRIM(primCastPToSP);
 PROTO_PRIM(primNewFP);
 PROTO_PRIM(primAddFPF);
 PROTO_PRIM(primAddFPFEnv);
-PROTO_PRIM(primWriteFP);
-PROTO_PRIM(primEqFP);
 PROTO_PRIM(primTouchFP);
 PROTO_PRIM(primFPToP);
 
@@ -238,9 +236,6 @@ static struct primitive iomonadPrimTable[] = {
     {"freeStablePtr", 1 + IOArity, primFreeSP},
     {"castStablePtrToPtr", 1, primCastSPToP},
     {"castPtrToStablePtr", 1, primCastPToSP},
-
-    {"writeForeignObj", 2 + IOArity, primWriteFP},
-    {"eqForeignObj", 2, primEqFP},
 
     {"newForeignPtr_", 1 + IOArity, primNewFP},
     {"addForeignPtrFinalizer", 2 + IOArity, primAddFPF},
@@ -1469,27 +1464,6 @@ primFun(primAddFPFEnv) {
     mallocPtrs[mp].finalizers =
         cons(pair(whnfHead, pop()), mallocPtrs[mp].finalizers);
     IOReturn(nameUnit);
-}
-
-/* ForeignPtr a -> Ptr a -> IO () */
-primFun(primWriteFP) {
-    Cell mp = NIL;
-    eval(IOArg(2));
-    checkForeign();
-    mp = whnfHead;
-    eval(IOArg(1));
-    derefMP(mp) = ptrOf(whnfHead);
-    IOReturn(nameUnit);
-}
-
-/* ForeignPtr a -> ForeignPtr a -> Bool */
-primFun(primEqFP) {
-    eval(primArg(2));
-    checkForeign();
-    push(whnfHead);
-    eval(primArg(1));
-    checkForeign();
-    updateRoot(pop() == whnfHead ? nameTrue : nameFalse);
 }
 
 /* ForeignPtr a -> IO () */
