@@ -73,6 +73,17 @@ endif
 libm = cc.find_library('m', required: false)
 libdl = cc.find_library('dl', required: false)
 
+line_editor = get_option('line-editor')
+
+# isocline: a subproject with a build file of ours, see subprojects/.  Its
+# warnings are its own, so they don't fail a --werror build of Cupid.
+use_isocline = line_editor == 'isocline'
+isocline_dep = []
+if use_isocline
+  isocline_dep = dependency('isocline',
+    default_options: ['warning_level=0', 'werror=false'])
+endif
+
 readline_opt = get_option('readline')
 # Static on Windows, as nothing installs edit.dll beside cupid.exe, where the
 # loader would look; MSYS2's libedit is WinEditLine, for the console.
@@ -125,10 +136,18 @@ if not readline_dep.found() and not readline_opt.disabled() and host_machine.sys
     readline_dep = declare_dependency(link_args: ['-ledit'])
   endif
 endif
-if readline_opt.enabled() and not readline_dep.found()
+if line_editor == 'readline' and readline_opt.enabled() and not readline_dep.found()
   error('readline was requested but neither readline nor libedit was found')
 endif
-use_readline = readline_dep.found() and not readline_opt.disabled()
+use_readline = line_editor == 'readline' and readline_dep.found() and not readline_opt.disabled()
+line_editor_dep = []
+line_editor_name = 'none'
+if use_isocline
+  line_editor_dep = [isocline_dep]
+  line_editor_name = 'isocline'
+elif use_readline
+  line_editor_dep = [readline_dep]
+endif
 # GNU readline and libedit put the header in different places
 readline_h = ''
 if use_readline
@@ -175,7 +194,11 @@ conf.set_quoted('CUPIDPATH', cupidpath)
 conf.set_quoted('CUPIDSUFFIXES', cupidsuffixes)
 conf.set_quoted('MKDLL_CMD', mkdll_cmd)
 conf.set('USE_PREPROCESSOR', 1)
+if use_isocline
+  conf.set('USE_ISOCLINE', 1)
+endif
 if use_readline
+  line_editor_name = readline_h.split('/')[0]
   conf.set('USE_READLINE', 1)
   conf.set_quoted('READLINE_H', readline_h)
   if readline_h == 'readline/readline.h'
@@ -219,7 +242,7 @@ install_data('README.md', 'License', 'Credits', install_dir: cupiddir)
 
 summary({
   'cupiddir': cupiddir,
-  'readline': use_readline,
+  'line editor': line_editor_name,
   'character encoding': get_option('char-encoding'),
   'Haskell libraries': get_option('libraries'),
   'cupid --ffi compile command': mkdll_cmd,

@@ -165,11 +165,16 @@ static bool inputIsPipe = false; /* is inputStream a -F filter?          */
 static ProcId filterPid;         /* and if so, the filter's process id   */
 static char *nextStringChar;     /* next char in string buffer       */
 
-#if USE_READLINE           /* for command line editors         */
+#if USE_ISOCLINE
+# include <isocline.h>
+#elif USE_READLINE         /* for command line editors         */
 # include READLINE_H       /* editline or GNU readline; the    */
 # ifdef READLINE_HISTORY_H /* build system says which headers  */
 #  include READLINE_HISTORY_H
 # endif
+#endif
+#if USE_ISOCLINE || USE_READLINE
+# define USE_LINE_EDITOR 1
 static char *currentLine;
 static char *nextChar;
 # define nextConsoleChar() (*nextChar == '\0' ? '\n' : ExtractChar(nextChar))
@@ -244,6 +249,32 @@ static int readlineInterrupted(void) {
 }
 #endif
 
+#if USE_ISOCLINE
+/* isocline reads its prompt as markup, in which [ starts a style and \
+ * escapes; escape both, so that a prompt set with -p shows as it is. */
+static char *promptMarkup(char *prompt) {
+    static char *markup = 0;
+    static size_t size = 0;
+    size_t need = 2 * strlen(prompt) + 1;
+    char *out;
+
+    if (need > size) {
+        char *bigger = realloc(markup, need);
+        if (!bigger)
+            return prompt;
+        markup = bigger;
+        size = need;
+    }
+    for (out = markup; *prompt; prompt++) {
+        if (*prompt == '[' || *prompt == '\\')
+            *out++ = '\\';
+        *out++ = *prompt;
+    }
+    *out = '\0';
+    return markup;
+}
+#endif
+
 void consoleInput(char *prompt) {
     discardConsoleLine();
     reading = KEYBOARD; /* keyboard input is Line oriented, */
@@ -252,7 +283,7 @@ void consoleInput(char *prompt) {
     column = (-1);
     row = 0;
 
-#if HAVE_ISATTY && USE_READLINE
+#if HAVE_ISATTY && USE_LINE_EDITOR
     if (!isatty(fileno(stdin))) { /* not reading from a tty: */
         reading = NOKEYBOARD;     /* don't try readline      */
         Printf("%s", prompt);
@@ -260,7 +291,32 @@ void consoleInput(char *prompt) {
         return;
     }
 #endif
-#if USE_READLINE
+#if USE_ISOCLINE
+    if (currentLine) {
+        ic_free(currentLine);
+        currentLine = 0;
+    }
+    /* Ctrl-C while editing is a key, which isocline answers with an empty
+     * line, and Ctrl-D on an empty line gives NULL.  isocline adds each
+     * line to the history itself.                                       */
+    static bool started = false;
+    if (!started) {
+        ic_set_prompt_marker("", ""); /* the prompt has its own "> "    */
+        ic_enable_multiline(false);   /* a line ends at Enter, always   */
+        ic_set_history(NULL, -1);     /* in memory only, as before      */
+        started = true;
+    }
+    currentLine = ic_readline(promptMarkup(prompt));
+    if (broken) { /* SIGINT from elsewhere: as for readline */
+        broken = false;
+        if (currentLine)
+            *currentLine = '\0';
+        Printf("{Interrupted!}\n");
+    }
+    nextChar = currentLine;
+    if (!currentLine)
+        c0 = c1 = EOF;
+#elif USE_READLINE
     if (currentLine) {
         char *oldCurrentLine = currentLine;
         currentLine = 0;
