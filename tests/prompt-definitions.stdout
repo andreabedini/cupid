@@ -1,0 +1,33 @@
+Main> Main> 7
+Main> f :: Num a => a -> a
+Main> Main> 2432902008176640000
+Main> Main> 11
+Main> Main> ["neg","zero","pos"]
+Main> Main> 42
+Main> Main> "abdc"
+Main> Main> 30
+Main> Main> 0.25
+Main> Main> Main> 2
+Main> 100
+Main> \y -> y :: a -> a
+Main> ERROR - Unresolved overloading in definition
+*** Requires     : Num Bool
+
+Main> ERROR - Undefined variable "bad"
+Main> 3
+Main> ERROR - Cannot use $$ in a definition
+Main> 30
+Main> ERROR - Expected an expression, not a definition
+Main> f x = x + 3
+fact 0 = 1; fact n = n * fact (n - 1)
+let g :: Int -> Int; g y = double y + 1
+sign n | n < 0 = "neg" | n == 0 = "zero" | otherwise = "pos"
+h = k * 2 where k = 21
+xs <+> ys = xs ++ reverse ys
+(a, b) = (10, 20)
+x = 1
+addX y = x + y
+x = 100
+Main> Main> ERROR - Undefined variable "f"
+Main> Main> Main> Main> ERROR - Undefined variable "q"
+Main> [Leaving Cupid]

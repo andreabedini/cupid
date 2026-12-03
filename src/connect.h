@@ -189,6 +189,7 @@ extern List defaultDefns;  /* default definitions (if any)         */
 extern int defaultLine;    /* line in which default defs occur*/
 extern List evalDefaults;  /* defaults for evaluator       */
 extern Cell inputExpr;     /* evaluator input expression      */
+extern List inputBinds;    /* definitions typed at the prompt */
 extern Cell inputContext;  /* evaluator input context         */
 extern Addr inputCode;     /* Code for compiled input expr    */
 
@@ -237,6 +238,12 @@ extern void stringInput(char *);
 extern bool parseScript(char *, long);
 extern void parseScriptString(char *);
 extern void parseExp(void);
+extern void parsePromptInput(void);
+extern void keepPromptDefns(void);
+extern List readPromptDefns(void);
+extern void forgetPromptDefns(void);
+extern int numPromptDefns(void);
+extern const char *promptDefn(int);
 extern void parseContext(void);
 extern char *readFilename(void);
 extern char *readLine(void);
@@ -296,7 +303,7 @@ extern bool generate_ffi; /* generate FFI for the current module? */
 extern void installTypeChecker(void);
 extern void resetTypeChecker(void);
 extern void markTypeChecker(void);
-extern Type typeCheckExp(bool);
+extern Type typeCheckExp(bool, int);
 extern void typeCheckDefns(void);
 extern Cell provePred(Kinds, List, Cell);
 extern Cell resolvePred(Kinds, Cell);

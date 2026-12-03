@@ -44,7 +44,8 @@ first line as a blank line, so a script is an ordinary `.hs` file; see
 | The empty module `Hugs` and the prompt `Hugs>` | The empty module `Cupid` and the prompt `Cupid>` |
 | `:?` lists the commands | `:help`, as in GHCi.  `:?` still works |
 | `:also` loads more modules | `:add`, the name GHCi uses.  `:also` still works |
-| No `:show` | `:show modules` lists the loaded modules and `:show paths` the search path |
+| The prompt takes only expressions | It also takes definitions, such as `f x = x + 3`; see [*definition*](commands.md#definition) |
+| No `:show` | `:show bindings` lists the definitions made at the prompt, `:show modules` the loaded modules and `:show paths` the search path |
 
 Apart from these, every command is one that Hugs had;
 [Interpreter commands](commands.md) lists them.
