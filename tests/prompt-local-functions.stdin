@@ -1,0 +1,7 @@
+let f x = x + 1 in f 1
+let g y = y * 2 in g 3
+let h z = z - 1 in h 4
+let k w = w in k 5
+let a = 1; b = 2; c = 3 in a + b + c
+(\x -> let d y = y + x in d 1) 10
+let e n = if n == 0 then 0 else e (n - 1) in e 3

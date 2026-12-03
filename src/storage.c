@@ -533,6 +533,7 @@ static void hashName(Name nm) {
     Text t = nameRec(nm)->text;
     int h = nHash(t);
 
+    assert(nm < nameHw); /* see dropNamesFrom */
     nameRec(nm)->nextNameHash = nameHash[h];
     nameRec(nm)->clashes = NIL;
     nameHash[h] = nm;
@@ -1440,6 +1441,24 @@ void dropAScript(Script sno) {
     scriptHw--;
 }
 
+/* Take the Names at and above hw out of the name list of every module that
+ * remains.  dropScriptsFrom gives those Names back, and newName hands them
+ * out again; left in a list, a Name would be hashed by setCurrModule as
+ * well as by newName, and a hash chain that holds a Name twice can loop.
+ * Each expression typed at the prompt is such a script, and the Names
+ * made for its local functions go in the list of the module it runs in. */
+static void dropNamesFrom(Name hw) {
+    Module m;
+    for (m = MODMIN; m < moduleHw; m++) {
+        List *p = &moduleRec(m)->names;
+        while (nonNull(*p))
+            if (hd(*p) >= hw)
+                *p = tl(*p);
+            else
+                p = &tl(*p);
+    }
+}
+
 /* Restore storage to state prior to reading script sno */
 void dropScriptsFrom(Script sno) {
     if (sno >= 0 && sno < scriptHw) { /* is there anything to restore? */
@@ -1454,6 +1473,7 @@ void dropScriptsFrom(Script sno) {
         nameHw = m->nameHw;
         classHw = m->classHw;
         instHw = m->instHw;
+        dropNamesFrom(nameHw);
 
         for (i = 0; i < TEXTHSZ; ++i) {
             int j = 0;
