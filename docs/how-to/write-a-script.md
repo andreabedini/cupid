@@ -1,7 +1,7 @@
-# Write a script that runs with cupid
+# Run a script
 
-Make a Haskell file executable so that it runs from the shell like any
-other script.
+Run a program's `main` from the shell with `cupid`, or make the file
+executable so that it runs like any other script.
 
 ## Prerequisites
 
@@ -12,10 +12,35 @@ other script.
 
 ### 1. Write the program
 
-The first line of a script must be the `#!` line.  Haskell has no
-syntax for it, but Cupid reads a `#!` first line as a blank line, so
-the rest of the file is an ordinary module.  Create a file called
-`myecho`:
+Create a file called `myecho`:
+
+```haskell
+module Main where
+import System.Environment
+
+main = do
+  args <- getArgs
+  putStrLn (unwords args)
+```
+
+### 2. Run it with cupid
+
+```sh
+cupid myecho Hello World
+```
+
+```
+Hello World
+```
+
+`cupid` loads the file, runs `main` and exits.  `getArgs` returns the
+words after the file name; options for `cupid` itself go before it.
+
+### 3. Make it executable
+
+<a id="2-make-it-executable"></a>To run the file by its own name, make its first line a `#!` line.
+Haskell has no syntax for it, but Cupid reads a `#!` first line as a
+blank line, so the rest of the file is an ordinary module:
 
 ```
 #! /usr/local/bin/cupid
@@ -27,15 +52,10 @@ main = do
   putStrLn (unwords args)
 ```
 
-### 2. Make it executable
+<a id="3-run-it"></a>Then make it executable and run it:
 
 ```sh
 chmod 755 myecho
-```
-
-### 3. Run it
-
-```sh
 ./myecho Hello World
 ```
 
@@ -43,12 +63,24 @@ chmod 755 myecho
 Hello World
 ```
 
-The kernel runs `/usr/local/bin/cupid ./myecho Hello World`; `cupid`
-loads the file, runs `main`, and `getArgs` returns the words after the
-file name.
+The kernel runs `/usr/local/bin/cupid ./myecho Hello World`, which is
+step 2 again.
 
 If you do not know where `cupid` is installed, write the line as
 `#!/usr/bin/env cupid` and the shell finds it on your PATH.
+
+## Run it from the prompt
+
+To run `main` while you work on the program, load the file at the
+prompt and use `:main`, which passes its arguments to `getArgs`:
+
+```
+Cupid> :load myecho
+Main> :main Hello World
+Hello World
+```
+
+After a change, `:reload` and run `:main` again.
 
 ## Passing more than one option
 

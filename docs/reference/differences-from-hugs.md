@@ -20,7 +20,7 @@ Hugs's, and so are most options.
 has the details.  A script for `runhugs` had to be a literate script
 so that its `#!` line was not read as Haskell.  Cupid reads a `#!`
 first line as a blank line, so a script is an ordinary `.hs` file; see
-[Write a script that runs with cupid](../how-to/write-a-script.md).
+[Run a script](../how-to/write-a-script.md).
 
 ## Environment variables and files
 
