@@ -50,149 +50,7 @@ module Data.Bits (
 -- See library document for details on the semantics of the
 -- individual operations.
 
-
-                                                                                                                                                                                                        
-
-                                                                                                                                                                                                                                                                                    
-
-
-
-                                                                                                                                                                                                                                                                                                                                                       
-
-
-
-
-
-
-
-                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-                                                         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import Cupid.Bits
-
 
 infixl 8 `shift`, `rotate`, `shiftL`, `shiftR`, `rotateL`, `rotateR`
 infixl 8 `unsafeShiftL`, `unsafeShiftR`, .>>., .<<., !>>., !<<.
@@ -355,24 +213,6 @@ class Num a => Bits a where
 
 instance Bits Int where
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     (.&.)                  = primAndInt
     (.|.)                  = primOrInt
     xor                    = primXorInt
@@ -382,15 +222,6 @@ instance Bits Int where
     testBit                = primTestInt
     bitSize _              = 4*8
 
-
-
-
-
-
-
-
-
-
     x `rotate`  i
 	| i<0 && x<0       = let left = i+bitSize x in
                              ((x `shift` i) .&. complement ((-1) `shift` left))
@@ -399,53 +230,18 @@ instance Bits Int where
 	| i==0             = x
 	| i>0              = (x `shift` i) .|. (x `shift` (i-bitSize x))
 
-
-
     isSigned _             = True
 
-
-
-
-
-
-
-
-
-
 instance Bits Integer where
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
    -- reduce bitwise binary operations to special cases we can handle
 
    x .&. y   | x<0 && y<0 = complement (complement x `posOr` complement y)
 	     | otherwise  = x `posAnd` y
-   
+
    x .|. y   | x<0 || y<0 = complement (complement x `posAnd` complement y)
 	     | otherwise  = x `posOr` y
-   
+
    x `xor` y | x<0 && y<0 = complement x `posXOr` complement y
 	     | x<0        = complement (complement x `posXOr` y)
 	     |        y<0 = complement (x `posXOr` complement y)
@@ -453,7 +249,6 @@ instance Bits Integer where
 
    -- assuming infinite 2's-complement arithmetic
    complement a = -1 - a
-
 
    shift x i | i >= 0    = x * 2^i
 	     | otherwise = x `div` 2^(-i)
@@ -466,7 +261,6 @@ instance Bits Integer where
      | n >= 0    = popCountDefault n
      | otherwise = negate (popCountDefault (negate n))
    isSigned _ = True
-
 
 -- Crude implementation of bitwise operations on Integers: convert them
 -- to finite lists of Ints (least significant first), zip and convert

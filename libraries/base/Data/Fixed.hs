@@ -129,15 +129,12 @@ showFixed chopTrailingZeros fa@(MkFixed a) = (show i) ++ (withDot (showIntegerZe
 instance (HasResolution a) => Show (Fixed a) where
 	show = showFixed False
 
-
-
 data E6 = E6
 
 instance HasResolution E6 where
 	resolution _ = 1000000
 
 type Micro = Fixed E6
-
 
 data E12 = E12
 

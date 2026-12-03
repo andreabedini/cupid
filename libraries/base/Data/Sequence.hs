@@ -59,8 +59,6 @@ module Data.Sequence (
 	-- * Transformations
 	reverse,	-- :: Seq a -> Seq a
 
-
-
 	) where
 
 import Prelude hiding (
@@ -74,18 +72,6 @@ import Data.Monoid (Monoid(..))
 import Data.Foldable hiding (null, length)
 import Data.Traversable
 import Data.Typeable
-
-
-
-
-
-
-
-
-
-
-
-
 
 infixr 5 `consTree`
 infixl 5 `snocTree`
@@ -138,29 +124,16 @@ instance Eq a => Eq (Seq a) where
 instance Ord a => Ord (Seq a) where
 	compare xs ys = compare (toList xs) (toList ys)
 
-
-
-
-
 instance Show a => Show (Seq a) where
 	showsPrec p xs = showParen (p > 10) $
 		showString "fromList " . shows (toList xs)
 
-
 instance Read a => Read (Seq a) where
-
-
-
-
-
-
-
 
 	readsPrec p = readParen (p > 10) $ \ r -> do
 		("fromList",s) <- lex r
 		(xs,t) <- reads s
 		return (fromList xs,t)
-
 
 instance Semigroup (Seq a) where
 	(<>) = (><)
@@ -168,87 +141,7 @@ instance Semigroup (Seq a) where
 instance Monoid (Seq a) where
 	mempty = empty
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 seqTc = mkTyCon "Seq"; instance Typeable1 Seq where { typeOf1 _ = mkTyConApp seqTc [] }; instance Typeable a => Typeable (Seq a) where { typeOf = typeOfDefault }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- Finger trees
 
@@ -256,9 +149,6 @@ data FingerTree a
 	= Empty
 	| Single a
 	| Deep {-# UNPACK #-} !Int !(Digit a) (FingerTree (Node a)) !(Digit a)
-
-
-
 
 instance Sized a => Sized (FingerTree a) where
 	{-# SPECIALIZE instance Sized (FingerTree (Elem a)) #-}
@@ -315,9 +205,6 @@ data Digit a
 	| Three a a a
 	| Four a a a a
 
-
-
-
 instance Foldable Digit where
 	foldr f z (One a) = a `f` z
 	foldr f z (Two a b) = a `f` (b `f` z)
@@ -366,9 +253,6 @@ digitToTree (Four a b c d) = deep (Two a b) Empty (Two c d)
 data Node a
 	= Node2 {-# UNPACK #-} !Int a a
 	| Node3 {-# UNPACK #-} !Int a a a
-
-
-
 
 instance Foldable Node where
 	foldr f z (Node2 _ a b) = a `f` (b `f` z)
@@ -420,11 +304,6 @@ instance Foldable Elem where
 
 instance Traversable Elem where
 	traverse f (Elem x) = Elem <$> f x
-
-
-
-
-
 
 ------------------------------------------------------------------------
 -- Construction
@@ -734,18 +613,7 @@ data ViewL a
 	= EmptyL	-- ^ empty sequence
 	| a :< Seq a	-- ^ leftmost element and the rest of the sequence
 
-
-
-
 	deriving (Eq, Ord, Show, Read)
-
-
-
-
-
-
-
-
 
 viewLTc = mkTyCon "ViewL"; instance Typeable1 ViewL where { typeOf1 _ = mkTyConApp viewLTc [] }; instance Typeable a => Typeable (ViewL a) where { typeOf = typeOfDefault }
 
@@ -793,18 +661,7 @@ data ViewR a
 	| Seq a :> a	-- ^ the sequence minus the rightmost element,
 			-- and the rightmost element
 
-
-
-
 	deriving (Eq, Ord, Show, Read)
-
-
-
-
-
-
-
-
 
 viewRTc = mkTyCon "ViewR"; instance Typeable1 ViewR where { typeOf1 _ = mkTyConApp viewRTc [] }; instance Typeable a => Typeable (ViewR a) where { typeOf = typeOfDefault }
 
@@ -856,9 +713,6 @@ index (Seq xs) i
   | otherwise	= error "index out of bounds"
 
 data Place a = Place {-# UNPACK #-} !Int a
-
-
-
 
 {-# SPECIALIZE lookupTree :: Int -> FingerTree (Elem a) -> Place (Elem a) #-}
 {-# SPECIALIZE lookupTree :: Int -> FingerTree (Node a) -> Place (Node a) #-}
@@ -995,9 +849,6 @@ split i xs
 
 data Split t a = Split t a t
 
-
-
-
 {-# SPECIALIZE splitTree :: Int -> FingerTree (Elem a) -> Split (FingerTree (Elem a)) (Elem a) #-}
 {-# SPECIALIZE splitTree :: Int -> FingerTree (Node a) -> Split (FingerTree (Node a)) (Node a) #-}
 splitTree :: Sized a => Int -> FingerTree a -> Split (FingerTree a) a
@@ -1101,84 +952,4 @@ reverseDigit f (Four a b c d) = Four (f d) (f c) (f b) (f a)
 reverseNode :: (a -> a) -> Node a -> Node a
 reverseNode f (Node2 s a b) = Node2 s (f b) (f a)
 reverseNode f (Node3 s a b c) = Node3 s (f c) (f b) (f a)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

@@ -45,9 +45,7 @@ import Prelude
 
 import Data.Typeable
 
-
 import Cupid.Prelude(Num(fromInt), Fractional(fromDouble))
-
 
 infix  6  :+
 
@@ -114,65 +112,8 @@ phase :: (RealFloat a) => Complex a -> a
 phase (0 :+ 0)   = 0		-- SLPJ July 97 from John Peterson
 phase (x:+y)	 = atan2 y x
 
-
 -- -----------------------------------------------------------------------------
 -- Instances of Complex
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 complexTc = mkTyCon "Complex"; instance Typeable1 Complex where { typeOf1 _ = mkTyConApp complexTc [] }; instance Typeable a => Typeable (Complex a) where { typeOf = typeOfDefault }
 
@@ -190,7 +131,6 @@ instance  (RealFloat a) => Num (Complex a)  where
 
     fromInt n		=  fromInt n :+ 0
 
-
 instance  (RealFloat a) => Fractional (Complex a)  where
     {-# SPECIALISE instance Fractional (Complex Float) #-}
     {-# SPECIALISE instance Fractional (Complex Double) #-}
@@ -203,7 +143,6 @@ instance  (RealFloat a) => Fractional (Complex a)  where
     fromRational a	=  fromRational a :+ 0
 
     fromDouble a	=  fromDouble a :+ 0
-
 
 instance  (RealFloat a) => Floating (Complex a)	where
     {-# SPECIALISE instance Floating (Complex Float) #-}

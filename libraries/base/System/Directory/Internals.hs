@@ -22,10 +22,6 @@ module System.Directory.Internals (
 	exeExtension,
   ) where
 
-
-
-
-
 import Data.List
 
 -- | The 'joinFileName' function is the opposite of 'splitFileName'. 
@@ -92,10 +88,6 @@ pathParents p =
     root'' : map ((++) root') (dropEmptyPath $ inits path')
     where
 
-
-
-
-
        (root,path) = ("",p)
 
        (root',root'',path') = case path of
@@ -135,10 +127,8 @@ parseSearchPath path = split path
         chunk = 
           case chunk' of
 
-
-
             _                                 -> chunk'
-    
+
         (chunk', rest') = break (==searchPathSeparator) s
 
 --------------------------------------------------------------
@@ -158,10 +148,7 @@ isPathSeparator ch = ch == pathSeparator || ch == '/'
 -- (@\"\\\"@) on the Windows operating system.
 pathSeparator :: Char
 
-
-
 pathSeparator = '/'
-
 
 -- ToDo: This should be determined via autoconf (PATH_SEPARATOR)
 -- | A platform-specific character used to separate search path strings in
@@ -169,18 +156,12 @@ pathSeparator = '/'
 -- Macintosh, and a semicolon (@\";\"@) on the Windows operating system.
 searchPathSeparator :: Char
 
-
-
 searchPathSeparator = ':'
-
 
 -- ToDo: This should be determined via autoconf (AC_EXEEXT)
 -- | Extension for executable files
 -- (typically @\"\"@ on Unix and @\"exe\"@ on Windows or OS\/2)
 exeExtension :: String
 
-
-
 exeExtension = ""
-
 

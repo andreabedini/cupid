@@ -40,7 +40,6 @@ module Data.Map  (
             -- * Operators
             , (!), (\\)
 
-
             -- * Query
             , null
             , size
@@ -48,7 +47,7 @@ module Data.Map  (
             , notMember
             , lookup
             , findWithDefault
-            
+
             -- * Construction
             , empty
             , singleton
@@ -57,7 +56,7 @@ module Data.Map  (
             , insert
             , insertWith, insertWithKey, insertLookupWithKey
             , insertWith', insertWithKey'
-            
+
             -- ** Delete\/Update
             , delete
             , adjust
@@ -80,7 +79,7 @@ module Data.Map  (
             , difference
             , differenceWith
             , differenceWithKey
-            
+
             -- ** Intersection
             , intersection           
             , intersectionWith
@@ -105,7 +104,7 @@ module Data.Map  (
             , keys
 	    , keysSet
             , assocs
-            
+
             -- ** Lists
             , toList
             , fromList
@@ -157,7 +156,7 @@ module Data.Map  (
             , updateMaxWithKey
             , minView
             , maxView
-            
+
             -- * Debugging
             , showTree
             , showTreeWith
@@ -180,12 +179,6 @@ import qualified Data.List as List
 import Debug.QuickCheck       
 import Data.List (nub,sort)
 -}
-
-
-
-
-
-
 
 {--------------------------------------------------------------------
   Operators
@@ -217,24 +210,6 @@ instance (Ord k) => Monoid (Map k v) where
     mempty  = empty
     mconcat = unions
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {--------------------------------------------------------------------
   Query
 --------------------------------------------------------------------}
@@ -251,7 +226,6 @@ size t
   = case t of
       Tip             -> 0
       Bin sz k x l r  -> sz
-
 
 -- | /O(log n)/. Lookup the value at a key in the map. 
 --
@@ -310,8 +284,6 @@ findWithDefault def k m
       Nothing -> def
       Just x  -> x
 
-
-
 {--------------------------------------------------------------------
   Construction
 --------------------------------------------------------------------}
@@ -356,7 +328,6 @@ insertWith' :: Ord k => (a -> a -> a) -> k -> a -> Map k a -> Map k a
 insertWith' f k x m          
   = insertWithKey' (\k x y -> f x y) k x m
 
-
 -- | /O(log n)/. Insert with a combining function.
 -- @'insertWithKey' f key value mp@ 
 -- will insert the pair (key, value) into @mp@ if key does
@@ -383,7 +354,6 @@ insertWithKey' f kx x t
                LT -> balance ky y (insertWithKey' f kx x l) r
                GT -> balance ky y l (insertWithKey' f kx x r)
                EQ -> let x' = f kx x y in seq x' (Bin sy kx x' l r)
-
 
 -- | /O(log n)/. The expression (@'insertLookupWithKey' f k x map@)
 -- is a pair where the first element is equal to (@'lookup' k map@)
@@ -537,7 +507,6 @@ deleteAt :: Int -> Map k a -> Map k a
 deleteAt i map
   = updateAt (\k x -> Nothing) i map
 
-
 {--------------------------------------------------------------------
   Minimal, Maximal
 --------------------------------------------------------------------}
@@ -574,7 +543,6 @@ updateMin f m
 updateMax :: (a -> Maybe a) -> Map k a -> Map k a
 updateMax f m
   = updateMaxWithKey (\k x -> f x) m
-
 
 -- | /O(log n)/. Update the value at the minimal key.
 updateMinWithKey :: (k -> a -> Maybe a) -> Map k a -> Map k a
@@ -748,8 +716,6 @@ hedgeDiffWithKey f cmplo cmphi t (Bin _ kx x l r)
     tl          = hedgeDiffWithKey f cmplo cmpkx lt l
     tr          = hedgeDiffWithKey f cmpkx cmphi gt r
 
-
-
 {--------------------------------------------------------------------
   Intersection
 --------------------------------------------------------------------}
@@ -782,7 +748,6 @@ intersectionWith f m1 m2
 --    tl            = intersectWithKey f lt l
 --    tr            = intersectWithKey f gt r
 
-
 intersectionWithKey :: Ord k => (k -> a -> b -> c) -> Map k a -> Map k b -> Map k c
 intersectionWithKey f Tip t = Tip
 intersectionWithKey f t Tip = Tip
@@ -801,8 +766,6 @@ intersectionWithKey f t1@(Bin s1 k1 x1 l1 r1) t2@(Bin s2 k2 x2 l2 r2) =
       Just x -> join k1 (f k1 x1 x) tl tr
       Nothing -> merge tl tr
 
-
-
 {--------------------------------------------------------------------
   Submap
 --------------------------------------------------------------------}
@@ -817,13 +780,13 @@ isSubmapOf m1 m2
  all keys in @t1@ are in tree @t2@, and when @f@ returns 'True' when
  applied to their respective values. For example, the following 
  expressions are all 'True':
- 
+
  > isSubmapOfBy (==) (fromList [('a',1)]) (fromList [('a',1),('b',2)])
  > isSubmapOfBy (<=) (fromList [('a',1)]) (fromList [('a',1),('b',2)])
  > isSubmapOfBy (==) (fromList [('a',1),('b',2)]) (fromList [('a',1),('b',2)])
 
  But the following are all 'False':
- 
+
  > isSubmapOfBy (==) (fromList [('a',2)]) (fromList [('a',1),('b',2)])
  > isSubmapOfBy (<)  (fromList [('a',1)]) (fromList [('a',1),('b',2)])
  > isSubmapOfBy (==) (fromList [('a',1),('b',2)]) (fromList [('a',1)])
@@ -853,12 +816,12 @@ isProperSubmapOf m1 m2
  all keys in @m1@ are in @m2@, and when @f@ returns 'True' when
  applied to their respective values. For example, the following 
  expressions are all 'True':
- 
+
   > isProperSubmapOfBy (==) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
   > isProperSubmapOfBy (<=) (fromList [(1,1)]) (fromList [(1,1),(2,2)])
 
  But the following are all 'False':
- 
+
   > isProperSubmapOfBy (==) (fromList [(1,1),(2,2)]) (fromList [(1,1),(2,2)])
   > isProperSubmapOfBy (==) (fromList [(1,1),(2,2)]) (fromList [(1,1)])
   > isProperSubmapOfBy (<)  (fromList [(1,1)])       (fromList [(1,1),(2,2)])
@@ -881,7 +844,6 @@ filterWithKey p Tip = Tip
 filterWithKey p (Bin _ kx x l r)
   | p kx x    = join kx x (filterWithKey p l) (filterWithKey p r)
   | otherwise = merge (filterWithKey p l) (filterWithKey p r)
-
 
 -- | /O(n)/. partition the map according to a predicate. The first
 -- map contains all elements that satisfy the predicate, the second all
@@ -1001,7 +963,6 @@ mapKeysWith :: Ord k2 => (a -> a -> a) -> (k1->k2) -> Map k1 a -> Map k2 a
 mapKeysWith c f = fromListWith c . List.map fFirst . toList
     where fFirst (x,y) = (f x, y)
 
-
 -- | /O(n)/.
 -- @'mapKeysMonotonic' f s == 'mapKeys' f s@, but works only when @f@
 -- is strictly monotonic.
@@ -1114,10 +1075,9 @@ toAscList t   = foldr (\k x xs -> (k,x):xs) [] t
 toDescList :: Map k a -> [(k,a)]
 toDescList t  = foldl (\xs k x -> (k,x):xs) [] t
 
-
 {--------------------------------------------------------------------
   Building trees from ascending/descending lists can be done in linear time.
-  
+
   Note that if [xs] is ascending that: 
     fromAscList xs       == fromList xs
     fromAscListWith f xs == fromListWith f xs
@@ -1153,7 +1113,6 @@ fromAscListWithKey f xs
     | kx==kz    = let yy = f kx xx zz in combineEq' (kx,yy) xs
     | otherwise = z:combineEq' x xs
 
-
 -- | /O(n)/. Build a map from an ascending list of distinct elements in linear time.
 -- /The precondition is not checked./
 fromDistinctAscList :: [(k,a)] -> Map k a 
@@ -1173,8 +1132,6 @@ fromDistinctAscList xs
 
     buildR n c l ((k,x):ys) = build (buildB l k x c) n ys
     buildB l k x c r zs     = c (bin k x l r) zs
-                      
-
 
 {--------------------------------------------------------------------
   Utility functions that return sub-ranges of the original
@@ -1206,7 +1163,7 @@ trim cmplo cmphi t@(Bin sx kx x l r)
               GT -> t
               le -> trim cmplo cmphi l
       ge -> trim cmplo cmphi r
-              
+
 trimLookupLo :: Ord k => k -> (k -> Ordering) -> Map k a -> (Maybe (k,a), Map k a)
 trimLookupLo lo cmphi Tip = (Nothing,Tip)
 trimLookupLo lo cmphi t@(Bin sx kx x l r)
@@ -1216,7 +1173,6 @@ trimLookupLo lo cmphi t@(Bin sx kx x l r)
               le -> trimLookupLo lo cmphi l
       GT -> trimLookupLo lo cmphi r
       EQ -> (Just (kx,x),trim (compare lo) cmphi r)
-
 
 {--------------------------------------------------------------------
   [filterGt k t] filter all keys >[k] from tree [t]
@@ -1229,7 +1185,7 @@ filterGt cmp (Bin sx kx x l r)
       LT -> join kx x (filterGt cmp l) r
       GT -> filterGt cmp r
       EQ -> r
-      
+
 filterLt :: Ord k => (k -> Ordering) -> Map k a -> Map k a
 filterLt cmp Tip = Tip
 filterLt cmp (Bin sx kx x l r)
@@ -1276,12 +1232,11 @@ splitMember :: Ord k => k -> Map k a -> (Map k a,Bool,Map k a)
 splitMember x t = let (l,m,r) = splitLookup x t in
      (l,maybe False (const True) m,r)
 
-
 {--------------------------------------------------------------------
   Utility functions that maintain the balance properties of the tree.
   All constructors assume that all values in [l] < [k] and all values
   in [r] > [k], and that [l] and [r] are valid trees.
-  
+
   In order of sophistication:
     [Bin sz k x l r]  The type constructor.
     [bin k x l r]     Maintains the correct size, assumes that both [l]
@@ -1317,7 +1272,6 @@ join kx x l@(Bin sizeL ky y ly ry) r@(Bin sizeR kz z lz rz)
   | delta*sizeR <= sizeL  = balance ky y ly (join kx x ry r)
   | otherwise             = bin kx x l r
 
-
 -- insertMin and insertMax don't perform potentially expensive comparisons.
 insertMax,insertMin :: k -> a -> Map k a -> Map k a 
 insertMax kx x t
@@ -1325,13 +1279,13 @@ insertMax kx x t
       Tip -> singleton kx x
       Bin sz ky y l r
           -> balance ky y l (insertMax kx x r)
-             
+
 insertMin kx x t
   = case t of
       Tip -> singleton kx x
       Bin sz ky y l r
           -> balance ky y (insertMin kx x l) r
-             
+
 {--------------------------------------------------------------------
   [merge l r]: merges two trees.
 --------------------------------------------------------------------}
@@ -1354,7 +1308,6 @@ glue l r
   | size l > size r = let ((km,m),l') = deleteFindMax l in balance km m l' r
   | otherwise       = let ((km,m),r') = deleteFindMin r in balance km m l r'
 
-
 -- | /O(log n)/. Delete and find the minimal element.
 deleteFindMin :: Map k a -> ((k,a),Map k a)
 deleteFindMin t 
@@ -1370,7 +1323,6 @@ deleteFindMax t
       Bin _ k x l Tip -> ((k,x),l)
       Bin _ k x l r   -> let (km,r') = deleteFindMax r in (km,balance k x l r')
       Tip             -> (error "Map.deleteFindMax: can not return the maximal element of an empty map", Tip)
-
 
 {--------------------------------------------------------------------
   [balance l x r] balances two trees with value x.
@@ -1388,7 +1340,7 @@ deleteFindMax t
   Note that:
   - [delta] should be larger than 4.646 with a [ratio] of 2.
   - [delta] should be larger than 3.745 with a [ratio] of 1.534.
-  
+
   - A lower [delta] leads to a more 'perfectly' balanced tree.
   - A higher [delta] performs less rebalancing.
 
@@ -1433,14 +1385,12 @@ singleR k1 x1 (Bin _ k2 x2 t1 t2) t3  = bin k2 x2 t1 (bin k1 x1 t2 t3)
 doubleL k1 x1 t1 (Bin _ k2 x2 (Bin _ k3 x3 t2 t3) t4) = bin k3 x3 (bin k1 x1 t1 t2) (bin k2 x2 t3 t4)
 doubleR k1 x1 (Bin _ k2 x2 t1 (Bin _ k3 x3 t2 t3)) t4 = bin k3 x3 (bin k2 x2 t1 t2) (bin k1 x1 t3 t4)
 
-
 {--------------------------------------------------------------------
   The bin constructor maintains the size of the tree
 --------------------------------------------------------------------}
 bin :: k -> a -> Map k a -> Map k a -> Map k a
 bin k x l r
   = Bin (size l + size r + 1) k x l r
-
 
 {--------------------------------------------------------------------
   Eq converts the tree to a list. In a lazy setting, this 
@@ -1478,18 +1428,10 @@ instance Foldable (Map k) where
 --------------------------------------------------------------------}
 instance (Ord k, Read k, Read e) => Read (Map k e) where
 
-
-
-
-
-
-
-
   readsPrec p = readParen (p > 10) $ \ r -> do
     ("fromList",s) <- lex r
     (xs,t) <- reads s
     return (fromList xs,t)
-
 
 -- parses a pair of things with the syntax a:=b
 readPair :: (Read a, Read b) => ReadS (a,b)
@@ -1513,9 +1455,8 @@ showMap (x:xs)
   where
     showTail []     = showChar '}'
     showTail (x:xs) = showString ", " . showElem x . showTail xs
-    
+
     showElem (k,x)  = shows k . showString " := " . shows x
-  
 
 -- | /O(n)/. Show the tree that implements the map. The tree is shown
 -- in a compressed, hanging format.
@@ -1524,7 +1465,6 @@ showTree m
   = showTreeWith showElem True False m
   where
     showElem k x  = show k ++ ":=" ++ show x
-
 
 {- | /O(n)/. The expression (@'showTreeWith' showelem hang wide map@) shows
  the tree that implements the map. Elements are shown using the @showElem@ function. If @hang@ is
@@ -1593,7 +1533,6 @@ showsTreeHang showelem wide bars t
              showWide wide bars .
              showsTreeHang showelem wide (withEmpty bars) r
 
-
 showWide wide bars 
   | wide      = showString (concat (reverse bars)) . showString "|\n" 
   | otherwise = id
@@ -1611,62 +1550,6 @@ withEmpty bars = "   ":bars
 {--------------------------------------------------------------------
   Typeable
 --------------------------------------------------------------------}
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 mapTc = mkTyCon "Map"; instance Typeable2 Map where { typeOf2 _ = mkTyConApp mapTc [] }; instance Typeable a => Typeable1 (Map a) where {   typeOf1 = typeOf1Default }; instance (Typeable a, Typeable b) => Typeable (Map a b) where {   typeOf = typeOfDefault }
 
@@ -1694,7 +1577,6 @@ balanced t
       Bin sz kx x l r  -> (size l + size r <= 1 || (size l <= delta*size r && size r <= delta*size l)) &&
                           balanced l && balanced r
 
-
 validsize t
   = (realsize t == Just (size t))
   where
@@ -1712,7 +1594,6 @@ foldlStrict f z xs
   = case xs of
       []     -> z
       (x:xx) -> let z' = f z x in seq z' (foldlStrict f z' xx)
-
 
 {-
 {--------------------------------------------------------------------
@@ -1735,7 +1616,6 @@ qcheck prop
       , configSize    = \n -> (div n 2 + 3)
       , configEvery   = \n args -> let s = show n in s ++ [ '\b' | _ <- s ]
       }
-
 
 {--------------------------------------------------------------------
   Arbitrary, reasonably balanced trees
@@ -1760,7 +1640,6 @@ arbtree lo hi n
                       ; return (bin (toEnum i) x l r)
                       }  
 
-
 {--------------------------------------------------------------------
   Valid tree's
 --------------------------------------------------------------------}
@@ -1781,7 +1660,6 @@ forValidIntTree f
 forValidUnitTree :: Testable a => (Map Int () -> a) -> Property
 forValidUnitTree f
   = forValid f
-
 
 prop_Valid 
   = forValidUnitTree $ \t -> valid t
@@ -1820,7 +1698,6 @@ prop_Merge k
   = forValidUnitTree $ \t ->
     let (l,r) = split k t
     in valid (merge l r)
-
 
 {--------------------------------------------------------------------
   Union

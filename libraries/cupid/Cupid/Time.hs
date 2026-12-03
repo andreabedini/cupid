@@ -24,6 +24,6 @@ getCPUTime = do
    	   1000    * fromIntegral unsec + 
 	   picoSec * fromIntegral ssec  + 
 	   1000    * fromIntegral snsec)
-	   
+
 primitive getCPUUsage  :: IO (Int,Int,Int,Int)
 primitive clockTicks   :: Int

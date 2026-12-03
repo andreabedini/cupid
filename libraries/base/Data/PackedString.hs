@@ -29,11 +29,9 @@ module Data.PackedString
 	packString,  -- :: String -> PackedString
 	unpackPS,    -- :: PackedString -> String
 
-
 	-- * I\/O with @PackedString@s	
 	hPutPS,      -- :: Handle -> PackedString -> IO ()
 	hGetPS,      -- :: Handle -> Int -> IO PackedString
-
 
 	-- * List-like manipulation functions
 	nilPS,       -- :: PackedString
@@ -73,8 +71,6 @@ module Data.PackedString
 
 import Prelude
 
-
-
 import Data.Array.Unboxed
 import Data.Array.IO
 import Data.Typeable
@@ -104,62 +100,6 @@ instance Ord PackedString where
 
 instance Show PackedString where
     showsPrec p ps r = showsPrec p (unpackPS ps) r
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 packedStringTc = mkTyCon "PackedString"; instance Typeable PackedString where { typeOf _ = mkTyConApp packedStringTc [] }
 
@@ -338,7 +278,7 @@ splitWithPS pred (PS ps) =
  splitify 0
  where
   len = lengthPS (PS ps)
-  
+
   splitify n 
    | n >= len = []
    | otherwise =
@@ -399,91 +339,4 @@ hGetPS h i = do
   l <- hGetArray h arr i
   chars <- mapM (\i -> readArray arr i >>= return.chr.fromIntegral) [0..l-1]
   return (packNChars l chars)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

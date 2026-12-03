@@ -19,19 +19,5 @@ module System.IO.Unsafe (
    unsafeInterleaveIO,	-- :: IO a -> IO a
   ) where
 
-
-
-
-
-
 import Cupid.IOExts (unsafePerformIO, unsafeInterleaveIO)
-
-
-
-
-
-
-
-
-
 

@@ -28,7 +28,6 @@ RESTRICTIONS:
 
   * surely other restrictions wrt. min/max bounds
 
-
 NOTES:
   * printing times
 
@@ -42,13 +41,11 @@ NOTES:
     better correspond to the actual representation of `ClockTime'
     (can be done by replacing localtime(3) by gmtime(3)).
 
-
 BUGS:
   * add proper handling of microsecs, currently, they're mostly
     ignored
 
   * `formatFOO' case of `%s' is currently broken...
-
 
 TODO:
   * check for unusual date cases, like 1970/1/1 00:00h, and conversions
@@ -101,9 +98,7 @@ module System.Time
 
      ) where
 
-
 {-# LINE 104 "System/Time.hsc" #-}
-
 
 {-# LINE 114 "System/Time.hsc" #-}
 
@@ -112,7 +107,6 @@ import Prelude
 import Data.Ix
 import System.Locale
 import System.IO.Unsafe
-
 
 {-# LINE 122 "System/Time.hsc" #-}
 import Cupid.Time ( getClockTimePrim, toCalTimePrim, toClockTimePrim )
@@ -226,7 +220,6 @@ getClockTime = do
   (sec,usec) <- getClockTimePrim
   return (TOD (fromIntegral sec) ((fromIntegral usec) * 1000000))
 
-
 {-# LINE 259 "System/Time.hsc" #-}
 
 -- -----------------------------------------------------------------------------
@@ -251,7 +244,7 @@ addToClockTime (TimeDiff year mon day hour min sec psec)
 	    | new_mon < 0  = (toEnum (12 + new_mon), (-1))
 	    | new_mon > 11 = (toEnum (new_mon `mod` 12), 1)
 	    | otherwise    = (toEnum new_mon, 0)
-	    
+
 	  (r_yr, r_mon) = mon `quotRem` 12
 
           year' = ctYear cal + year + r_yr + yr_diff
@@ -272,7 +265,6 @@ diffClockTimes (TOD sa pa) (TOD sb pb) =
                 -- FIXME: can handle just 68 years...
               , tdPicosec = pa - pb
               }
-
 
 -- | converts a time difference to normal form.
 
@@ -309,7 +301,6 @@ normalizeTimeDiff td =
         , tdSec   = fromInteger diffSecs
         }
 
-
 {-# LINE 402 "System/Time.hsc" #-}
 
 -- -----------------------------------------------------------------------------
@@ -334,7 +325,6 @@ toUTCTime :: ClockTime -> CalendarTime
 toUTCTime      =  unsafePerformIO . toCalTime True
 
 {-# LINE 429 "System/Time.hsc" #-}
-
 
 {-# LINE 431 "System/Time.hsc" #-}
 toCalTime :: Bool -> ClockTime -> IO CalendarTime
@@ -447,7 +437,6 @@ formatCalendarTime l fmt (CalendarTime year mon day hour min sec _
         decode '%' = "%"
         decode c   = [c]
 
-
 show2, show2', show3 :: Int -> String
 show2 x
  | x' < 10   = '0': show x'
@@ -527,6 +516,5 @@ formatTimeDiff l fmt td@(TimeDiff year month day hour min sec _)
              (zip [year, month, day, hour, min, sec] (intervals l))
 
    addS v s = if abs v == 1 then fst s else snd s
-
 
 {-# LINE 756 "System/Time.hsc" #-}

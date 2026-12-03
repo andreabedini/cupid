@@ -29,21 +29,11 @@ module Control.Concurrent.MVar
 	, modifyMVar_ 	-- :: MVar a -> (a -> IO a) -> IO ()
 	, modifyMVar 	-- :: MVar a -> (a -> IO (a,b)) -> IO b
 
-
-
     ) where
-
 
 import Cupid.ConcBase ( MVar, newEmptyMVar, newMVar, takeMVar, putMVar,
 		  tryTakeMVar, tryPutMVar, isEmptyMVar,
 		)
-
-
-
-
-
-
-
 
 import Prelude
 import Control.Exception as Exception

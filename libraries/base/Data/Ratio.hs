@@ -35,17 +35,7 @@ module Data.Ratio
 
 import Prelude
 
-
-
-
-
-
 import Cupid.Prelude(Ratio(..), (%), numerator, denominator)
-
-
-
-
-
 
 -- -----------------------------------------------------------------------------
 -- approxRational

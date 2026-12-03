@@ -21,10 +21,6 @@ module Data.Ord (
    clamp,
  ) where
 
-
-
-
-
 -- | 
 -- > comparing p x y = compare (p x) (p y)
 --

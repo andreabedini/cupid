@@ -52,17 +52,6 @@ import Foreign.Storable		( Storable(poke) )
 import Foreign.C.Types    	( CSize )
 import Foreign.Marshal.Alloc 	( malloc, alloca )
 
-
-
-
-
-
-
-
-
-
-
-
 -- combined allocation and marshalling
 -- -----------------------------------
 
@@ -95,7 +84,6 @@ with val f  =
     res <- f ptr
     return res
 
-
 -- marshalling of Boolean values (non-zero corresponds to 'True')
 -- -----------------------------
 
@@ -109,7 +97,6 @@ fromBool True   = 1
 --
 toBool :: Num a => a -> Bool
 toBool  = (/= 0)
-
 
 -- marshalling of Maybe values
 -- ---------------------------
@@ -136,7 +123,6 @@ maybePeek                           :: (Ptr a -> IO b) -> Ptr a -> IO (Maybe b)
 maybePeek peek ptr | ptr == nullPtr  = return Nothing
 		   | otherwise       = do a <- peek ptr; return (Just a)
 
-
 -- marshalling lists of storable objects
 -- -------------------------------------
 
@@ -150,7 +136,6 @@ withMany :: (a -> (b -> res) -> res)  -- withXXX combinator for one object
 withMany _       []     f = f []
 withMany withFoo (x:xs) f = withFoo x $ \x' ->
 			      withMany withFoo xs (\xs' -> f (x':xs'))
-
 
 -- Haskellish interface to memcpy and memmove
 -- ------------------------------------------
@@ -166,7 +151,6 @@ copyBytes dest src size  = memcpy dest src (fromIntegral size)
 --
 moveBytes               :: Ptr a -> Ptr a -> Int -> IO ()
 moveBytes dest src size  = memmove dest src (fromIntegral size)
-
 
 -- auxilliary routines
 -- -------------------

@@ -43,7 +43,7 @@ echelon rs
             (rs1,rs2)      = span leadZero rs
             leadZero (n:_) = n==0
             (piv:rs3)      = rs2
- 
+
 -- To find the echelon form of a matrix represented by a list of rows rs:
 -- 
 -- {first line in definition of echelon}:

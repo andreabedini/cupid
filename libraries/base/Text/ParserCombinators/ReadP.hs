@@ -23,16 +23,13 @@ module Text.ParserCombinators.ReadP
 
   ReadP,      -- :: * -> *; instance Functor, Monad, MonadPlus
 
-
-
-  
   -- * Primitive operations
   get,        -- :: ReadP Char
   look,       -- :: ReadP String
   (+++),      -- :: ReadP a -> ReadP a -> ReadP a
   (<++),      -- :: ReadP a -> ReadP a -> ReadP a
   gather,     -- :: ReadP a -> ReadP (String, a)
-  
+
   -- * Other operations
   pfail,      -- :: ReadP a
   satisfy,    -- :: (Char -> Bool) -> ReadP Char
@@ -59,12 +56,12 @@ module Text.ParserCombinators.ReadP
   chainl1,    -- :: ReadP a -> ReadP (a -> a -> a) -> ReadP a
   chainr1,    -- :: ReadP a -> ReadP (a -> a -> a) -> ReadP a
   manyTill,   -- :: ReadP a -> ReadP end -> ReadP [a]
-  
+
   -- * Running a parser
   ReadS,      -- :: *; = String -> [(a,String)]
   readP_to_S, -- :: ReadP a -> ReadS a
   readS_to_P, -- :: ReadS a -> ReadP a
-  
+
   -- * Properties
   -- $properties
   )
@@ -73,29 +70,9 @@ module Text.ParserCombinators.ReadP
 import Control.Monad( MonadPlus(..), sequence, liftM, liftM2, ap )
 import Cupid.Prelude( Alternative(empty, (<|>)) )
 
-
-
-
-
-
-
-
 import Data.Char( isSpace )
 
-
 infixr 5 +++, <++
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- The P type
@@ -134,7 +111,7 @@ instance Alternative P where
 
   -- most common case: two gets are combined
   Get f1     <|> Get f2     = Get (\c -> f1 c `mplus` f2 c)
-  
+
   -- results are delivered as soon as possible
   Result x p <|> q          = Result x (p `mplus` q)
   p          <|> Result x q = Result x (p `mplus` q)
@@ -161,12 +138,7 @@ instance Alternative P where
 -- ---------------------------------------------------------------------------
 -- The ReadP type
 
-
 newtype ReadP a = R (forall b . (a -> P b) -> P b)
-
-
-
-
 
 -- Functor, Monad, MonadPlus
 
@@ -225,27 +197,11 @@ pfail = R (\_ -> Fail)
 -- ^ Symmetric choice.
 R f1 +++ R f2 = R (\k -> f1 k `mplus` f2 k)
 
-
 (<++) :: ReadP a -> ReadP a -> ReadP a
-
-
 
 -- ^ Local, exclusive, left-biased choice: If left parser
 --   locally produces any result at all, then right parser is
 --   not used.
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 R f <++ q =
   do s <- look
@@ -260,11 +216,7 @@ R f <++ q =
   discard 0 = return ()
   discard n  = get >> discard (n-1)
 
-
-
 gather :: ReadP a -> ReadP (String, a)
-
-
 
 -- ^ Transforms a parser into one that does the same, but
 --   in addition returns the exact characters read.
@@ -418,10 +370,7 @@ chainl1 p op = p >>= rest
                     rest (f x y)
                  +++ return x
 
-
 manyTill :: ReadP a -> ReadP end -> ReadP [a]
-
-
 
 -- ^ @manyTill p end@ parses zero or more occurrences of @p@, until @end@
 --   succeeds. Returns a list of values returned by @p@.
@@ -431,10 +380,7 @@ manyTill p end = scan
 -- ---------------------------------------------------------------------------
 -- Converting between ReadP and Read
 
-
 readP_to_S :: ReadP a -> ReadS a
-
-
 
 -- ^ Converts a parser into a Haskell ReadS-style function.
 --   This is the main way in which you can \"run\" a 'ReadP' parser:

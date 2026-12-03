@@ -62,15 +62,5 @@ module Data.Ix
 
 import Prelude
 
-
-
-
-
-
 import Cupid.Prelude( Ix(..) )
-
-
-
-
-
 

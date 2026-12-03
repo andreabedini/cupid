@@ -63,7 +63,7 @@ module System.Mem.Weak (
 	-- replaceFinaliser	-- :: Weak v -> IO () -> IO ()
 
 	-- * A precise semantics
-	
+
 	-- $precise
    ) where
 
@@ -71,13 +71,7 @@ import Prelude
 
 import Data.Typeable
 
-
 import Cupid.Weak
-
-
-
-
-
 
 -- | A specialised version of 'mkWeak', where the key and the value are
 -- the same object:
@@ -118,7 +112,6 @@ addFinalizer key finalizer = do
 -- in addition to the value.
 mkWeakPair :: k -> v -> Maybe (IO ()) -> IO (Weak (k,v))
 mkWeakPair key val finalizer = mkWeak key (key,val) finalizer
-
 
 {- $precise
 

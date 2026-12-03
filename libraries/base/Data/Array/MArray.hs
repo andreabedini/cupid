@@ -50,6 +50,4 @@ import Prelude
 
 import Data.Ix
 
-
-
 import Data.Array.Base

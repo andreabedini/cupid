@@ -30,69 +30,6 @@ module Data.Maybe
    , mapMaybe		-- :: (a -> Maybe b) -> [a] -> [b]
    ) where
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- | The 'isJust' function returns 'True' iff its argument is of the
 -- form @Just _@.
 isJust         :: Maybe a -> Bool
@@ -145,5 +82,4 @@ mapMaybe f (x:xs) =
  case f x of
   Nothing -> rs
   Just r  -> r:rs
-
 

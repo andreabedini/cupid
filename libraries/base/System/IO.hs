@@ -61,9 +61,6 @@ module System.IO (
 
     hFileSize,		       -- :: Handle -> IO Integer
 
-
-
-
     -- ** Detecting the end of input
 
     hIsEOF,		       -- :: Handle -> IO Bool
@@ -87,7 +84,6 @@ module System.IO (
 
     hTell,		       -- :: Handle -> IO Integer
 
-
     -- ** Handle properties
 
     hIsOpen, hIsClosed,        -- :: Handle -> IO Bool
@@ -96,18 +92,12 @@ module System.IO (
 
     -- ** Terminal operations
 
-
     hIsTerminalDevice,	 	-- :: Handle -> IO Bool
 
     hSetEcho,			-- :: Handle -> Bool -> IO ()
     hGetEcho,			-- :: Handle -> IO Bool
 
-
     -- ** Showing handle state
-
-
-
-
 
     -- * Text input and output
 
@@ -150,30 +140,9 @@ module System.IO (
     hPutBuf,		       -- :: Handle -> Ptr a -> Int -> IO ()
     hGetBuf,		       -- :: Handle -> Ptr a -> Int -> IO Int
 
-
-
-
-
-
     -- * Temporary files
 
-
-
-
-
   ) where
-
-
-
-
-
-
-
-
-
-
-
-
 
 import Cupid.IO
 import Cupid.IOExts
@@ -181,155 +150,8 @@ import Cupid.IORef
 import Cupid.Prelude	( throw, Exception(NonTermination) )
 import System.IO.Unsafe	( unsafeInterleaveIO )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- -----------------------------------------------------------------------------
 -- Standard IO
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- | Computation 'hReady' @hdl@ indicates whether at least one item is
 -- available for input from handle @hdl@.
@@ -361,10 +183,8 @@ hPutStrLn hndl str = do
 hPrint		:: Show a => Handle -> a -> IO ()
 hPrint hdl 	=  hPutStrLn hdl . show
 
-
 -- ---------------------------------------------------------------------------
 -- fixIO
-
 
 fixIO :: (a -> IO a) -> IO a
 fixIO k = do
@@ -377,13 +197,6 @@ fixIO k = do
 -- NOTE: we do our own explicit black holing here, because GHC's lazy
 -- blackholing isn't enough.  In an infinite loop, GHC may run the IO
 -- computation a few times before it notices the loop, which is wrong.
-
-
-
-
-
-
-
 
 -- $locking
 -- Implementations should enforce as far as possible, at least locally to the
@@ -406,21 +219,4 @@ fixIO k = do
 
 -- -----------------------------------------------------------------------------
 -- Utils
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

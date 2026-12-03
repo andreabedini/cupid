@@ -30,16 +30,6 @@ module Foreign.Marshal.Error (
 
 import Foreign.Ptr
 
-
-
-
-
-
-
-
-
-
-
 -- exported functions
 -- ------------------
 
