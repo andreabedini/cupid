@@ -74,9 +74,9 @@ data BankError = InsufficientFunds Int deriving Show
 instance Exception BankError
 ```
 
-An exception that nothing catches is reported with its
-`displayException`, after `Program error:`, and the program exits with
-status 1.  Four things differ from GHC's:
+An exception that nothing catches is reported on standard error with
+its `displayException`, after `Program error:`, and the program exits
+with status 1.  Four things differ from GHC's:
 
 - Cupid's threads cannot be interrupted, so there are no asynchronous
   exceptions to mask: `mask` and its kin only run the action, and there
