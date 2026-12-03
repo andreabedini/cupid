@@ -18,7 +18,8 @@ would apply to every file.
 `interpreter` in `cupid.c` is the prompt: the loop that reads a line,
 decides whether it is a command or an expression, and acts.  `edit.c`
 starts the external editor for `:edit` and `:find`; line editing through
-readline or libedit, when one was found at build time, is in `input.c`.
+isocline, in every build but one with `-Dline-editor=none`, is in
+`input.c`, and Tab completion is in `cupid.c`.
 
 `run.c` holds `runFile`, the same interpreter without the prompt: it
 starts the evaluator, loads the Prelude and the file it is given, and

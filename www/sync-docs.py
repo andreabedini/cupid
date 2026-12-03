@@ -153,6 +153,11 @@ MOVED_ANCHORS = {
         "the-stack": "inside/cells-text-and-tables#what-survives-a-collection",
         "see-also": "inside/cells-text-and-tables",
     },
+    "install/build-on-linux-and-macos": {
+        # a troubleshooting entry for a line-editing option since removed
+        "readline-was-requested-but-neither-readline-nor-libedit-was-found":
+            "start/build-on-linux-and-macos#troubleshooting",
+    },
     "explanation/foreign-import-wrappers": {
         "the-problem": "inside/foreign-functions#the-problem",
     },

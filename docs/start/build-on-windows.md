@@ -100,8 +100,6 @@ describes `CUPIDDIR`.
   `System.Process.Internals` are not there, and `System.Posix.Types`
   has only the types Windows has; see
   [the libraries](../reference/libraries.md#windows).
-- Line editing at the prompt comes from WinEditLine, linked into
-  `cupid`.
 - `cupid --ffi` compiles with the gcc on PATH, so it needs MinGW-w64
   gcc for the UCRT.
 - The two tests that limit the C stack are skipped: Windows fixes the

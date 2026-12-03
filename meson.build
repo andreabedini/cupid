@@ -78,87 +78,10 @@ line_editor = get_option('line-editor')
 # isocline: a subproject with a build file of ours, see subprojects/.  Its
 # warnings are its own, so they don't fail a --werror build of Cupid.
 use_isocline = line_editor == 'isocline'
-isocline_dep = []
-if use_isocline
-  isocline_dep = dependency('isocline',
-    default_options: ['warning_level=0', 'werror=false'])
-endif
-
-readline_opt = get_option('readline')
-# Static on Windows, as nothing installs edit.dll beside cupid.exe, where the
-# loader would look; MSYS2's libedit is WinEditLine, for the console.
-# Static on request elsewhere: the release archives link libedit
-# statically, because distributions disagree on its soname (libedit.so.2
-# on Debian and its derivatives, libedit.so.0 everywhere else).
-static_readline = is_windows or get_option('static-readline')
-
-# The terminal database library that readline and libedit call into; the
-# Windows console needs none.  Static along with the line editor when
-# asked: distributions build libtinfo with and without symbol versions,
-# and the dynamic loader warns at every start when they do not match.
-termcap = []
-foreach name : is_windows ? [] : ['tinfo', 'ncurses', 'termcap', 'curses']
-  if termcap.length() == 0
-    lib = cc.find_library(name, required: false, static: static_readline)
-    if not lib.found() and static_readline
-      lib = cc.find_library(name, required: false)
-    endif
-    if lib.found()
-      termcap += lib
-    endif
-  endif
-endforeach
-
-readline_dep = dependency('readline', required: false, static: static_readline)
-if not readline_dep.found()
-  readline_dep = dependency('libedit', required: false, static: static_readline)
-endif
-if readline_dep.found() and static_readline
-  # pkg-config names the terminal library among the private libraries, and
-  # a static link resolves that to libncurses.a, whose terminfo functions
-  # are in libtinfo; name that too.
-  readline_dep = declare_dependency(dependencies: [readline_dep] + termcap)
-endif
-if not readline_dep.found() and not readline_opt.disabled()
-  rl = cc.find_library('readline', required: false, static: static_readline)
-  if not rl.found()
-    rl = cc.find_library('edit', required: false, static: static_readline)
-  endif
-  if rl.found()
-    readline_dep = declare_dependency(dependencies: [rl] + termcap)
-  endif
-endif
-if not readline_dep.found() and not readline_opt.disabled() and host_machine.system() == 'darwin'
-  # macOS ships libedit as part of the system, but the SDK has only a .tbd
-  # stub for it, which find_library does not see and the linker does.
-  code = '#include <editline/readline.h>\nint main(void) { return readline(0) == 0; }'
-  if cc.links(code, args: ['-ledit'], name: 'libedit from the macOS SDK')
-    readline_dep = declare_dependency(link_args: ['-ledit'])
-  endif
-endif
-if line_editor == 'readline' and readline_opt.enabled() and not readline_dep.found()
-  error('readline was requested but neither readline nor libedit was found')
-endif
-use_readline = line_editor == 'readline' and readline_dep.found() and not readline_opt.disabled()
 line_editor_dep = []
-line_editor_name = 'none'
 if use_isocline
-  line_editor_dep = [isocline_dep]
-  line_editor_name = 'isocline'
-elif use_readline
-  line_editor_dep = [readline_dep]
-endif
-# GNU readline and libedit put the header in different places
-readline_h = ''
-if use_readline
-  foreach h : ['readline/readline.h', 'editline/readline.h']
-    if readline_h == '' and cc.has_header(h, dependencies: readline_dep)
-      readline_h = h
-    endif
-  endforeach
-  if readline_h == ''
-    error('a readline library was found but neither readline/readline.h nor editline/readline.h')
-  endif
+  line_editor_dep = [dependency('isocline',
+    default_options: ['warning_level=0', 'werror=false'])]
 endif
 
 # hp2ps runs where Cupid runs, so a cross build cannot look for it here
@@ -197,14 +120,6 @@ conf.set('USE_PREPROCESSOR', 1)
 if use_isocline
   conf.set('USE_ISOCLINE', 1)
 endif
-if use_readline
-  line_editor_name = readline_h.split('/')[0]
-  conf.set('USE_READLINE', 1)
-  conf.set_quoted('READLINE_H', readline_h)
-  if readline_h == 'readline/readline.h'
-    conf.set_quoted('READLINE_HISTORY_H', 'readline/history.h')
-  endif
-endif
 if get_option('char-encoding') == 'utf8'
   conf.set('CHAR_ENCODING_UTF8', 1)
 elif get_option('char-encoding') == 'locale'
@@ -242,7 +157,7 @@ install_data('README.md', 'License', 'Credits', install_dir: cupiddir)
 
 summary({
   'cupiddir': cupiddir,
-  'line editor': line_editor_name,
+  'line editor': line_editor,
   'character encoding': get_option('char-encoding'),
   'Haskell libraries': get_option('libraries'),
   'cupid --ffi compile command': mkdll_cmd,

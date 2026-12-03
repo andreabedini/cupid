@@ -50,7 +50,7 @@ from Hugs had to justify its second code path.  `profiling` and `checks`
 did.  `profiling` changes the layout of every heap cell, so it can't
 become a run-time switch without costing every build.  `checks` is a
 developer build that keeps assertions, checks cell tags and adds the `+D`
-bytecode listing.  `char-encoding` and `readline` remain as well, but they
+bytecode listing.  `char-encoding` and `line-editor` remain as well, but they
 choose a character set and a library, not a feature.
 
 Where a deleted option chose between two behaviours, the less
@@ -70,7 +70,7 @@ An option nothing exercises rots.  So the regression suite has to pass in
 the default build, with each option on alone and with both on, and
 `tools/check-configurations` builds and tests all four.  With two feature
 options those four are every combination of them; a third would make the
-sweep a sample, five of eight.  `char-encoding` and `readline` are not
+sweep a sample, five of eight.  `char-encoding` and `line-editor` are not
 swept.  No feature option changes what a program prints (`checks` and
 `profiling` each add entries to the `:set` listing), so every
 configuration is compared against the same expected output, with no
