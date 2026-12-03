@@ -58,11 +58,21 @@ static void captureWrite(void *ctx, const char *text, size_t len) {
 
 static const OutputSink captureSink = {captureWrite, NULL, NULL};
 
+/* Show the captured messages, which say what went wrong and where,
+ * without the blank lines the prompt puts around them. */
 static void reportError(void) {
+    const char *text = captured.text;
+    size_t len = captured.len;
+
     normalTerminal();
-    fprintf(stderr, "%s: Error occurred\n", progName);
-    fprintf(stderr, "%s\n", captured.len > 0 ? captured.text : "");
-    fprintf(stderr, "\n");
+    while (len > 0 && *text == '\n')
+        ++text, --len;
+    while (len > 0 && (text[len - 1] == '\n' || text[len - 1] == ' '))
+        --len;
+    if (len == 0)
+        fprintf(stderr, "%s: the file could not be loaded\n", progName);
+    else
+        fprintf(stderr, "%.*s\n", (int)len, text);
     fflush(stderr);
 }
 

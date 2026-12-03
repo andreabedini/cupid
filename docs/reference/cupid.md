@@ -25,8 +25,13 @@ commands from standard input when that is not a terminal.
 **With a file**, `cupid` loads *file*, which must contain a `Main`
 module, runs `main`, and exits with the exit code of the action.  The
 interpreter's own output about loading is suppressed.  An error in
-loading goes to standard error, headed `cupid: Error occurred`.  An
-exception that `main` does not catch also goes to standard error, after
+loading goes to standard error, as it would be shown at the prompt:
+
+```
+ERROR "Main.hs":3 - Undefined variable "mian"
+```
+
+An exception that `main` does not catch also goes to standard error, after
 `Program error:` and after what the program wrote to standard output.
 Either gives an exit code of 1.  A file without
 a `Main` module is an error:
