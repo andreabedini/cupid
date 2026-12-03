@@ -191,7 +191,8 @@ void shutdownCupid(void) {
 static struct cmd cmds[] = {
     {":?", HELP},
     {":cd", CHGDIR},
-    {":also", ALSO},
+    {":add", ADD},
+    {":also", ADD}, /* Hugs's name for :add */
     {":type", TYPEOF},
     {":!", SYSTEM},
     {":load", LOAD},
@@ -218,7 +219,7 @@ static void menu(void) {
     Printf("c is the first character in the full name.\n\n");
     Printf(":load <filenames>   load modules from specified files\n");
     Printf(":load               clear all files except prelude\n");
-    Printf(":also <filenames>   read additional modules\n");
+    Printf(":add <filenames>    read additional modules\n");
     Printf(":reload             repeat last load command\n");
     Printf(":edit <filename>    edit file\n");
     Printf(":edit               edit last module\n");
@@ -406,7 +407,7 @@ static void setModule(void) {
             bool onPath = findMPathname(s) != NULL;
             errHead(0);
             if (onPath)
-                errPrintf("Module \"%s\" is not loaded; :also %s loads it", s,
+                errPrintf("Module \"%s\" is not loaded; :add %s loads it", s,
                           s);
             else
                 errPrintf("Module \"%s\" is not loaded, and the search path "
@@ -1019,7 +1020,7 @@ bool doCommand(void) {
         forgetAllScripts();
         load();
         break;
-    case ALSO:
+    case ADD:
         forgetScriptsFrom(numLoadedScripts());
         load();
         break;

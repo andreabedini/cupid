@@ -41,9 +41,11 @@ first line as a blank line, so a script is an ordinary `.hs` file; see
 | Hugs | Cupid |
 |---|---|
 | The empty module `Hugs` and the prompt `Hugs>` | The empty module `Cupid` and the prompt `Cupid>` |
+| `:also` loads more modules | `:add`, the name GHCi uses.  `:also` still works |
+| No `:show` | `:show modules` lists the loaded modules and `:show paths` the search path |
 
-Every command is one that Hugs had; [Interpreter commands](commands.md)
-lists them.
+Apart from these, every command is one that Hugs had;
+[Interpreter commands](commands.md) lists them.
 
 ## Options
 

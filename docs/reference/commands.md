@@ -117,10 +117,11 @@ double quotes, with the same escapes as in
 
 With no arguments, `:load` only forgets.
 
-### `:also` *file-or-module* ...
+### `:add` *file-or-module* ...
 
 Load additional files or modules without forgetting the loaded ones.
-The last one loaded becomes the current module.
+The last one loaded becomes the current module.  `:also`, the name Hugs
+used, is another name for `:add`.
 
 ### `:reload`
 
@@ -132,7 +133,7 @@ nothing is read.  Use this after editing a file.
 
 Make *module* the current module.  It must already be loaded:
 `:module` loads nothing, and for a module that is not loaded it says so
-and, if the search path has a file for it, suggests `:also`.  With no
+and, if the search path has a file for it, suggests `:add`.  With no
 argument, return to the last module loaded.
 
 ### `:edit` [*file*]
@@ -217,7 +218,7 @@ module.
 
 Show part of the interpreter's state.  *item* is one of:
 
-- `modules`: the modules loaded with `:load` and `:also`, and the
+- `modules`: the modules loaded with `:load` and `:add`, and the
   modules they import, each with its file.  The current module is
   marked `(current)`.  The `Prelude` and the modules it uses are always
   loaded and are not listed.
@@ -254,7 +255,7 @@ that is unset.  Cupid does not read `SHELL` on Windows.
 ### `:cd` *dir*
 
 Change the working directory.  A bare `~` or a leading `~/` is replaced
-by the home directory, as in `:load`, `:also` and `:edit`.
+by the home directory, as in `:load`, `:add` and `:edit`.
 
 ### `:gc`
 
@@ -279,7 +280,7 @@ are the places where a GHCi habit does not carry over:
 | `:{` and `:}` enter several lines | Not available: an expression must fit on one line |
 | `it` is the last value | `$$` is the last expression, evaluated again; see [`-r`](options.md#-rstr) |
 | An `IO` action's result is shown unless it is `()` | The result is discarded unless `+I` is set |
-| `import M` at the prompt puts `M` in scope | A syntax error.  `:also M` loads `M` and makes it the current module; to keep your own module's names in scope too, import `M` in your module |
+| `import M` at the prompt puts `M` in scope | A syntax error.  `:add M` loads `M` and makes it the current module; to keep your own module's names in scope too, import `M` in your module |
 | `:module + A B` puts several modules in scope | `:module` takes one module, which must be loaded, and the scope is that module's top level.  To use names from several, load a module that imports them all |
 | `:show imports`, `:show bindings` and the other `:show` items | Only `:show modules` and `:show paths`.  The scope is the current module, which `:show modules` marks, and the prompt makes no bindings |
 | `:kind T` | Not a command.  `:info T` describes `T`, and shows its kind when `+k` is set |
