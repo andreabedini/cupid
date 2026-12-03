@@ -2,32 +2,32 @@
 -- unboxed arrays, and built from FFI primitives.
 
 module Cupid.ByteArray (
-	MutableByteArray,
-	newMutableByteArray, readMutableByteArray, writeMutableByteArray,
-	ByteArray,
-	unsafeFreezeMutableByteArray, thawByteArray, readByteArray
+        MutableByteArray,
+        newMutableByteArray, readMutableByteArray, writeMutableByteArray,
+        ByteArray,
+        unsafeFreezeMutableByteArray, thawByteArray, readByteArray
     ) where
 
-import Data.Word		( Word8 )
-import Foreign.ForeignPtr	( ForeignPtr,
-				  mallocForeignPtrBytes, withForeignPtr )
-import Foreign.Marshal.Utils	( copyBytes )
-import Foreign.Ptr		( castPtr )
-import Foreign.Storable		( Storable( peekElemOff, pokeElemOff ))
+import Data.Word                ( Word8 )
+import Foreign.ForeignPtr       ( ForeignPtr,
+                                  mallocForeignPtrBytes, withForeignPtr )
+import Foreign.Marshal.Utils    ( copyBytes )
+import Foreign.Ptr              ( castPtr )
+import Foreign.Storable         ( Storable( peekElemOff, pokeElemOff ))
 
-import Cupid.IOExts		( unsafeCoerce )
-import Cupid.ST			( ST, unsafeRunST )
+import Cupid.IOExts             ( unsafeCoerce )
+import Cupid.ST                 ( ST, unsafeRunST )
 
 -- This implementation is based on the principle that the FFI primitives
 -- used, though declared as IO actions, actually only manipulate local
 -- state, and thus could have been declared in the strict ST monad:
 --
---	mallocForeignPtrBytes :: Int -> ST s (STForeignPtr s a)
---	withForeignPtr :: STForeignPtr s a -> (STPtr s a -> ST s b) -> ST s b
---	copyBytes :: STPtr s a -> STPtr s a -> Int -> ST s ()
---	castPtr :: STPtr s a -> STPtr s b
---	peekElemOff :: Storable a => STPtr s a -> Int -> ST s a
---	pokeElemOff :: Storable a => STPtr s a -> Int -> a -> ST s ()
+--      mallocForeignPtrBytes :: Int -> ST s (STForeignPtr s a)
+--      withForeignPtr :: STForeignPtr s a -> (STPtr s a -> ST s b) -> ST s b
+--      copyBytes :: STPtr s a -> STPtr s a -> Int -> ST s ()
+--      castPtr :: STPtr s a -> STPtr s b
+--      peekElemOff :: Storable a => STPtr s a -> Int -> ST s a
+--      pokeElemOff :: Storable a => STPtr s a -> Int -> a -> ST s ()
 --
 -- (where STPtr s and STForeignPtr s are just like Ptr and ForeignPtr,
 -- but confined to the region s)
@@ -69,8 +69,8 @@ thawByteArray :: ByteArray -> ST s (MutableByteArray s)
 thawByteArray (ByteArray size fp) = specialIOToST $ do
     fp' <- mallocForeignPtrBytes size
     withForeignPtr fp $ \p ->
-	withForeignPtr fp' $ \p' ->
-	copyBytes p' p size
+        withForeignPtr fp' $ \p' ->
+        copyBytes p' p size
     return (MutableByteArray size fp')
 
 -- This one is safe because ByteArrays are immutable

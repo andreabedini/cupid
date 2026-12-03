@@ -17,11 +17,11 @@ module System.Directory
     -- $intro
 
     -- * Actions on directories
-      createDirectory		-- :: FilePath -> IO ()
+      createDirectory           -- :: FilePath -> IO ()
     , createDirectoryIfMissing  -- :: Bool -> FilePath -> IO ()
-    , removeDirectory		-- :: FilePath -> IO ()
+    , removeDirectory           -- :: FilePath -> IO ()
     , removeDirectoryRecursive  -- :: FilePath -> IO ()
-    , renameDirectory		-- :: FilePath -> FilePath -> IO ()
+    , renameDirectory           -- :: FilePath -> FilePath -> IO ()
 
     , getDirectoryContents      -- :: FilePath -> IO [FilePath]
     , getCurrentDirectory       -- :: IO FilePath
@@ -34,7 +34,7 @@ module System.Directory
     , getTemporaryDirectory
 
     -- * Actions on files
-    , removeFile		-- :: FilePath -> IO ()
+    , removeFile                -- :: FilePath -> IO ()
     , renameFile                -- :: FilePath -> FilePath -> IO ()
     , copyFile                  -- :: FilePath -> FilePath -> IO ()
 
@@ -42,7 +42,7 @@ module System.Directory
     , findExecutable
 
     -- * Existence tests
-    , doesFileExist		-- :: FilePath -> IO Bool
+    , doesFileExist             -- :: FilePath -> IO Bool
     , doesDirectoryExist        -- :: FilePath -> IO Bool
 
     -- * Permissions
@@ -50,15 +50,15 @@ module System.Directory
     -- $permissions
 
     , Permissions(
-	Permissions,
-	readable,		-- :: Permissions -> Bool
-	writable,		-- :: Permissions -> Bool
-	executable,		-- :: Permissions -> Bool
-	searchable		-- :: Permissions -> Bool
+        Permissions,
+        readable,               -- :: Permissions -> Bool
+        writable,               -- :: Permissions -> Bool
+        executable,             -- :: Permissions -> Bool
+        searchable              -- :: Permissions -> Bool
       )
 
     , getPermissions            -- :: FilePath -> IO Permissions
-    , setPermissions	        -- :: FilePath -> Permissions -> IO ()
+    , setPermissions            -- :: FilePath -> Permissions -> IO ()
 
     -- * Timestamps
 
@@ -80,8 +80,8 @@ copyPermissions fromFPath toFPath
 -- @dir@ if it doesn\'t exist. If the first argument is 'True'
 -- the function will also create all parent directories if they are missing.
 createDirectoryIfMissing :: Bool     -- ^ Create its parents too?
-		         -> FilePath -- ^ The path to the directory you want to make
-		         -> IO ()
+                         -> FilePath -- ^ The path to the directory you want to make
+                         -> IO ()
 createDirectoryIfMissing parents file = do
   b <- doesDirectoryExist file
   case (b,parents, file) of 
@@ -145,9 +145,9 @@ However, it certainly isn't always what you want.
 copyFile :: FilePath -> FilePath -> IO ()
 copyFile fromFPath toFPath =
 
-	do readFile fromFPath >>= writeFile toFPath
-	   tryIOError (copyPermissions fromFPath toFPath)
-	   return ()
+        do readFile fromFPath >>= writeFile toFPath
+           tryIOError (copyPermissions fromFPath toFPath)
+           return ()
 
 -- dummy implementation
 canonicalizePath :: FilePath -> IO FilePath
@@ -170,9 +170,9 @@ findExecutable binary =
     search :: [FilePath] -> IO (Maybe FilePath)
     search [] = return Nothing
     search (d:ds) = do
-	let path = d `joinFileName` fileName
-	b <- doesFileExist path
-	if b then return (Just path)
+        let path = d `joinFileName` fileName
+        b <- doesFileExist path
+        if b then return (Just path)
              else search ds
 
 {- | Returns the current user's home directory.

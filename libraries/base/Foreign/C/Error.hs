@@ -17,7 +17,7 @@ module Foreign.C.Error (
 
   -- * Haskell representations of @errno@ values
 
-  Errno(..),		-- instance: Eq
+  Errno(..),            -- instance: Eq
 
   -- ** Common @errno@ symbols
   -- | Different operating systems and\/or C libraries often support
@@ -41,7 +41,7 @@ module Foreign.C.Error (
 
   -- ** 'Errno' functions
                         -- :: Errno
-  isValidErrno,		-- :: Errno -> Bool
+  isValidErrno,         -- :: Errno -> Bool
 
   -- access to the current thread's "errno" value
   --
@@ -67,16 +67,16 @@ module Foreign.C.Error (
   throwErrnoIfRetry,    -- :: (a -> Bool) -> String -> IO a       -> IO a
   throwErrnoIfRetry_,   -- :: (a -> Bool) -> String -> IO a       -> IO ()
   throwErrnoIfMinus1,   -- :: Num a 
-			-- =>                String -> IO a       -> IO a
+                        -- =>                String -> IO a       -> IO a
   throwErrnoIfMinus1_,  -- :: Num a 
-			-- =>                String -> IO a       -> IO ()
+                        -- =>                String -> IO a       -> IO ()
   throwErrnoIfMinus1Retry,  
-			-- :: Num a 
-			-- =>                String -> IO a       -> IO a
+                        -- :: Num a 
+                        -- =>                String -> IO a       -> IO a
   throwErrnoIfMinus1Retry_,  
-			-- :: Num a 
-			-- =>                String -> IO a       -> IO ()
-  throwErrnoIfNull,	-- ::                String -> IO (Ptr a) -> IO (Ptr a)
+                        -- :: Num a 
+                        -- =>                String -> IO a       -> IO ()
+  throwErrnoIfNull,     -- ::                String -> IO (Ptr a) -> IO (Ptr a)
   throwErrnoIfNullRetry,-- ::                String -> IO (Ptr a) -> IO (Ptr a)
 
   throwErrnoIfRetryMayBlock, 
@@ -104,12 +104,12 @@ import Foreign.Storable
 import Foreign.Ptr
 import Foreign.C.Types
 import Foreign.C.String
-import Foreign.Marshal.Error 	( void )
+import Foreign.Marshal.Error    ( void )
 import Data.Maybe
 
-import System.IO		( Handle )
-import System.IO.Error		( IOError, ioError )
-import System.IO.Unsafe		( unsafePerformIO )
+import System.IO                ( Handle )
+import System.IO.Error          ( IOError, ioError )
+import System.IO.Unsafe         ( unsafePerformIO )
 
 {-# CFILES cbits/PrelIOUtils.c #-}
 
@@ -125,7 +125,7 @@ newtype Errno = Errno CInt
 instance Eq Errno where
   errno1@(Errno no1) == errno2@(Errno no2) 
     | isValidErrno errno1 && isValidErrno errno2 = no1 == no2
-    | otherwise					 = False
+    | otherwise                                  = False
 
 -- common "errno" symbols
 --
@@ -142,110 +142,110 @@ eOK, e2BIG, eACCES, eADDRINUSE, eADDRNOTAVAIL, eADV, eAFNOSUPPORT, eAGAIN,
   ePROGMISMATCH, ePROGUNAVAIL, ePROTO, ePROTONOSUPPORT, ePROTOTYPE, 
   eRANGE, eREMCHG, eREMOTE, eROFS, eRPCMISMATCH, eRREMOTE, eSHUTDOWN, 
   eSOCKTNOSUPPORT, eSPIPE, eSRCH, eSRMNT, eSTALE, eTIME, eTIMEDOUT, 
-  eTOOMANYREFS, eTXTBSY, eUSERS, eWOULDBLOCK, eXDEV		       :: Errno
+  eTOOMANYREFS, eTXTBSY, eUSERS, eWOULDBLOCK, eXDEV                    :: Errno
 --
 -- the cCONST_XXX identifiers are cpp symbols whose value is computed by
 -- configure 
 --
 eOK             = Errno 0
 e2BIG           = Errno (const_E2BIG)
-eACCES		= Errno (const_EACCES)
-eADDRINUSE	= Errno (const_EADDRINUSE)
-eADDRNOTAVAIL	= Errno (const_EADDRNOTAVAIL)
-eADV		= Errno (const_EADV)
-eAFNOSUPPORT	= Errno (const_EAFNOSUPPORT)
-eAGAIN		= Errno (const_EAGAIN)
-eALREADY	= Errno (const_EALREADY)
-eBADF		= Errno (const_EBADF)
-eBADMSG		= Errno (const_EBADMSG)
-eBADRPC		= Errno (const_EBADRPC)
-eBUSY		= Errno (const_EBUSY)
-eCHILD		= Errno (const_ECHILD)
-eCOMM		= Errno (const_ECOMM)
-eCONNABORTED	= Errno (const_ECONNABORTED)
-eCONNREFUSED	= Errno (const_ECONNREFUSED)
-eCONNRESET	= Errno (const_ECONNRESET)
-eDEADLK		= Errno (const_EDEADLK)
-eDESTADDRREQ	= Errno (const_EDESTADDRREQ)
-eDIRTY		= Errno (const_EDIRTY)
-eDOM		= Errno (const_EDOM)
-eDQUOT		= Errno (const_EDQUOT)
-eEXIST		= Errno (const_EEXIST)
-eFAULT		= Errno (const_EFAULT)
-eFBIG		= Errno (const_EFBIG)
-eFTYPE		= Errno (const_EFTYPE)
-eHOSTDOWN	= Errno (const_EHOSTDOWN)
-eHOSTUNREACH	= Errno (const_EHOSTUNREACH)
-eIDRM		= Errno (const_EIDRM)
-eILSEQ		= Errno (const_EILSEQ)
-eINPROGRESS	= Errno (const_EINPROGRESS)
-eINTR		= Errno (const_EINTR)
-eINVAL		= Errno (const_EINVAL)
-eIO		= Errno (const_EIO)
-eISCONN		= Errno (const_EISCONN)
-eISDIR		= Errno (const_EISDIR)
-eLOOP		= Errno (const_ELOOP)
-eMFILE		= Errno (const_EMFILE)
-eMLINK		= Errno (const_EMLINK)
-eMSGSIZE	= Errno (const_EMSGSIZE)
-eMULTIHOP	= Errno (const_EMULTIHOP)
-eNAMETOOLONG	= Errno (const_ENAMETOOLONG)
-eNETDOWN	= Errno (const_ENETDOWN)
-eNETRESET	= Errno (const_ENETRESET)
-eNETUNREACH	= Errno (const_ENETUNREACH)
-eNFILE		= Errno (const_ENFILE)
-eNOBUFS		= Errno (const_ENOBUFS)
-eNODATA		= Errno (const_ENODATA)
-eNODEV		= Errno (const_ENODEV)
-eNOENT		= Errno (const_ENOENT)
-eNOEXEC		= Errno (const_ENOEXEC)
-eNOLCK		= Errno (const_ENOLCK)
-eNOLINK		= Errno (const_ENOLINK)
-eNOMEM		= Errno (const_ENOMEM)
-eNOMSG		= Errno (const_ENOMSG)
-eNONET		= Errno (const_ENONET)
-eNOPROTOOPT	= Errno (const_ENOPROTOOPT)
-eNOSPC		= Errno (const_ENOSPC)
-eNOSR		= Errno (const_ENOSR)
-eNOSTR		= Errno (const_ENOSTR)
-eNOSYS		= Errno (const_ENOSYS)
-eNOTBLK		= Errno (const_ENOTBLK)
-eNOTCONN	= Errno (const_ENOTCONN)
-eNOTDIR		= Errno (const_ENOTDIR)
-eNOTEMPTY	= Errno (const_ENOTEMPTY)
-eNOTSOCK	= Errno (const_ENOTSOCK)
-eNOTTY		= Errno (const_ENOTTY)
-eNXIO		= Errno (const_ENXIO)
-eOPNOTSUPP	= Errno (const_EOPNOTSUPP)
-ePERM		= Errno (const_EPERM)
-ePFNOSUPPORT	= Errno (const_EPFNOSUPPORT)
-ePIPE		= Errno (const_EPIPE)
-ePROCLIM	= Errno (const_EPROCLIM)
-ePROCUNAVAIL	= Errno (const_EPROCUNAVAIL)
-ePROGMISMATCH	= Errno (const_EPROGMISMATCH)
-ePROGUNAVAIL	= Errno (const_EPROGUNAVAIL)
-ePROTO		= Errno (const_EPROTO)
+eACCES          = Errno (const_EACCES)
+eADDRINUSE      = Errno (const_EADDRINUSE)
+eADDRNOTAVAIL   = Errno (const_EADDRNOTAVAIL)
+eADV            = Errno (const_EADV)
+eAFNOSUPPORT    = Errno (const_EAFNOSUPPORT)
+eAGAIN          = Errno (const_EAGAIN)
+eALREADY        = Errno (const_EALREADY)
+eBADF           = Errno (const_EBADF)
+eBADMSG         = Errno (const_EBADMSG)
+eBADRPC         = Errno (const_EBADRPC)
+eBUSY           = Errno (const_EBUSY)
+eCHILD          = Errno (const_ECHILD)
+eCOMM           = Errno (const_ECOMM)
+eCONNABORTED    = Errno (const_ECONNABORTED)
+eCONNREFUSED    = Errno (const_ECONNREFUSED)
+eCONNRESET      = Errno (const_ECONNRESET)
+eDEADLK         = Errno (const_EDEADLK)
+eDESTADDRREQ    = Errno (const_EDESTADDRREQ)
+eDIRTY          = Errno (const_EDIRTY)
+eDOM            = Errno (const_EDOM)
+eDQUOT          = Errno (const_EDQUOT)
+eEXIST          = Errno (const_EEXIST)
+eFAULT          = Errno (const_EFAULT)
+eFBIG           = Errno (const_EFBIG)
+eFTYPE          = Errno (const_EFTYPE)
+eHOSTDOWN       = Errno (const_EHOSTDOWN)
+eHOSTUNREACH    = Errno (const_EHOSTUNREACH)
+eIDRM           = Errno (const_EIDRM)
+eILSEQ          = Errno (const_EILSEQ)
+eINPROGRESS     = Errno (const_EINPROGRESS)
+eINTR           = Errno (const_EINTR)
+eINVAL          = Errno (const_EINVAL)
+eIO             = Errno (const_EIO)
+eISCONN         = Errno (const_EISCONN)
+eISDIR          = Errno (const_EISDIR)
+eLOOP           = Errno (const_ELOOP)
+eMFILE          = Errno (const_EMFILE)
+eMLINK          = Errno (const_EMLINK)
+eMSGSIZE        = Errno (const_EMSGSIZE)
+eMULTIHOP       = Errno (const_EMULTIHOP)
+eNAMETOOLONG    = Errno (const_ENAMETOOLONG)
+eNETDOWN        = Errno (const_ENETDOWN)
+eNETRESET       = Errno (const_ENETRESET)
+eNETUNREACH     = Errno (const_ENETUNREACH)
+eNFILE          = Errno (const_ENFILE)
+eNOBUFS         = Errno (const_ENOBUFS)
+eNODATA         = Errno (const_ENODATA)
+eNODEV          = Errno (const_ENODEV)
+eNOENT          = Errno (const_ENOENT)
+eNOEXEC         = Errno (const_ENOEXEC)
+eNOLCK          = Errno (const_ENOLCK)
+eNOLINK         = Errno (const_ENOLINK)
+eNOMEM          = Errno (const_ENOMEM)
+eNOMSG          = Errno (const_ENOMSG)
+eNONET          = Errno (const_ENONET)
+eNOPROTOOPT     = Errno (const_ENOPROTOOPT)
+eNOSPC          = Errno (const_ENOSPC)
+eNOSR           = Errno (const_ENOSR)
+eNOSTR          = Errno (const_ENOSTR)
+eNOSYS          = Errno (const_ENOSYS)
+eNOTBLK         = Errno (const_ENOTBLK)
+eNOTCONN        = Errno (const_ENOTCONN)
+eNOTDIR         = Errno (const_ENOTDIR)
+eNOTEMPTY       = Errno (const_ENOTEMPTY)
+eNOTSOCK        = Errno (const_ENOTSOCK)
+eNOTTY          = Errno (const_ENOTTY)
+eNXIO           = Errno (const_ENXIO)
+eOPNOTSUPP      = Errno (const_EOPNOTSUPP)
+ePERM           = Errno (const_EPERM)
+ePFNOSUPPORT    = Errno (const_EPFNOSUPPORT)
+ePIPE           = Errno (const_EPIPE)
+ePROCLIM        = Errno (const_EPROCLIM)
+ePROCUNAVAIL    = Errno (const_EPROCUNAVAIL)
+ePROGMISMATCH   = Errno (const_EPROGMISMATCH)
+ePROGUNAVAIL    = Errno (const_EPROGUNAVAIL)
+ePROTO          = Errno (const_EPROTO)
 ePROTONOSUPPORT = Errno (const_EPROTONOSUPPORT)
-ePROTOTYPE	= Errno (const_EPROTOTYPE)
-eRANGE		= Errno (const_ERANGE)
-eREMCHG		= Errno (const_EREMCHG)
-eREMOTE		= Errno (const_EREMOTE)
-eROFS		= Errno (const_EROFS)
-eRPCMISMATCH	= Errno (const_ERPCMISMATCH)
-eRREMOTE	= Errno (const_ERREMOTE)
-eSHUTDOWN	= Errno (const_ESHUTDOWN)
+ePROTOTYPE      = Errno (const_EPROTOTYPE)
+eRANGE          = Errno (const_ERANGE)
+eREMCHG         = Errno (const_EREMCHG)
+eREMOTE         = Errno (const_EREMOTE)
+eROFS           = Errno (const_EROFS)
+eRPCMISMATCH    = Errno (const_ERPCMISMATCH)
+eRREMOTE        = Errno (const_ERREMOTE)
+eSHUTDOWN       = Errno (const_ESHUTDOWN)
 eSOCKTNOSUPPORT = Errno (const_ESOCKTNOSUPPORT)
-eSPIPE		= Errno (const_ESPIPE)
-eSRCH		= Errno (const_ESRCH)
-eSRMNT		= Errno (const_ESRMNT)
-eSTALE		= Errno (const_ESTALE)
-eTIME		= Errno (const_ETIME)
-eTIMEDOUT	= Errno (const_ETIMEDOUT)
-eTOOMANYREFS	= Errno (const_ETOOMANYREFS)
-eTXTBSY		= Errno (const_ETXTBSY)
-eUSERS		= Errno (const_EUSERS)
-eWOULDBLOCK	= Errno (const_EWOULDBLOCK)
-eXDEV		= Errno (const_EXDEV)
+eSPIPE          = Errno (const_ESPIPE)
+eSRCH           = Errno (const_ESRCH)
+eSRMNT          = Errno (const_ESRMNT)
+eSTALE          = Errno (const_ESTALE)
+eTIME           = Errno (const_ETIME)
+eTIMEDOUT       = Errno (const_ETIMEDOUT)
+eTOOMANYREFS    = Errno (const_ETOOMANYREFS)
+eTXTBSY         = Errno (const_ETXTBSY)
+eUSERS          = Errno (const_EUSERS)
+eWOULDBLOCK     = Errno (const_EWOULDBLOCK)
+eXDEV           = Errno (const_EXDEV)
 
 -- | Yield 'True' if the given 'Errno' value is valid on the system.
 -- This implies that the 'Eq' instance of 'Errno' is also system dependent
@@ -283,8 +283,8 @@ foreign import ccall unsafe "HsBase.h __hscore_set_errno" set_errno :: CInt -> I
 
 -- | Throw an 'IOError' corresponding to the current value of 'getErrno'.
 --
-throwErrno     :: String	-- ^ textual description of the error location
-	       -> IO a
+throwErrno     :: String        -- ^ textual description of the error location
+               -> IO a
 throwErrno loc  =
   do
     errno <- getErrno
@@ -296,11 +296,11 @@ throwErrno loc  =
 -- | Throw an 'IOError' corresponding to the current value of 'getErrno'
 -- if the result value of the 'IO' action meets the given predicate.
 --
-throwErrnoIf    :: (a -> Bool)	-- ^ predicate to apply to the result value
-				-- of the 'IO' operation
-		-> String	-- ^ textual description of the location
-		-> IO a		-- ^ the 'IO' operation to be executed
-		-> IO a
+throwErrnoIf    :: (a -> Bool)  -- ^ predicate to apply to the result value
+                                -- of the 'IO' operation
+                -> String       -- ^ textual description of the location
+                -> IO a         -- ^ the 'IO' operation to be executed
+                -> IO a
 throwErrnoIf pred loc f  = 
   do
     res <- f
@@ -322,33 +322,33 @@ throwErrnoIfRetry pred loc f  =
     res <- f
     if pred res
       then do
-	err <- getErrno
-	if err == eINTR
-	  then throwErrnoIfRetry pred loc f
-	  else throwErrno loc
+        err <- getErrno
+        if err == eINTR
+          then throwErrnoIfRetry pred loc f
+          else throwErrno loc
       else return res
 
 -- | as 'throwErrnoIfRetry', but checks for operations that would block and
 -- executes an alternative action before retrying in that case.
 --
 throwErrnoIfRetryMayBlock
-		:: (a -> Bool)	-- ^ predicate to apply to the result value
-				-- of the 'IO' operation
-		-> String	-- ^ textual description of the location
-		-> IO a		-- ^ the 'IO' operation to be executed
-		-> IO b		-- ^ action to execute before retrying if
-				-- an immediate retry would block
-		-> IO a
+                :: (a -> Bool)  -- ^ predicate to apply to the result value
+                                -- of the 'IO' operation
+                -> String       -- ^ textual description of the location
+                -> IO a         -- ^ the 'IO' operation to be executed
+                -> IO b         -- ^ action to execute before retrying if
+                                -- an immediate retry would block
+                -> IO a
 throwErrnoIfRetryMayBlock pred loc f on_block  = 
   do
     res <- f
     if pred res
       then do
-	err <- getErrno
-	if err == eINTR
-	  then throwErrnoIfRetryMayBlock pred loc f on_block
+        err <- getErrno
+        if err == eINTR
+          then throwErrnoIfRetryMayBlock pred loc f on_block
           else if err == eWOULDBLOCK || err == eAGAIN
-	         then do on_block; throwErrnoIfRetryMayBlock pred loc f on_block
+                 then do on_block; throwErrnoIfRetryMayBlock pred loc f on_block
                  else throwErrno loc
       else return res
 
@@ -421,11 +421,11 @@ throwErrnoIfNullRetryMayBlock  = throwErrnoIfRetryMayBlock (== nullPtr)
 -- The optional information can be used to improve the accuracy of
 -- error messages.
 --
-errnoToIOError	:: String	-- ^ the location where the error occurred
-		-> Errno	-- ^ the error number
-		-> Maybe Handle	-- ^ optional handle associated with the error
-		-> Maybe String	-- ^ optional filename associated with the error
-		-> IOError
+errnoToIOError  :: String       -- ^ the location where the error occurred
+                -> Errno        -- ^ the error number
+                -> Maybe Handle -- ^ optional handle associated with the error
+                -> Maybe String -- ^ optional filename associated with the error
+                -> IOError
 errnoToIOError loc errno maybeHdl maybeName = unsafePerformIO $ do
     str <- strerror errno >>= peekCString
     return (userError (loc ++ ": " ++ str ++ maybe "" (": "++) maybeName))

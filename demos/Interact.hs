@@ -3,13 +3,13 @@
 -----------------------------------------------------------------------------
 
 module Interact(
-	Interact(..),
-	end,
-	readChar, peekChar, unreadChar, pressAnyKey,
-	writeChar, writeStr,
-	readLine,
-	ringBell
-	) where
+        Interact(..),
+        end,
+        readChar, peekChar, unreadChar, pressAnyKey,
+        writeChar, writeStr,
+        readLine,
+        ringBell
+        ) where
 
 --- Interactive program combining forms:
 

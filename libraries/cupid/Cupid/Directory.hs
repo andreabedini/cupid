@@ -1,32 +1,32 @@
 -- The Haskell 98 module Directory.
 module Cupid.Directory
-	( Permissions ( readable     -- :: Permissions -> Bool
-	              , writable     -- :: Permissions -> Bool
-		      , executable   -- :: Permissions -> Bool
-		      , searchable   -- :: Permissions -> Bool
-		      )
-	   -- instances: Eq, Ord, Read, Show
-	, createDirectory	     -- :: FilePath -> IO ()
+        ( Permissions ( readable     -- :: Permissions -> Bool
+                      , writable     -- :: Permissions -> Bool
+                      , executable   -- :: Permissions -> Bool
+                      , searchable   -- :: Permissions -> Bool
+                      )
+           -- instances: Eq, Ord, Read, Show
+        , createDirectory            -- :: FilePath -> IO ()
 
-	, removeDirectory            -- :: FilePath -> IO ()
-	, removeFile                 -- :: FilePath -> IO ()
+        , removeDirectory            -- :: FilePath -> IO ()
+        , removeFile                 -- :: FilePath -> IO ()
 
-	, renameDirectory            -- :: FilePath -> FilePath -> IO ()
-	, renameFile		     -- :: FilePath -> FilePath -> IO ()
+        , renameDirectory            -- :: FilePath -> FilePath -> IO ()
+        , renameFile                 -- :: FilePath -> FilePath -> IO ()
 
-	, getDirectoryContents       -- :: FilePath -> IO [FilePath]
+        , getDirectoryContents       -- :: FilePath -> IO [FilePath]
 
-	, getCurrentDirectory        -- :: IO FilePath
-	, setCurrentDirectory        -- :: FilePath -> IO ()
+        , getCurrentDirectory        -- :: IO FilePath
+        , setCurrentDirectory        -- :: FilePath -> IO ()
 
-	, doesFileExist	             -- :: FilePath -> IO Bool
-	, doesDirectoryExist	     -- :: FilePath -> IO Bool
+        , doesFileExist              -- :: FilePath -> IO Bool
+        , doesDirectoryExist         -- :: FilePath -> IO Bool
 
-	, getPermissions	     -- :: FilePath -> IO Permissions
-	, setPermissions	     -- :: FilePath -> Permissions -> IO ()
+        , getPermissions             -- :: FilePath -> IO Permissions
+        , setPermissions             -- :: FilePath -> Permissions -> IO ()
 
-	, getModificationTime 	     -- :: FilePath -> IO ClockTime
-	) where
+        , getModificationTime        -- :: FilePath -> IO ClockTime
+        ) where
 
 import System.Time ( ClockTime(..) )
 
@@ -60,9 +60,9 @@ getPermissions fpath = do
 setPermissions :: FilePath -> Permissions -> IO ()
 setPermissions fpath perms = 
   setPerms fpath (readable perms)
-  		 (writable perms)
-		 (executable perms)
-		 (searchable perms)
+                 (writable perms)
+                 (executable perms)
+                 (searchable perms)
 
 primitive getPerms :: FilePath -> IO (Bool,Bool,Bool,Bool)
 primitive setPerms :: FilePath -> Bool -> Bool -> Bool -> Bool -> IO ()

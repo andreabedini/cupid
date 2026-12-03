@@ -26,14 +26,14 @@
 -- and 'sequence' are the Prelude's.
 
 module Data.Traversable (
-	Traversable(..),
-	for,
-	forM,
-	mapAccumL,
-	mapAccumR,
-	fmapDefault,
-	foldMapDefault,
-	) where
+        Traversable(..),
+        for,
+        forM,
+        mapAccumL,
+        mapAccumR,
+        fmapDefault,
+        foldMapDefault,
+        ) where
 
 import Prelude
 import Cupid.Prelude (Traversable(..), forM, mapAccumL, mapAccumR)
@@ -60,8 +60,8 @@ foldMapDefault f = getConst . traverse (Const . f)
 newtype Id a = Id { getId :: a }
 
 instance Functor Id where
-	fmap f (Id x) = Id (f x)
+        fmap f (Id x) = Id (f x)
 
 instance Applicative Id where
-	pure = Id
-	Id f <*> Id x = Id (f x)
+        pure = Id
+        Id f <*> Id x = Id (f x)

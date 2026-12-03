@@ -7,14 +7,14 @@
 -----------------------------------------------------------------------------
 
 module Cupid.LazyST 
-	( ST
-	, runST
-	, unsafeInterleaveST
-	, fixST 
+        ( ST
+        , runST
+        , unsafeInterleaveST
+        , fixST 
 
-	, lazyToStrictST
-	, strictToLazyST
-	) where
+        , lazyToStrictST
+        , strictToLazyST
+        ) where
 
 import qualified Cupid.ST as ST
 import Control.Monad   

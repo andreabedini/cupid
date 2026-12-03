@@ -9,10 +9,10 @@
 -- Structures of two kinds of elements that can be traversed.
 
 module Data.Bitraversable (
-	Bitraversable(..),
-	bisequenceA, bisequence, bimapM, bifor, biforM,
-	bimapDefault, bifoldMapDefault
-	) where
+        Bitraversable(..),
+        bisequenceA, bisequence, bimapM, bifor, biforM,
+        bimapDefault, bifoldMapDefault
+        ) where
 
 import Control.Applicative (Const(..))
 import Data.Bifunctor
@@ -21,26 +21,26 @@ import Data.Functor.Identity (Identity(..))
 
 -- | Minimal complete definition: 'bitraverse'.
 class (Bifunctor t, Bifoldable t) => Bitraversable t where
-	bitraverse :: Applicative f => (a -> f c) -> (b -> f d) -> t a b -> f (t c d)
+        bitraverse :: Applicative f => (a -> f c) -> (b -> f d) -> t a b -> f (t c d)
 
 instance Bitraversable (,) where
-	bitraverse f g ~(a, b) = liftA2 (,) (f a) (g b)
+        bitraverse f g ~(a, b) = liftA2 (,) (f a) (g b)
 
 instance Bitraversable ((,,) x) where
-	bitraverse f g ~(x, a, b) = liftA2 ((,,) x) (f a) (g b)
+        bitraverse f g ~(x, a, b) = liftA2 ((,,) x) (f a) (g b)
 
 instance Bitraversable ((,,,) x y) where
-	bitraverse f g ~(x, y, a, b) = liftA2 ((,,,) x y) (f a) (g b)
+        bitraverse f g ~(x, y, a, b) = liftA2 ((,,,) x y) (f a) (g b)
 
 instance Bitraversable Either where
-	bitraverse f _ (Left a) = Left <$> f a
-	bitraverse _ g (Right b) = Right <$> g b
+        bitraverse f _ (Left a) = Left <$> f a
+        bitraverse _ g (Right b) = Right <$> g b
 
 instance Bitraversable Const where
-	bitraverse f _ (Const a) = Const <$> f a
+        bitraverse f _ (Const a) = Const <$> f a
 
 instance Bifunctor Const where
-	bimap f _ (Const a) = Const (f a)
+        bimap f _ (Const a) = Const (f a)
 
 bisequenceA :: (Bitraversable t, Applicative f) => t (f a) (f b) -> f (t a b)
 bisequenceA = bitraverse id id

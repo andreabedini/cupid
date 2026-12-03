@@ -16,10 +16,10 @@
 -- #hide
 module System.Directory.Internals (
         joinFileName,
-	joinFileExt,
-	parseSearchPath,
-	pathParents,
-	exeExtension,
+        joinFileExt,
+        parseSearchPath,
+        pathParents,
+        exeExtension,
   ) where
 
 import Data.List

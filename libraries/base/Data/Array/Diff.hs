@@ -85,7 +85,7 @@ import Foreign.StablePtr  ( StablePtr )
 import Data.Int           ( Int8,  Int16,  Int32,  Int64 )
 import Data.Word          ( Word, Word8, Word16, Word32, Word64 )
 
-import System.IO.Unsafe	  ( unsafePerformIO )
+import System.IO.Unsafe   ( unsafePerformIO )
 import Control.Exception  ( evaluate )
 import Control.Concurrent.MVar ( MVar, newMVar, takeMVar, putMVar, readMVar )
 
@@ -386,7 +386,7 @@ thawDiffArray a = do
     d <- readMVar (varDiffArray a)
     case d of
         Current a' -> do
-	    (l,u) <- getBounds a'
+            (l,u) <- getBounds a'
             a'' <- newArray_ (l,u)
             sequence_ [unsafeRead a' i >>= unsafeWrite a'' i | i <- [0 .. rangeSize (l,u) - 1]]
             return a''

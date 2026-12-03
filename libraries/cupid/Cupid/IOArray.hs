@@ -3,17 +3,17 @@
 -----------------------------------------------------------------------------
 
 module Cupid.IOArray
-	( IOArray			-- instance of: Eq, Typeable
-	, newIOArray
-	, boundsIOArray
-	, readIOArray
-	, writeIOArray
-	, freezeIOArray
-	, thawIOArray
-	, unsafeFreezeIOArray
-	, unsafeReadIOArray
-	, unsafeWriteIOArray
-	) where
+        ( IOArray                       -- instance of: Eq, Typeable
+        , newIOArray
+        , boundsIOArray
+        , readIOArray
+        , writeIOArray
+        , freezeIOArray
+        , thawIOArray
+        , unsafeFreezeIOArray
+        , unsafeReadIOArray
+        , unsafeWriteIOArray
+        ) where
 
 import Cupid.Array
 
@@ -40,8 +40,8 @@ boundsIOArray a      = primBounds a
 readIOArray a i      = unsafeReadIOArray a (index (boundsIOArray a) i)
 writeIOArray a i e   = unsafeWriteIOArray a (index (boundsIOArray a) i) e
 thawIOArray arr      = do a <- newIOArray (bounds arr) err
-			  let fillin []          = return a
-			      fillin((ix,v):ixs) = do writeIOArray a ix v
+                          let fillin []          = return a
+                              fillin((ix,v):ixs) = do writeIOArray a ix v
                                                       fillin ixs
                           fillin (assocs arr)
                        where err =  error "thawArray: element not overwritten"

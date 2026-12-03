@@ -42,8 +42,8 @@ foreign import ccall unsafe "Storable_aux.h" writeWord64OffPtr    :: Ptr Word64 
 
 readWordOffPtr :: Ptr Word -> Int -> IO Word
 readWordOffPtr p n = do
-	i <- readIntOffPtr (castPtr p) n
-	return (primIntToWord i)
+        i <- readIntOffPtr (castPtr p) n
+        return (primIntToWord i)
 
 writeWordOffPtr :: Ptr Word -> Int -> Word -> IO ()
 writeWordOffPtr p n w = writeIntOffPtr (castPtr p) n (primWordToInt w)

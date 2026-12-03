@@ -16,14 +16,14 @@
 module System.IO (
     -- * The IO monad
 
-    IO,			       -- instance MonadFix
-    fixIO,		       -- :: (a -> IO a) -> IO a
+    IO,                        -- instance MonadFix
+    fixIO,                     -- :: (a -> IO a) -> IO a
 
     -- * Files and handles
 
-    FilePath,		       -- :: String
+    FilePath,                  -- :: String
 
-    Handle,		-- abstract, instance of: Eq, Show.
+    Handle,             -- abstract, instance of: Eq, Show.
 
     -- ** Standard handles
 
@@ -36,20 +36,20 @@ module System.IO (
 
     -- ** Opening files
 
-    openFile,		       -- :: FilePath -> IOMode -> IO Handle
+    openFile,                  -- :: FilePath -> IOMode -> IO Handle
     IOMode(ReadMode,WriteMode,AppendMode,ReadWriteMode),
 
     -- ** Closing files
 
-    hClose,		       -- :: Handle -> IO ()
+    hClose,                    -- :: Handle -> IO ()
 
     -- ** Special cases
 
     -- | These functions are also exported by the "Prelude".
 
-    readFile,		       -- :: FilePath -> IO String
-    writeFile,		       -- :: FilePath -> String -> IO ()
-    appendFile,		       -- :: FilePath -> String -> IO ()
+    readFile,                  -- :: FilePath -> IO String
+    writeFile,                 -- :: FilePath -> String -> IO ()
+    appendFile,                -- :: FilePath -> String -> IO ()
 
     -- ** File locking
 
@@ -59,30 +59,30 @@ module System.IO (
 
     -- ** Determining and changing the size of a file
 
-    hFileSize,		       -- :: Handle -> IO Integer
+    hFileSize,                 -- :: Handle -> IO Integer
 
     -- ** Detecting the end of input
 
-    hIsEOF,		       -- :: Handle -> IO Bool
-    isEOF,		       -- :: IO Bool
+    hIsEOF,                    -- :: Handle -> IO Bool
+    isEOF,                     -- :: IO Bool
 
     -- ** Buffering operations
 
     BufferMode(NoBuffering,LineBuffering,BlockBuffering),
-    hSetBuffering,	       -- :: Handle -> BufferMode -> IO ()
-    hGetBuffering,	       -- :: Handle -> IO BufferMode
-    hFlush,		       -- :: Handle -> IO ()
+    hSetBuffering,             -- :: Handle -> BufferMode -> IO ()
+    hGetBuffering,             -- :: Handle -> IO BufferMode
+    hFlush,                    -- :: Handle -> IO ()
 
     -- ** Repositioning handles
 
-    hGetPosn,		       -- :: Handle -> IO HandlePosn
-    hSetPosn,		       -- :: HandlePosn -> IO ()
+    hGetPosn,                  -- :: Handle -> IO HandlePosn
+    hSetPosn,                  -- :: HandlePosn -> IO ()
     HandlePosn,                -- abstract, instance of: Eq, Show.
 
-    hSeek,		       -- :: Handle -> SeekMode -> Integer -> IO ()
+    hSeek,                     -- :: Handle -> SeekMode -> Integer -> IO ()
     SeekMode(AbsoluteSeek,RelativeSeek,SeekFromEnd),
 
-    hTell,		       -- :: Handle -> IO Integer
+    hTell,                     -- :: Handle -> IO Integer
 
     -- ** Handle properties
 
@@ -92,10 +92,10 @@ module System.IO (
 
     -- ** Terminal operations
 
-    hIsTerminalDevice,	 	-- :: Handle -> IO Bool
+    hIsTerminalDevice,          -- :: Handle -> IO Bool
 
-    hSetEcho,			-- :: Handle -> Bool -> IO ()
-    hGetEcho,			-- :: Handle -> IO Bool
+    hSetEcho,                   -- :: Handle -> Bool -> IO ()
+    hGetEcho,                   -- :: Handle -> IO Bool
 
     -- ** Showing handle state
 
@@ -103,42 +103,42 @@ module System.IO (
 
     -- ** Text input
 
-    hWaitForInput,	       -- :: Handle -> Int -> IO Bool
-    hReady,		       -- :: Handle -> IO Bool
-    hGetChar,		       -- :: Handle -> IO Char
-    hGetLine,		       -- :: Handle -> IO [Char]
-    hLookAhead,		       -- :: Handle -> IO Char
-    hGetContents,	       -- :: Handle -> IO [Char]
+    hWaitForInput,             -- :: Handle -> Int -> IO Bool
+    hReady,                    -- :: Handle -> IO Bool
+    hGetChar,                  -- :: Handle -> IO Char
+    hGetLine,                  -- :: Handle -> IO [Char]
+    hLookAhead,                -- :: Handle -> IO Char
+    hGetContents,              -- :: Handle -> IO [Char]
 
     -- ** Text output
 
-    hPutChar,		       -- :: Handle -> Char -> IO ()
-    hPutStr,		       -- :: Handle -> [Char] -> IO ()
-    hPutStrLn,		       -- :: Handle -> [Char] -> IO ()
-    hPrint,		       -- :: Show a => Handle -> a -> IO ()
+    hPutChar,                  -- :: Handle -> Char -> IO ()
+    hPutStr,                   -- :: Handle -> [Char] -> IO ()
+    hPutStrLn,                 -- :: Handle -> [Char] -> IO ()
+    hPrint,                    -- :: Show a => Handle -> a -> IO ()
 
     -- ** Special cases for standard input and output
 
     -- | These functions are also exported by the "Prelude".
 
-    interact,		       -- :: (String -> String) -> IO ()
-    putChar,		       -- :: Char   -> IO ()
-    putStr,		       -- :: String -> IO () 
-    putStrLn,		       -- :: String -> IO ()
-    print,		       -- :: Show a => a -> IO ()
-    getChar,		       -- :: IO Char
-    getLine,		       -- :: IO String
-    getContents,	       -- :: IO String
-    readIO,		       -- :: Read a => String -> IO a
-    readLn,		       -- :: Read a => IO a
+    interact,                  -- :: (String -> String) -> IO ()
+    putChar,                   -- :: Char   -> IO ()
+    putStr,                    -- :: String -> IO () 
+    putStrLn,                  -- :: String -> IO ()
+    print,                     -- :: Show a => a -> IO ()
+    getChar,                   -- :: IO Char
+    getLine,                   -- :: IO String
+    getContents,               -- :: IO String
+    readIO,                    -- :: Read a => String -> IO a
+    readLn,                    -- :: Read a => IO a
 
     -- * Binary input and output
 
-    openBinaryFile,	       -- :: FilePath -> IOMode -> IO Handle
-    hSetBinaryMode,	       -- :: Handle -> Bool -> IO ()
+    openBinaryFile,            -- :: FilePath -> IOMode -> IO Handle
+    hSetBinaryMode,            -- :: Handle -> Bool -> IO ()
 
-    hPutBuf,		       -- :: Handle -> Ptr a -> Int -> IO ()
-    hGetBuf,		       -- :: Handle -> Ptr a -> Int -> IO Int
+    hPutBuf,                   -- :: Handle -> Ptr a -> Int -> IO ()
+    hGetBuf,                   -- :: Handle -> Ptr a -> Int -> IO Int
 
     -- * Temporary files
 
@@ -147,8 +147,8 @@ module System.IO (
 import Cupid.IO
 import Cupid.IOExts
 import Cupid.IORef
-import Cupid.Prelude	( throw, Exception(NonTermination) )
-import System.IO.Unsafe	( unsafeInterleaveIO )
+import Cupid.Prelude    ( throw, Exception(NonTermination) )
+import System.IO.Unsafe ( unsafeInterleaveIO )
 
 -- -----------------------------------------------------------------------------
 -- Standard IO
@@ -160,12 +160,12 @@ import System.IO.Unsafe	( unsafeInterleaveIO )
 --
 --  * 'System.IO.Error.isEOFError' if the end of file has been reached.
 
-hReady		:: Handle -> IO Bool
-hReady h 	=  hWaitForInput h 0
+hReady          :: Handle -> IO Bool
+hReady h        =  hWaitForInput h 0
 
 -- | The same as 'hPutStr', but adds a newline character.
 
-hPutStrLn	:: Handle -> String -> IO ()
+hPutStrLn       :: Handle -> String -> IO ()
 hPutStrLn hndl str = do
  hPutStr  hndl str
  hPutChar hndl '\n'
@@ -180,8 +180,8 @@ hPutStrLn hndl str = do
 --
 --  * 'System.IO.Error.isPermissionError' if another system resource limit would be exceeded.
 
-hPrint		:: Show a => Handle -> a -> IO ()
-hPrint hdl 	=  hPutStrLn hdl . show
+hPrint          :: Show a => Handle -> a -> IO ()
+hPrint hdl      =  hPutStrLn hdl . show
 
 -- ---------------------------------------------------------------------------
 -- fixIO

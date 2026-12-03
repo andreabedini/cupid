@@ -22,7 +22,7 @@ import Prelude
 
 import Control.Monad.ST.Lazy ( strictToLazyST )
 import qualified Control.Monad.ST.Lazy as Lazy (ST)
-import Data.Ix		( Ix, range, index, rangeSize )
+import Data.Ix          ( Ix, range, index, rangeSize )
 import Data.Int
 import Data.Word
 import Foreign.Ptr
@@ -125,10 +125,10 @@ then the array is legal, but empty. Indexing an empty array always
 gives an array-bounds error, but 'bounds' still yields the bounds with
 which the array was constructed.
 -}
-array 	:: (IArray a e, Ix i) 
-	=> (i,i)	-- ^ bounds of the array: (lowest,highest)
-	-> [(i, e)]	-- ^ list of associations
-	-> a i e
+array   :: (IArray a e, Ix i) 
+        => (i,i)        -- ^ bounds of the array: (lowest,highest)
+        -> [(i, e)]     -- ^ list of associations
+        -> a i e
 array (l,u) ies = unsafeArray (l,u) [(index (l,u) i, e) | (i, e) <- ies]
 
 -- Since unsafeFreeze is not guaranteed to be only a cast, we will
@@ -183,7 +183,7 @@ listUArrayST (l,u) es = do
 --
 -- More precisely, we'd like to write this:
 --   listUArray :: (forall s. MArray (STUArray s) e (ST s), Ix i)
---	        => (i,i) -> [e] -> UArray i e
+--              => (i,i) -> [e] -> UArray i e
 --   listUArray lu = runST (listUArrayST lu es >>= unsafeFreezeSTUArray)
 --   {-# RULES listArray = listUArray
 -- Then we could call listUArray at any type 'e' that had a suitable
@@ -234,11 +234,11 @@ specified range:
 > hist bnds is = accumArray (+) 0 bnds [(i, 1) | i\<-is, inRange bnds i]
 -}
 accumArray :: (IArray a e, Ix i) 
-	=> (e -> e' -> e) 	-- ^ An accumulating function
-	-> e			-- ^ A default element
-	-> (i,i)		-- ^ The bounds of the array
-	-> [(i, e')]		-- ^ List of associations
-	-> a i e		-- ^ Returns: the array
+        => (e -> e' -> e)       -- ^ An accumulating function
+        -> e                    -- ^ A default element
+        -> (i,i)                -- ^ The bounds of the array
+        -> [(i, e')]            -- ^ List of associations
+        -> a i e                -- ^ Returns: the array
 accumArray f init (l,u) ies =
     unsafeAccumArray f init (l,u) [(index (l,u) i, e) | (i, e) <- ies]
 
@@ -282,7 +282,7 @@ accum f arr ies = case bounds arr of
 amap :: (IArray a e', IArray a e, Ix i) => (e' -> e) -> a i e' -> a i e
 amap f arr = case bounds arr of
     (l,u) -> unsafeArray (l,u) [(i, f (unsafeAt arr i)) |
-				i <- [0 .. rangeSize (l,u) - 1]]
+                                i <- [0 .. rangeSize (l,u) - 1]]
 {-# INLINE ixmap #-}
 -- | Returns a new array derived from the original array by applying a
 -- function to each of the indices.
@@ -405,7 +405,7 @@ cmpIntUArray arr1@(UArray l1 u1 _) arr2@(UArray l2 u2 _) =
 
 {-# SPECIALISE 
     showsIArray :: (IArray UArray e, Ix i, Show i, Show e) => 
-		   Int -> UArray i e -> ShowS
+                   Int -> UArray i e -> ShowS
   #-}
 
 showsIArray :: (IArray a e, Ix i, Show i, Show e) => Int -> a i e -> ShowS
@@ -429,7 +429,7 @@ instance IArray UArray Bool where
     unsafeArray lu ies = runST (unsafeArrayUArray lu ies False)
 
     unsafeAt (UArray _ _ arr) i =
-	testBit (readByteArray arr (bOOL_INDEX i)::BitSet) (bOOL_SUBINDEX i)
+        testBit (readByteArray arr (bOOL_INDEX i)::BitSet) (bOOL_SUBINDEX i)
 
     {-# INLINE unsafeReplace #-}
     unsafeReplace arr ies = runST (unsafeReplaceUArray arr ies)
@@ -727,9 +727,9 @@ class (Monad m) => MArray a e m where
     unsafeWrite :: Ix i => a i e -> Int -> e -> m ()
 
     {-# INLINE newArray #-}
-	-- The INLINE is crucial, because until we know at least which monad 	
-	-- we are in, the code below allocates like crazy.  So inline it,
-	-- in the hope that the context will know the monad.
+        -- The INLINE is crucial, because until we know at least which monad    
+        -- we are in, the code below allocates like crazy.  So inline it,
+        -- in the hope that the context will know the monad.
     newArray (l,u) init = do
         marr <- newArray_ (l,u)
         sequence_ [unsafeWrite marr i init | i <- [0 .. rangeSize (l,u) - 1]]
@@ -874,8 +874,8 @@ newMBArray_ = makeArray undefined
   where
     makeArray :: (Ix i, Storable e) => e -> (i,i) -> ST s (STUArray s i e)
     makeArray dummy (l,u) = do
-	marr <- newMutableByteArray (rangeSize (l,u) * sizeOf dummy)
-	return (STUArray l u marr)
+        marr <- newMutableByteArray (rangeSize (l,u) * sizeOf dummy)
+        return (STUArray l u marr)
 
 unsafeReadMBArray :: Storable e => STUArray s i e -> Int -> ST s e
 unsafeReadMBArray (STUArray _ _ marr) = readMutableByteArray marr
@@ -891,16 +891,16 @@ instance MArray (STUArray s) Bool (ST s) where
         marr <- newMutableByteArray (bOOL_SCALE (rangeSize (l,u)))
         return (STUArray l u marr)
     unsafeRead (STUArray _ _ marr) i = do
-	let ix = bOOL_INDEX i
-	    bit = bOOL_SUBINDEX i
-	w <- readMutableByteArray marr ix
-	return (testBit (w::BitSet) bit)
+        let ix = bOOL_INDEX i
+            bit = bOOL_SUBINDEX i
+        w <- readMutableByteArray marr ix
+        return (testBit (w::BitSet) bit)
     unsafeWrite (STUArray _ _ marr) i e = do
-	let ix = bOOL_INDEX i
-	    bit = bOOL_SUBINDEX i
-	w <- readMutableByteArray marr ix
-	writeMutableByteArray marr ix
-	    (if e then setBit (w::BitSet) bit else clearBit w bit)
+        let ix = bOOL_INDEX i
+            bit = bOOL_SUBINDEX i
+        w <- readMutableByteArray marr ix
+        writeMutableByteArray marr ix
+            (if e then setBit (w::BitSet) bit else clearBit w bit)
 
 instance MArray (STUArray s) Char (ST s) where
     getBounds = getBoundsMBArray

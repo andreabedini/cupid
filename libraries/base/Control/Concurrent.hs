@@ -14,53 +14,53 @@
 -----------------------------------------------------------------------------
 
 module Control.Concurrent (
-	-- * Concurrent Haskell
+        -- * Concurrent Haskell
 
-	-- $conc_intro
+        -- $conc_intro
 
-	-- * Basic concurrency operations
+        -- * Basic concurrency operations
 
         ThreadId,
 
-	forkIO,
+        forkIO,
 
-	-- * Scheduling
+        -- * Scheduling
 
-	-- $conc_scheduling	
-	yield,         		-- :: IO ()
+        -- $conc_scheduling     
+        yield,                  -- :: IO ()
 
-	-- ** Blocking
+        -- ** Blocking
 
-	-- $blocking
+        -- $blocking
 
-	-- * Communication abstractions
+        -- * Communication abstractions
 
-	module Control.Concurrent.MVar,
-	module Control.Concurrent.Chan,
-	module Control.Concurrent.QSem,
-	module Control.Concurrent.QSemN,
-	module Control.Concurrent.SampleVar,
+        module Control.Concurrent.MVar,
+        module Control.Concurrent.Chan,
+        module Control.Concurrent.QSem,
+        module Control.Concurrent.QSemN,
+        module Control.Concurrent.SampleVar,
 
-	-- * Merging of streams
+        -- * Merging of streams
 
-	-- $merge
+        -- $merge
 
-	-- * GHC's implementation of concurrency
+        -- * GHC's implementation of concurrency
 
-	-- |This section describes features specific to GHC's
-	-- implementation of Concurrent Haskell.
+        -- |This section describes features specific to GHC's
+        -- implementation of Concurrent Haskell.
 
-	-- ** Haskell threads and Operating System threads
+        -- ** Haskell threads and Operating System threads
 
-	-- $osthreads
+        -- $osthreads
 
-	-- ** Terminating the program
+        -- ** Terminating the program
 
-	-- $termination
+        -- $termination
 
-	-- ** Pre-emption
+        -- ** Pre-emption
 
-	-- $preemption
+        -- $preemption
     ) where
 
 import Prelude
@@ -208,20 +208,20 @@ functions blocks only the thread making the call.
 >      case cs of
 >        []   -> return ()
 >        m:ms -> do
->    	    putMVar children ms
->    	    takeMVar m
->    	    waitForChildren
+>           putMVar children ms
+>           takeMVar m
+>           waitForChildren
 >    
 >    forkChild :: IO () -> IO ()
 >    forkChild io = do
->    	 mvar <- newEmptyMVar
->    	 childs <- takeMVar children
->    	 putMVar children (mvar:childs)
->    	 forkIO (io `finally` putMVar mvar ())
+>        mvar <- newEmptyMVar
+>        childs <- takeMVar children
+>        putMVar children (mvar:childs)
+>        forkIO (io `finally` putMVar mvar ())
 >
 >     main =
->     	later waitForChildren $
->     	...
+>       later waitForChildren $
+>       ...
 
       The main thread principle also applies to calls to Haskell from
       outside, using @foreign export@.  When the @foreign export@ed

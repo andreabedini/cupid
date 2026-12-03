@@ -23,12 +23,12 @@
 -- size-balanced map implementation (see "Data.Map" and "Data.FiniteMap").
 --
 --    * Chris Okasaki and Andy Gill,  \"/Fast Mergeable Integer Maps/\",
---	Workshop on ML, September 1998, pages 77-86,
---	<http://www.cse.ogi.edu/~andy/pub/finite.htm>
+--      Workshop on ML, September 1998, pages 77-86,
+--      <http://www.cse.ogi.edu/~andy/pub/finite.htm>
 --
 --    * D.R. Morrison, \"/PATRICIA -- Practical Algorithm To Retrieve
---	Information Coded In Alphanumeric/\", Journal of the ACM, 15(4),
---	October 1968, pages 514-534.
+--      Information Coded In Alphanumeric/\", Journal of the ACM, 15(4),
+--      October 1968, pages 514-534.
 --
 -- Many operations have a worst-case complexity of /O(min(n,W))/.
 -- This means that the operation can become linear in the number of
@@ -48,7 +48,7 @@ module Data.IntMap  (
             , size
             , member
             , notMember
-	    , lookup
+            , lookup
             , findWithDefault
 
             -- * Construction
@@ -101,7 +101,7 @@ module Data.IntMap  (
             -- * Conversion
             , elems
             , keys
-	    , keysSet
+            , keysSet
             , assocs
 
             -- ** Lists

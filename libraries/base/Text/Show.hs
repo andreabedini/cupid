@@ -15,17 +15,17 @@
 -----------------------------------------------------------------------------
 
 module Text.Show (
-   ShowS,	 	-- String -> String
+   ShowS,               -- String -> String
    Show(
-      showsPrec,	-- :: Int -> a -> ShowS
-      show,		-- :: a   -> String
-      showList		-- :: [a] -> ShowS 
+      showsPrec,        -- :: Int -> a -> ShowS
+      show,             -- :: a   -> String
+      showList          -- :: [a] -> ShowS 
     ),
-   shows,		-- :: (Show a) => a -> ShowS
-   showChar,		-- :: Char -> ShowS
-   showString,		-- :: String -> ShowS
-   showParen,		-- :: Bool -> ShowS -> ShowS
-   showListWith,	-- :: (a -> ShowS) -> [a] -> ShowS 
+   shows,               -- :: (Show a) => a -> ShowS
+   showChar,            -- :: Char -> ShowS
+   showString,          -- :: String -> ShowS
+   showParen,           -- :: Bool -> ShowS -> ShowS
+   showListWith,        -- :: (a -> ShowS) -> [a] -> ShowS 
  ) where
 
 -- | Show a list (using square brackets and commas), given a function

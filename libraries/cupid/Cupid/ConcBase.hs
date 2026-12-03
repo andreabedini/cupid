@@ -24,16 +24,16 @@
 -- other thread can fill the channel.
 -----------------------------------------------------------------------------
 module Cupid.ConcBase(
-	forkIO,
-	MVar,
-	newEmptyMVar, newMVar, takeMVar, tryTakeMVar, putMVar, tryPutMVar,
-	isEmptyMVar,
+        forkIO,
+        MVar,
+        newEmptyMVar, newMVar, takeMVar, tryTakeMVar, putMVar, tryPutMVar,
+        isEmptyMVar,
         yield
-	) where
+        ) where
 
 import Cupid.Prelude(
-	IO(..), IOResult(..), threadToIOResult,
-	Exception(..), catchException, blockIO)
+        IO(..), IOResult(..), threadToIOResult,
+        Exception(..), catchException, blockIO)
 import Cupid.IORef
 
 ----------------------------------------------------------------
@@ -79,12 +79,12 @@ forkExnHandler e = do
 newtype MVar a = MkMVar (IORef (MVarState a)) deriving Eq
 data MVarState a
   = Full a [(a,()->IOResult)]
-	-- a value and a list of value-thread pairs blocked waiting
-	-- to write to the MVar.
-	-- The ()-> part of the thread is because blocked threads have
-	-- to be functions.
+        -- a value and a list of value-thread pairs blocked waiting
+        -- to write to the MVar.
+        -- The ()-> part of the thread is because blocked threads have
+        -- to be functions.
   | Empty [a -> IOResult]
-	-- no value, just a list of threads waiting to receive a value
+        -- no value, just a list of threads waiting to receive a value
 
 newEmptyMVar = fmap MkMVar (newIORef (Empty []))
 
@@ -98,7 +98,7 @@ takeMVar (MkMVar v) = do
       return a
     Full a ((a',t):ts) -> do
       writeIORef v (Full a' ts)
-      continueIO (t ())		-- reschedule t
+      continueIO (t ())         -- reschedule t
       return a
     Empty cs ->
       blockIO (\cc -> writeIORef v (Empty (cs ++ [cc])))
@@ -112,7 +112,7 @@ tryTakeMVar (MkMVar v) = do
       return (Just a)
     Full a ((a',t):ts) -> do
       writeIORef v (Full a' ts)
-      continueIO (t ())		-- reschedule t
+      continueIO (t ())         -- reschedule t
       return (Just a)
     Empty cs ->
       return Nothing
@@ -126,7 +126,7 @@ putMVar (MkMVar v) a = do
       writeIORef v (Full a [])
     Empty (c:cs) -> do
       writeIORef v (Empty cs)
-      continueIO (c a)		-- reschedule the blocked thread
+      continueIO (c a)          -- reschedule the blocked thread
 
 tryPutMVar (MkMVar v) a = do
   state <- readIORef v
@@ -138,7 +138,7 @@ tryPutMVar (MkMVar v) a = do
       return True
     Empty (c:cs) -> do
       writeIORef v (Empty cs)
-      continueIO (c a)		-- reschedule the blocked thread
+      continueIO (c a)          -- reschedule the blocked thread
       return True
 
 {- 

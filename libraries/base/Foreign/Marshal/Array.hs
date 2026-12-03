@@ -63,8 +63,8 @@ module Foreign.Marshal.Array (
 ) where
 
 import Control.Monad
-import Foreign.Ptr	(Ptr, plusPtr)
-import Foreign.Storable	(Storable(sizeOf,peekElemOff,pokeElemOff))
+import Foreign.Ptr      (Ptr, plusPtr)
+import Foreign.Storable (Storable(sizeOf,peekElemOff,pokeElemOff))
 import Foreign.Marshal.Alloc (mallocBytes, allocaBytes, reallocBytes)
 import Foreign.Marshal.Utils (copyBytes, moveBytes)
 

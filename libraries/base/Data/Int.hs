@@ -15,14 +15,14 @@
 
 module Data.Int
   ( 
-	-- * Signed integer types
-	Int,
-	Int8, Int16, Int32, Int64,
+        -- * Signed integer types
+        Int,
+        Int8, Int16, Int32, Int64,
 
-	-- * Notes
+        -- * Notes
 
-	-- $notes
-	) where
+        -- $notes
+        ) where
 
 import Cupid.Int ( Int8, Int16, Int32, Int64 )
 

@@ -15,10 +15,10 @@
 
 module System.Info
    (
-       os,		    -- :: String
-       arch,		    -- :: String
-       compilerName,	    -- :: String
-       compilerVersion	    -- :: Version
+       os,                  -- :: String
+       arch,                -- :: String
+       compilerName,        -- :: String
+       compilerVersion      -- :: Version
    ) where
 
 import Cupid.SysConfig

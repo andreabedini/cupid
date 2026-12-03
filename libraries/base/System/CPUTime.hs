@@ -16,9 +16,9 @@
 -----------------------------------------------------------------------------
 
 module System.CPUTime 
-	(
+        (
          getCPUTime,       -- :: IO Integer
-	 cpuTimePrecision  -- :: Integer
+         cpuTimePrecision  -- :: Integer
         ) where
 
 import Prelude

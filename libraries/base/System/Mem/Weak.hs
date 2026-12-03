@@ -48,23 +48,23 @@
 -----------------------------------------------------------------------------
 
 module System.Mem.Weak (
-	-- * The @Weak@ type
-	Weak,	    		-- abstract
+        -- * The @Weak@ type
+        Weak,                   -- abstract
 
-	-- * The general interface
-	mkWeak,      		-- :: k -> v -> Maybe (IO ()) -> IO (Weak v)
-	deRefWeak, 		-- :: Weak v -> IO (Maybe v)
-	finalize,		-- :: Weak v -> IO ()
+        -- * The general interface
+        mkWeak,                 -- :: k -> v -> Maybe (IO ()) -> IO (Weak v)
+        deRefWeak,              -- :: Weak v -> IO (Maybe v)
+        finalize,               -- :: Weak v -> IO ()
 
-	-- * Specialised versions
-	mkWeakPtr, 		-- :: k -> Maybe (IO ()) -> IO (Weak k)
-	addFinalizer, 		-- :: key -> IO () -> IO ()
-	mkWeakPair, 		-- :: k -> v -> Maybe (IO ()) -> IO (Weak (k,v))
-	-- replaceFinaliser	-- :: Weak v -> IO () -> IO ()
+        -- * Specialised versions
+        mkWeakPtr,              -- :: k -> Maybe (IO ()) -> IO (Weak k)
+        addFinalizer,           -- :: key -> IO () -> IO ()
+        mkWeakPair,             -- :: k -> v -> Maybe (IO ()) -> IO (Weak (k,v))
+        -- replaceFinaliser     -- :: Weak v -> IO () -> IO ()
 
-	-- * A precise semantics
+        -- * A precise semantics
 
-	-- $precise
+        -- $precise
    ) where
 
 import Prelude
@@ -100,7 +100,7 @@ mkWeakPtr key finalizer = mkWeak key key finalizer
 -}
 addFinalizer :: key -> IO () -> IO ()
 addFinalizer key finalizer = do
-   mkWeakPtr key (Just finalizer)	-- throw it away
+   mkWeakPtr key (Just finalizer)       -- throw it away
    return ()
 
 -- | A specialised version of 'mkWeak' where the value is actually a pair

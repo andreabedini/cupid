@@ -10,9 +10,9 @@
 -- superclass of 'Control.Arrow.Arrow'.
 
 module Control.Category (
-	Category(..),
-	(<<<), (>>>)
-	) where
+        Category(..),
+        (<<<), (>>>)
+        ) where
 
 import qualified Prelude
 
@@ -27,15 +27,15 @@ infixr 1 >>>, <<<
 --
 -- [/associativity/]  @f '.' (g '.' h)  =  (f '.' g) '.' h@
 class Category cat where
-	-- | The identity morphism.
-	id :: cat a a
+        -- | The identity morphism.
+        id :: cat a a
 
-	-- | Morphism composition.
-	(.) :: cat b c -> cat a b -> cat a c
+        -- | Morphism composition.
+        (.) :: cat b c -> cat a b -> cat a c
 
 instance Category (->) where
-	id = Prelude.id
-	(.) = (Prelude..)
+        id = Prelude.id
+        (.) = (Prelude..)
 
 -- | Right-to-left composition.
 (<<<) :: Category cat => cat b c -> cat a b -> cat a c

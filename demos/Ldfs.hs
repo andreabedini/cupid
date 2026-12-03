@@ -8,18 +8,18 @@
 ------------------------------------------------------------------------------
 
 module Ldfs
-	( figure4, {- figure5, -} figure7
-	) where
+        ( figure4, {- figure5, -} figure7
+        ) where
 
 import Data.Char
 import Data.Graph
 import Data.Tree
 
 graph = buildG (ord 'a',ord 'j') (reverse [(ord v, ord w) | (v,w) <- vs])
-	where vs = [ ('a', 'b'),  ('a', 'f'),  ('b', 'c'),
-		     ('b', 'e'),  ('c', 'a'),  ('c', 'd'),
-		     ('e', 'd'),  ('g', 'h'),  ('g', 'j'),
-		     ('h', 'f'),  ('h', 'i'),  ('h', 'j') ]
+        where vs = [ ('a', 'b'),  ('a', 'f'),  ('b', 'c'),
+                     ('b', 'e'),  ('c', 'a'),  ('c', 'd'),
+                     ('e', 'd'),  ('g', 'h'),  ('g', 'j'),
+                     ('h', 'f'),  ('h', 'i'),  ('h', 'j') ]
 
 figure4 = buildG (ord 'a',ord 'i') ([(ord v, ord w) | (v,w) <- vs] ++ reverse [ (ord v, ord w) | (w, v) <- vs ])
           where vs = [ ('b', 'a'), ('e', 'a'), ('c', 'b'),

@@ -14,37 +14,37 @@ module Data.Proxy (Proxy(..), asProxyTypeOf) where
 
 -- | A proxy for the type @t@, carrying no value of it.
 data Proxy t = Proxy
-	deriving (Eq, Ord, Show, Read, Bounded)
+        deriving (Eq, Ord, Show, Read, Bounded)
 
 instance Enum (Proxy t) where
-	fromEnum _ = 0
-	toEnum 0 = Proxy
-	toEnum _ = error "Proxy.toEnum: 0 expected"
+        fromEnum _ = 0
+        toEnum 0 = Proxy
+        toEnum _ = error "Proxy.toEnum: 0 expected"
 
 instance Semigroup (Proxy t) where
-	_ <> _ = Proxy
+        _ <> _ = Proxy
 
 instance Monoid (Proxy t) where
-	mempty = Proxy
+        mempty = Proxy
 
 instance Functor Proxy where
-	fmap _ _ = Proxy
+        fmap _ _ = Proxy
 
 instance Applicative Proxy where
-	pure _ = Proxy
-	_ <*> _ = Proxy
+        pure _ = Proxy
+        _ <*> _ = Proxy
 
 instance Monad Proxy where
-	_ >>= _ = Proxy
+        _ >>= _ = Proxy
 
 instance Foldable Proxy where
-	foldMap _ _ = mempty
-	foldr _ z _ = z
-	length _ = 0
-	null _ = True
+        foldMap _ _ = mempty
+        foldr _ z _ = z
+        length _ = 0
+        null _ = True
 
 instance Traversable Proxy where
-	traverse _ _ = pure Proxy
+        traverse _ _ = pure Proxy
 
 -- | 'const' with its second argument's type fixed by the proxy.
 asProxyTypeOf :: a -> proxy a -> a
