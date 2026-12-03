@@ -1,4 +1,4 @@
-Main> Unknown command :t; did you mean :type?
+Main> Unknown command :t; did you mean :type or :trace?
 Main> Unknown command :s; did you mean :set or :show?
 Main> Unknown command :a; did you mean :add?
 Main> 'x' :: Char
