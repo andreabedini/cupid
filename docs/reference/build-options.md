@@ -52,9 +52,14 @@ read `libdir` for `lib` in the paths under `lib/cupid`:
 | `/usr/local/lib/cupid/README.md`, `License`, `Credits` | |
 | `/usr/local/share/man/man1/cupid.1` | Manual page |
 
-`ninja -C build install` honours `DESTDIR`.  The library directory can
-be moved with `-Dcupiddir=DIR`; the compiled-in default search path and
-`CUPIDDIR` default follow it.
+`ninja -C build install` honours `DESTDIR`.  The library directory,
+`/usr/local/lib/cupid` above, can be moved with `-Dcupiddir=DIR`; the
+default for [`CUPIDDIR`](environment-variables.md#cupiddir) follows it.
+It is the `{Cupid}` of the default search path, whose
+`{Cupid}/packages/*` entry is the only system-wide one: a library copied
+into `packages/`, next to `base` and `cupid`, is found by everyone who
+uses the installation.  See
+[Add a library to the search path](../how-to/add-a-library.md).
 
 ## Build tree layout
 

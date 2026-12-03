@@ -30,6 +30,7 @@ first line as a blank line, so a script is an ordinary `.hs` file; see
 | `HUGSDIR` | `CUPIDDIR` |
 | `{Hugs}` in the search path | `{Cupid}` |
 | `lib/hugs/packages` | `lib/cupid/packages` |
+| `/usr/local/lib/hugs/packages/*` on the default search path | Not on it.  Add a library under `{Cupid}/packages` or `{Home}/lib/cupid/packages` |
 | `LC_CTYPE` chooses the encoding of `Char` | UTF-8 everywhere, unless Cupid was built with `-Dchar-encoding=locale`; see [Character encoding](../inside/character-encoding.md) |
 | Options in the Windows registry, the WinHugs settings or the Mac "Hugs Preferences" file | Read only from `CUPIDFLAGS` and the command line |
 | `EMACS`, `IGNORE_USER_REGISTRY` | Not read |

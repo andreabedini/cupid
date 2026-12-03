@@ -62,7 +62,7 @@ if is_windows
   cupidpath = '.;{Cupid}\\\\packages\\\\*'
   cupidsuffixes = '.hs;.lhs'
 else
-  cupidpath = '.:{Home}/lib/cupid/packages/*:/usr/local/lib/cupid/packages/*:{Cupid}/packages/*'
+  cupidpath = '.:{Home}/lib/cupid/packages/*:{Cupid}/packages/*'
   cupidsuffixes = '.hs:.lhs'
 endif
 

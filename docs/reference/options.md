@@ -118,7 +118,7 @@ The search path for modules: a colon-separated list of directories
 The default on Unix is
 
 ```
-.:{Home}/lib/cupid/packages/*:/usr/local/lib/cupid/packages/*:{Cupid}/packages/*
+.:{Home}/lib/cupid/packages/*:{Cupid}/packages/*
 ```
 
 A path from which the `Prelude` cannot be found is rejected with a
