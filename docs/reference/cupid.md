@@ -79,11 +79,8 @@ after it are the program's arguments.
 `-i` and `--ffi` count only among the options before *file*, and are
 read from the command line only: in `CUPIDFLAGS` or after `:set` the
 word `-i` is an unknown toggle and gives a warning.  Giving both is an
-error:
-
-```
-cupid: -i and --ffi cannot be used together
-```
+error, as is `--ffi` with no file; see
+[Mistakes on the command line](#mistakes-on-the-command-line).
 
 ## Arguments
 
@@ -96,24 +93,35 @@ cupid: -i and --ffi cannot be used together
 With `-i` every argument that does not begin with `+` or `-` is a file
 or module to load.
 
-An argument for the interpreter that begins with `+` or `-` but names
-no option, such as `--bogus` or `-Z`, is an error: `cupid` prints
-
-```
-cupid: unknown option --bogus; cupid --help lists the options
-```
-
-on standard error and exits with status 1 before it loads anything.
-
 When a program runs, `getProgName` returns *file*.
+
+## Mistakes on the command line
+
+These stop `cupid` before it loads anything:
+
+- an argument for the interpreter that begins with `+` or `-` but names
+  no option, such as `--bogus` or `-Z`
+- `-i` together with `--ffi`
+- `--ffi` with no file
+
+`cupid` says what is wrong on standard error and exits with status 2:
+
+```
+cupid: unknown option --bogus
+Run cupid --help for the usage and options.
+```
 
 ## Exit status
 
 | Status | Condition |
 |---|---|
 | 0 | `main` completed, or the prompt was left, or the stubs were compiled, or `--help` or `--version` printed |
-| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed, or an option on the command line is unknown |
+| 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed |
+| 2 | A [mistake on the command line](#mistakes-on-the-command-line) |
 | *n* | `main` called `exitWith (ExitFailure n)` |
+
+A program can exit with 1 or 2 itself, so these statuses tell `cupid`'s
+own failures apart only from each other, not from the program's.
 
 ## Environment
 
