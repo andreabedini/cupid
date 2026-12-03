@@ -10,5 +10,3 @@ option('char-encoding', type: 'combo', choices: ['utf8', 'locale', 'none'], valu
 # Feature toggles; each defines one or more macros in config.h
 option('profiling', type: 'boolean', value: false,
        description: 'Heap profiler')
-option('checks', type: 'boolean', value: false,
-       description: 'Developer build: keep assertions, check cell tags at the type checker entry points, add the +D bytecode listing (slower)')
