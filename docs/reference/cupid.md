@@ -10,6 +10,8 @@ cupid [option ...]
 cupid [option ...] file [argument ...]
 cupid [option ...] -i file-or-module ...
 cupid [option ...] --ffi file [compiler-argument ...]
+cupid --help
+cupid --version
 ```
 
 ## Description
@@ -66,6 +68,14 @@ so an import of a named function needs a header that declares it, unless
 it is in `<stdlib.h>`, which the generated C always includes.  `wrapper`
 and `dynamic` imports name no function.
 
+**With `--help`**, or `-h` on its own, `cupid` prints a summary of
+its usage and options on standard output and exits with status 0,
+whatever else is on the command line.  `-h` followed by a number is the
+heap size, as in [Options](options.md#-hnum).  **With `--version`**,
+`cupid` prints `cupid` followed by its version number and exits with
+status 0.  When a file is run, both count only before it, as the words
+after it are the program's arguments.
+
 `-i` and `--ffi` count only among the options before *file*, and are
 read from the command line only: in `CUPIDFLAGS` or after `:set` the
 word `-i` is an unknown toggle and gives a warning.  Giving both is an
@@ -92,7 +102,7 @@ When a program runs, `getProgName` returns *file*.
 
 | Status | Condition |
 |---|---|
-| 0 | `main` completed, or the prompt was left, or the stubs were compiled |
+| 0 | `main` completed, or the prompt was left, or the stubs were compiled, or `--help` or `--version` printed |
 | 1 | The file could not be loaded, or `main` raised an error, or the file has no `Main` module, or the C compiler failed |
 | *n* | `main` called `exitWith (ExitFailure n)` |
 

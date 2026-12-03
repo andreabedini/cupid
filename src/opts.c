@@ -124,8 +124,8 @@ static void togglesIn(bool state) {
         Putchar(' ');
 }
 
-/* Print information about command line settings */
-void optionInfo(void) {
+/* Print the options and what they do: for :set and for cupid --help */
+void optionList(void) {
     static char *fmts = "%-5s%s\n";
     static char *fmtc = "%-5c%s\n";
     int i;
@@ -144,11 +144,16 @@ void optionInfo(void) {
     Printf(fmts, "Estr", "Use editor setting given by str");
     Printf(fmts, "cnum", "Set constraint cutoff limit");
     Printf(fmts, "Fstr", "Set preprocessor filter to str");
+    Printf(fmts, "Xstr", "Read str as more options (for #! lines)");
 #if PROFILING
     Printf(fmts, "dnum",
            "Gather profiling statistics every <num> reductions\n");
 #endif
+}
 
+/* Print information about command line settings */
+void optionInfo(void) {
+    optionList();
     Printf("\nCurrent settings: ");
     togglesIn(true);
     togglesIn(false);
