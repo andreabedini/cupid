@@ -103,7 +103,11 @@ mkdll_cmd = cc_cmd + ' ' + dll_flags
 # tools; platform facts live in src/sysdeps.h and the generated src/platform.h
 # ---------------------------------------------------------------------------
 
-if not get_option('checks')
+# A debug build checks what the others take on trust: it keeps assertions,
+# checks the shapes of cells at the type checker's entry points (CHECK_TAGS,
+# src/tagcheck.h) and has a printer to call from a debugger (DEBUG_PRINTER)
+debug_build = get_option('buildtype') == 'debug'
+if not debug_build
   add_project_arguments('-DNDEBUG=1', language: 'c')
 endif
 
@@ -131,7 +135,6 @@ endif
 
 option_macros = {
   'profiling': ['PROFILING'],
-  'checks': ['DEBUG_CODE', 'DEBUG_PRINTER', 'CHECK_TAGS'],
 }
 foreach opt, macros : option_macros
   if get_option(opt)
@@ -140,6 +143,10 @@ foreach opt, macros : option_macros
     endforeach
   endif
 endforeach
+if debug_build
+  conf.set('CHECK_TAGS', 1)
+  conf.set('DEBUG_PRINTER', 1)
+endif
 
 # ---------------------------------------------------------------------------
 # Subdirectories

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build and test Cupid in every configuration the feature options make.
+"""Build and test Cupid in every configuration the feature options and the
+debug build type make.
 
 usage: tools/check-configurations [--build-root DIR] [--jobs N] [--list] [NAME...]
 
@@ -8,9 +9,11 @@ with, which leaves the feature options of meson.options untested unless
 somebody thinks to try them.
 
 This runs the lot: the default configuration, each feature option on its
-own, and all of them at once.  The options come from the option_macros
-table in meson.build, so a new one joins the sweep as soon as it is added
-there.
+own, a debug build, and all of them at once.  The options come from the
+option_macros table in meson.build, so a new one joins the sweep as soon as
+it is added there.  A debug build (-Dbuildtype=debug) is in the sweep
+because it compiles code the others leave out: assertions and the cell tag
+checks of src/tagcheck.h.
 
 Build directories are kept and reused, so a second run only rebuilds what
 changed.  NAME... restricts the run to the configurations named; --list
@@ -44,10 +47,11 @@ def feature_options():
 
 
 def configurations():
-    options = feature_options()
+    axes = [(o, "-D%s=true" % o) for o in feature_options()]
+    axes.append(("debug", "-Dbuildtype=debug"))
     configs = [("default", [])]
-    configs += [(o, ["-D%s=true" % o]) for o in options]
-    configs.append(("all", ["-D%s=true" % o for o in options]))
+    configs += [(name, [arg]) for name, arg in axes]
+    configs.append(("all", [arg for _, arg in axes]))
     return configs
 
 
