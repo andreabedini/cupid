@@ -46,6 +46,7 @@ static void showtype(void);
 static char *objToStr(Module, Cell);
 static void info(void);
 static void showCode(void);
+static void trace(void);
 static void printSyntax(Name);
 static void showInst(Inst);
 static void describe(Text);
@@ -336,6 +337,7 @@ static struct cmd cmds[] = {
     {":add", ADD},
     {":also", ADD}, /* Hugs's name for :add */
     {":type", TYPEOF},
+    {":trace", TRACE},
     {":!", SYSTEM},
     {":load", LOAD},
     {":reload", RELOAD},
@@ -375,6 +377,9 @@ static void menu(void) {
         "<definitions>       define names for the expressions that follow\n");
     Printf(":{ ... :}           input over several lines\n");
     Printf(":type <expr>        print type of expression\n");
+    Printf(
+        ":trace <expr>       evaluate expression, printing each name entered\n");
+    Printf("                    and each instruction run\n");
     Printf(":help               display this list of commands\n");
     Printf(":set <options>      set command line options\n");
     Printf(":set                help on command line options\n");
@@ -818,6 +823,7 @@ static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
         ic_complete_word(cenv, prefix, completeShowItem, NULL);
         break;
     case TYPEOF:
+    case TRACE:
     case INFO:
     case CODE:
     case FIND:
@@ -848,6 +854,7 @@ static void highlightInput(ic_highlight_env_t *henv, const char *input,
     highlightCommand(henv, start, end - start);
     switch (commandNamed(input + start, (size_t)(end - start))) {
     case TYPEOF:
+    case TRACE:
     case INFO:
     case CODE:
     case FIND:
@@ -871,6 +878,15 @@ Module findEvalModule(void) {
 
 static void clearEvalModule(void) {
     evalModule = findText("");
+}
+
+/* Evaluate the input expression as the prompt does, printing each name
+ * eval() enters and leaves and each instruction run() executes.  An error
+ * or an interrupt resets the machine, which ends the trace too. */
+static void trace(void) {
+    traceEval = true;
+    evaluator(findEvalModule());
+    traceEval = false;
 }
 
 /* --------------------------------------------------------------------------
@@ -1481,6 +1497,9 @@ bool doCommand(void) {
         break;
     case TYPEOF:
         showtype();
+        break;
+    case TRACE:
+        trace();
         break;
     case BROWSE:
         browse();

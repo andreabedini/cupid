@@ -45,6 +45,7 @@ extern const char *commandWord(void);
 #define MAIN 22
 #define SHOW 23
 #define CODE 24
+#define TRACE 25
 
 /*-------------------------------------------------------------------------*/
 

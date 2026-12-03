@@ -1,0 +1,4 @@
+:trace
+:trace nosuch
+1 + 2
+:type 1

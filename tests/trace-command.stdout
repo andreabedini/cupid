@@ -1,0 +1,5 @@
+Main> ERROR - Syntax error in expression (unexpected end of input)
+Main> ERROR - Undefined variable "nosuch"
+Main> 3
+Main> 1 :: Num a => a
+Main> [Leaving Cupid]
