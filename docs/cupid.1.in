@@ -112,7 +112,7 @@ Print type after each evaluation (default: off)
 Apply the Haskell defaulting rules before printing types (default: off)
 .TP
 .B +g
-Print number of cells recovered after each garbage collection (default: off)
+Print number of cells free after each garbage collection (default: off)
 .TP
 .B +Q
 Qualify names when printing (default: off)

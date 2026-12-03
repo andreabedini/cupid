@@ -328,9 +328,9 @@ def claim_collection(cupid):
     """A constant's value survives a collection; what only an expression used does not."""
     commands = [":gc", "length table", ":gc", "length (map negate table)", ":gc"]
     text = cupid.prompt(["-i", "Cells.hs"], commands)
-    found = [int(n) for n in re.findall(r"recovered (\d+) cells", text)]
+    found = [int(n) for n in re.findall(r"(\d+) cells free after garbage collection", text)]
     return (len(found) == 3 and 50000 < found[0] - found[1] < 65000
-            and abs(found[2] - found[1]) < 1000), "recovered: %r" % (found,)
+            and abs(found[2] - found[1]) < 1000), "free: %r" % (found,)
 
 
 CLAIMS = [claim_laziness, claim_first_use_is_charged, claim_overflow, claim_collection]

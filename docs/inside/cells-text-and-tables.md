@@ -256,21 +256,21 @@ table :: [Int]
 table = [1 .. 20000]
 ```
 
-and `:gc` forces a collection and reports how many cells it freed.  Your counts may differ with
+and `:gc` forces a collection and reports how many cells are free after it.  Your counts may differ with
 a different revision of the libraries, but they should keep these relations:
 
 ```
 $ cupid -i Cells.hs
 Cells> :gc
-Garbage collection recovered 982494 cells
+982494 cells free after garbage collection
 Cells> length table
 20000
 Cells> :gc
-Garbage collection recovered 924446 cells
+924446 cells free after garbage collection
 Cells> length (map negate table)
 20000
 Cells> :gc
-Garbage collection recovered 924463 cells
+924463 cells free after garbage collection
 ```
 
 After `length table`, 58,048 fewer cells are free, and they stay that way, because `table` is
