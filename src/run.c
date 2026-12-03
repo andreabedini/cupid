@@ -90,7 +90,7 @@ int runFile(int argc, char *argv[], bool ffi) {
      * to the program, or, with --ffi, to the C compiler.              */
     for (i = 1; i < argc && argv[i] && (argv[i][0] == '+' || argv[i][0] == '-');
          ++i)
-        if (!processOption(argv[i]))
+        if (!processCommandLineOption(argv[i]))
             usageError("unrecognised option ", argv[i]);
     argv += i;
     argc -= i;

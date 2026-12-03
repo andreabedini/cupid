@@ -53,6 +53,7 @@ static void listNames(void);
 static void expandPath(char *, char *, unsigned int);
 static void browse(void);
 static void initialize(int, char *[]);
+static void printBanner(void);
 static void clearEvalModule(void);
 #if USE_ISOCLINE
 static void completeInput(ic_completion_env_t *, const char *);
@@ -77,7 +78,8 @@ static void initialize(int argc, char *argv[]) {
 
     readOptions("-p\"%s> \" -r$$", false);
     readOptionSettings();
-    processOptionVector(argc, argv);
+    processOptionVector(argc, argv); /* ends cupid on an unknown option */
+    printBanner();
 
     /* Figure out what Prelude module we're using + hoist it in. */
     if (!loadPrelude())
@@ -103,8 +105,6 @@ static void initialize(int argc, char *argv[]) {
 /* --------------------------------------------------------------------------
  * Printing the banner
  * ------------------------------------------------------------------------*/
-static void printBanner(void);
-
 static void printBanner(void) {
     Printf("Cupid %s, a Haskell interpreter based on Hugs 98\n", versionString);
 
@@ -246,9 +246,7 @@ int main(int argc, char *argv[]) {
     if (mode != PROMPT_MODE)
         exit(runFile(argc, argv, mode == FFI_MODE));
 
-    printBanner();
-
-    interpreter(argc, argv);
+    interpreter(argc, argv); /* prints the banner once the options are read */
     Printf("[Leaving Cupid]\n");
     exitSubsystems();
     shutdownCupid();
