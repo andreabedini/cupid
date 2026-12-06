@@ -59,6 +59,7 @@ char *getLastEdit(int *pLastLine) {
 
 static bool toggleSet(Char, bool);
 static void togglesIn(bool);
+static void readOptionsIn(char *, bool);
 
 struct options toggle[] =
     {/* List of command line toggles    */
@@ -183,11 +184,7 @@ void optionInfo(void) {
 
 /* Read options from string */
 void readOptions(char *options, bool freeUp) {
-    if (!readOptions2(options)) {
-        errHead(0);
-        errPrintf("Option string must begin with `+' or `-'");
-        errFail();
-    }
+    readOptionsIn(options, false);
     if (options && freeUp) {
         free(options);
     }
@@ -213,17 +210,22 @@ void readOptions(char *options, bool freeUp) {
 
 #define MAX_OPTION_WORD 4000 /* longest word an option string may hold */
 
-struct optScan { /* the state of a scan over an option string */
-    char *rest;  /* the part of the string not read yet       */
-    Char c;      /* the character at the scan position, or 0  */
-                 /* at the end of the string                  */
-    char *out;   /* where the next character of the word goes */
-    char *word;  /* the buffer the word is built in           */
+struct optScan {         /* the state of a scan over an option string */
+    char *at;            /* where the character at the scan position  */
+                         /* starts                                    */
+    char *rest;          /* the part of the string not read yet       */
+    Char c;              /* the character at the scan position, or 0  */
+                         /* at the end of the string                  */
+    char *out;           /* where the next character of the word goes */
+    char *word;          /* the buffer the word is built in           */
+    char *start;         /* where the word being read starts          */
+    const char *problem; /* why the string cannot be read, or 0       */
 };
 
 /* Advance one character */
 static void optSkip(struct optScan *sc) {
     char *at = sc->rest;
+    sc->at = at;
     if (*at == '\0') { /* ExtractChar would step past the NUL */
         sc->c = '\0';
         return;
@@ -233,24 +235,25 @@ static void optSkip(struct optScan *sc) {
         sc->rest = at + 1;
 }
 
-/* Add a character to the word */
+/* Add a character to the word, unless it is full */
 static void optSave(struct optScan *sc, Char c) {
     if (sc->out > sc->word + MAX_OPTION_WORD - MAX_CHAR_ENCODING) {
-        errHead(0);
-        errPrintf("Maximum option length (%d) exceeded", MAX_OPTION_WORD);
-        errFail();
+        sc->problem = "a word is longer than the 4000 characters allowed";
+        return;
     }
     AddChar(c, sc->out);
 }
 
 /* The next word of the option string, or 0 when there are none left. The word
- * is in the scan's buffer until the next call */
+ * is in the scan's buffer until the next call.  If the word cannot be read,
+ * the scan's problem says why. */
 static char *optWord(struct optScan *sc) {
     while (sc->c != '\0' && isIn(sc->c, SPACE))
         optSkip(sc);
     if (sc->c == '\0')
         return 0;
 
+    sc->start = sc->at;
     sc->out = sc->word;
     while (sc->c != '\0' && !isIn(sc->c, SPACE)) {
         if (sc->c == '"') {
@@ -270,9 +273,8 @@ static char *optWord(struct optScan *sc) {
                 }
             }
             if (sc->c != '"') {
-                errHead(0);
-                errPrintf("a closing quote, '\"', was expected");
-                errFail();
+                sc->problem = "a closing quote, '\"', was expected";
+                break;
             }
             optSkip(sc);
         } else {
@@ -290,19 +292,17 @@ static char *optWord(struct optScan *sc) {
     return sc->word;
 }
 
-static bool readOptionsIn(char *, bool);
+static void unknownOption(const char *, char, bool);
+static void badOption(const char *, const char *, bool);
 static bool processOptionIn(char *, bool);
 
-/* Read options from string */
-bool readOptions2(char *options) {
-    return readOptionsIn(options, false);
-}
-
-/* Read options from string; strict as for processOptionIn() */
-static bool readOptionsIn(char *options, bool strict) {
+/* Read options from string.  A word that is not an option, or one the
+ * tokenizer cannot read, is a mistake like an unknown option: it ends
+ * cupid if strict is true, and otherwise gives a warning, after which
+ * the other words still apply. */
+static void readOptionsIn(char *options, bool strict) {
     struct optScan sc;
     char *s;
-    bool ok = true;
 
     if (options) {
         if (!charTabBuilt) /* optWord classifies with isIn() */
@@ -314,13 +314,16 @@ static bool readOptionsIn(char *options, bool strict) {
             errFail();
         }
         sc.rest = options;
+        sc.problem = 0;
         optSkip(&sc); /* prime the scan with the first character */
-        while (ok && (s = optWord(&sc)) != 0)
-            if (*s && !processOptionIn(s, strict))
-                ok = false;
+        while ((s = optWord(&sc)) != 0)
+            if (sc.problem) {
+                badOption(sc.start, sc.problem, strict);
+                break;
+            } else if (*s && !processOptionIn(s, strict))
+                unknownOption(s, 0, strict);
         free(sc.word);
     }
-    return ok;
 }
 
 /* --------------------------------------------------------------------------
@@ -513,7 +516,8 @@ static bool processOptionIn(char *s, bool strict) {
 
             /* re-parse options (useful with #!) */
         case 'X':
-            return readOptionsIn(s + 1, strict);
+            readOptionsIn(s + 1, strict);
+            return true;
 
         case 'h': {
             int n;
@@ -647,11 +651,9 @@ void processOptionVector(int argc, char *argv[]) {
     int i;
 
     for (i = 1; i < argc; ++i) { /* process command line arguments  */
-        if (argv[i] && argv[i][0]) {
-            /* Willfully ignore the bool returned: non-options (i.e.,
-             * scripts) will be handled later on. */
-            processCommandLineOption(argv[i]);
-        }
+        /* optionsFirst() has put only options here */
+        if (argv[i] && argv[i][0] && !processCommandLineOption(argv[i]))
+            commandLineError("unknown option %s", argv[i]);
     }
 }
 
