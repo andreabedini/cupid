@@ -53,12 +53,15 @@ static Char charAt(const char *s, long i) {
     return s[i] == '\0' ? '\0' : ExtractChar(p);
 }
 
-/* The position of the character after the one at i */
+/* The position of the character after the one at i.  A byte that does
+ * not decode, such as a lone UTF-8 continuation byte pasted into the
+ * line, is passed over on its own, so that the scan always moves on. */
 static long next(const char *s, long i) {
     char *p = (char *)s + i;
-    if (s[i] != '\0')
-        (void)ExtractChar(p);
-    return (long)(p - s);
+    if (s[i] == '\0')
+        return i;
+    (void)ExtractChar(p);
+    return p == s + i ? i + 1 : (long)(p - s);
 }
 
 static bool isSymbolAt(const char *s, long i) {
