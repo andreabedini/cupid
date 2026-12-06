@@ -1820,7 +1820,7 @@ void parseExp(void) {
     inputExpr = NIL;
     inputBinds = NIL;
     parseInput(EXPR);
-    if (nonNull(inputBinds)) {
+    if (nonNull(inputBinds) || isNull(inputExpr)) { /* or let {} */
         errHead(row);
         errPrintf("Expected an expression, not a definition");
         errFail();
