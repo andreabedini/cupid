@@ -258,6 +258,8 @@ int evaluator(Module m) {
         definePrompt();
         return 0;
     }
+    if (isNull(inputExpr)) /* let {}: a group of no definitions */
+        return 0;
     withPromptDefns();
     type = checkInputExpr(numWrapped);
     if (isPolyType(type)) {
