@@ -41,8 +41,8 @@ An input can span several lines, in two ways:
   dropped.  Enter anywhere else submits the whole input.
 - A line that is `:{` starts a block, and a line that is `:}` ends it.
   The lines between are one input.  This also works when the prompt
-  reads from a pipe.  Ctrl-D on an empty line, or the end of the input,
-  abandons the block.
+  reads from a pipe.  Ctrl-C abandons the block, and so do Ctrl-D on an
+  empty line and the end of the input.
 
 ```
 Cupid> :{
