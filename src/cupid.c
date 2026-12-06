@@ -25,6 +25,7 @@
 #if USE_ISOCLINE
 # include <isocline.h>
 # include "highlight.h"
+# include "char.h"
 #endif
 #include <ctype.h>
 
@@ -587,8 +588,13 @@ static void completeShowItem(ic_completion_env_t *cenv, const char *prefix) {
     completeFrom(cenv, prefix, items);
 }
 
-static bool isNameChar(const char *s, long len) {
-    return len == 1 && (isalnum((unsigned char)*s) || *s == '_' || *s == '\'');
+/* Whether the character at s, of len bytes, can be part of a name.  It is
+ * decoded and classified as the lexer does, so that a name such as αβγ or
+ * naïve is completed whole. */
+static bool isNameChar(const char *s, [[maybe_unused]] long len) {
+    char *p = (char *)s;
+    Char c = ExtractChar(p);
+    return c != '\0' && isIdCont(c);
 }
 
 static bool isCommandChar(const char *s, long len) {
