@@ -1,0 +1,52 @@
+diff --git a/include/isocline.h b/include/isocline.h
+index 8b24403..0bf33be 100644
+--- a/include/isocline.h
++++ b/include/isocline.h
+@@ -63,6 +63,12 @@ Contents:
+ /// @see ic_set_prompt_marker(), ic_style_def()
+ char* ic_readline(const char* prompt_text);   
+ 
++/// Cupid: whether the user cancelled the last line that `ic_readline`
++/// read with editing, with ctrl+c or ctrl+g, rather than enter it.
++/// `ic_readline` returns an empty line for both.
++bool ic_readline_cancelled(void);
++
++
+ /// \}
+ 
+ 
+diff --git a/src/editline.c b/src/editline.c
+index 4444e21..f821fda 100644
+--- a/src/editline.c
++++ b/src/editline.c
+@@ -55,6 +55,14 @@ typedef struct editor_s {
+ static char* edit_line( ic_env_t* env, const char* prompt_text );  // defined at bottom
+ static void edit_refresh(ic_env_t* env, editor_t* eb);
+ 
++// Cupid: whether ctrl+c or ctrl+g cancelled the last line read, which
++// otherwise looks like an empty line entered
++static bool edit_cancelled = false;
++
++ic_public bool ic_readline_cancelled(void) {
++  return edit_cancelled;
++}
++
+ ic_private char* ic_editline(ic_env_t* env, const char* prompt_text) {
+   tty_start_raw(env->tty);
+   term_start_raw(env->term);
+@@ -845,6 +853,7 @@ static void edit_insert_char(ic_env_t* env, editor_t* eb, char c) {
+ 
+ static char* edit_line( ic_env_t* env, const char* prompt_text )
+ {
++  edit_cancelled = false;
+   // set up an edit buffer
+   editor_t eb;
+   memset(&eb, 0, sizeof(eb));
+@@ -948,6 +957,7 @@ static char* edit_line( ic_env_t* env, const char* prompt_text )
+     }
+     else if (c == KEY_BELL /* ^G */ || c == KEY_CTRL_C) {
+       edit_delete_all(env,&eb);
++      edit_cancelled = true;
+       break; // ctrl+G or ctrl+c cancels (and returns empty input)
+     }
+ 
