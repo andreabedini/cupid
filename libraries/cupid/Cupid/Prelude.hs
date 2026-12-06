@@ -2490,13 +2490,19 @@ cupidIORun m =
   exceptionHandler (ExitException (ExitFailure n)) = primExitWith n
   -- The report goes to stderr, after what the program wrote to stdout, so
   -- that it does not end up in a file or pipe meant for the output.
-  exceptionHandler err = runAndShowError $ do
+  -- Showing err can raise another exception, which is reported in its
+  -- place; but if stderr cannot be written, nothing can be reported.
+  exceptionHandler err = report `catchException` reportFailed
+   where
+    report = do
 	hFlush stdout `catchException` \_ -> return ()
 	hPutChar stderr '\n'
 	hPutStr stderr "Program error: "
 	hPutStr stderr (show err)
 	hPutChar stderr '\n'
 	primExitWith 1
+    reportFailed (IOException _) = primExitWith 1
+    reportFailed e               = exceptionHandler e
 
 basicIORun :: IO a -> IOFinished a
 basicIORun (IO m) = loop [m cupidReturn]
