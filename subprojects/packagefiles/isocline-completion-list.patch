@@ -1,5 +1,5 @@
 diff --git a/src/completions.c b/src/completions.c
-index 11b0f8f..a02665c 100644
+index 11b0f8f..414c801 100644
 --- a/src/completions.c
 +++ b/src/completions.c
 @@ -193,7 +193,9 @@ static int completion_compare(const void* p1, const void* p2) {
@@ -14,10 +14,10 @@ index 11b0f8f..a02665c 100644
  
  ic_private void completions_sort(completions_t* cms) {
 diff --git a/src/editline_completion.c b/src/editline_completion.c
-index b8df67b..fa92aa7 100644
+index b8df67b..9fab9f4 100644
 --- a/src/editline_completion.c
 +++ b/src/editline_completion.c
-@@ -251,6 +251,56 @@ again:
+@@ -251,6 +251,57 @@ again:
    if (c != 0) tty_code_pushback(env->tty,c);
  }
  
@@ -44,6 +44,7 @@ index b8df67b..fa92aa7 100644
 +  bool show = true;
 +  if (rows > term_get_height(env->term) - 2) {
 +    bbcode_printf(env->bbcode, "Display all %zd possibilities? (y or n)", count);
++    term_flush(env->term);  // the question has no newline to flush it
 +    code_t c = tty_read(env->tty);
 +    term_writeln(env->term, "");
 +    show = (c == 'y' || c == 'Y' || c == ' ');
@@ -74,7 +75,7 @@ index b8df67b..fa92aa7 100644
  static void edit_generate_completions(ic_env_t* env, editor_t* eb, bool autotab) {
    debug_msg( "edit: complete: %zd: %s\n", eb->pos, sbuf_string(eb->input) );
    if (eb->pos < 0) return;
-@@ -268,11 +318,16 @@ static void edit_generate_completions(ic_env_t* env, editor_t* eb, bool autotab)
+@@ -268,11 +319,16 @@ static void edit_generate_completions(ic_env_t* env, editor_t* eb, bool autotab)
      }    
    }
    else {
