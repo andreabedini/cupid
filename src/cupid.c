@@ -608,6 +608,20 @@ static bool isCommandChar(const char *s, long len) {
            (*s == ':' || isalpha((unsigned char)*s) || *s == '?' || *s == '!');
 }
 
+# if DOS_FILENAMES
+#  define DIR_SEP '\\'
+# else
+#  define DIR_SEP '/'
+# endif
+
+/* Whether the character at s can stand unescaped in a file name as
+ * readFilename reads it: a space must be escaped, as "\ ", or the name
+ * quoted, and a quote starts a quoted name.  The shell's other special
+ * characters are ordinary there. */
+static bool isFileNameChar(const char *s, long len) {
+    return len != 1 || (*s != ' ' && *s != '\t' && *s != '"');
+}
+
 static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
     const char *line = prefix;
     const char *end;
@@ -636,12 +650,11 @@ static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
     case ADD:
     case EDIT:
     case CHGDIR:
-    case SYSTEM:
-# if DOS_FILENAMES
-        ic_complete_filename(cenv, prefix, '\\', NULL, NULL);
-# else
-        ic_complete_filename(cenv, prefix, '/', NULL, NULL);
-# endif
+        ic_complete_filename_ex(cenv, prefix, DIR_SEP, NULL, NULL,
+                                isFileNameChar, "\"");
+        break;
+    case SYSTEM: /* the shell reads the line */
+        ic_complete_filename(cenv, prefix, DIR_SEP, NULL, NULL);
         break;
     case SETMODULE:
     case BROWSE:
