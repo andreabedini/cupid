@@ -47,6 +47,19 @@ filter_commits = true
 # Keep breaking commits even when a commit parser below skips them.
 protect_breaking_commits = true
 tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+# Commits on main cannot be reworded, so the ones marked breaking that
+# break nothing docs/reference/compatibility.md promises lose the mark
+# here, before they are parsed.  The body goes too, since it can hold a
+# BREAKING CHANGE footer and the changelog shows only the subject.
+# - Status 2 for a mistake on the command line: v0.2.0 did not document
+#   the status of one.
+# - The "Error occurred" header: the wording of a message.
+# - Stubs for API versions 2 to 4: no stub v0.2.0 wrote was one.
+commit_preprocessors = [
+  { pattern = '(?s)^feat!: (report command-line mistakes with exit status 2)\b.*', replace = "feat: $1" },
+  { pattern = '(?s)^feat!: (show load errors without the "Error occurred" header)\b.*', replace = "feat: $1" },
+  { pattern = '(?s)^feat\(ffi\)!: (load only stubs built for this version)\b.*', replace = "feat(ffi): $1" },
+]
 # Assign commits to the groups of Keep a Changelog. The comments order the
 # groups in CHANGELOG.md. A breaking change of a type that is otherwise
 # skipped, such as refactor!, goes to "Changed".
