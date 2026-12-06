@@ -421,6 +421,14 @@ static char *consoleBlock(char *prompt) {
     for (;;) {
         bool interrupted;
         char *line = consoleLine(cont, &interrupted);
+        /* Without the line editor, Ctrl-C ends the line being read and
+         * leaves broken set: report it here, as consoleLine does for the
+         * editor, rather than read on to the end of the block */
+        if (broken) {
+            broken = false;
+            interrupted = true;
+            Printf("{Interrupted!}\n");
+        }
         if (!line || interrupted) {
             free(line);
             b.len = 0;
