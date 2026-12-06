@@ -1,0 +1,14 @@
+(a, b) = (1, 2)
+:type \a -> a
+:type \x -> case x of a -> a
+:type \x -> let a = x in a
+:type \xs -> [a | a <- xs]
+:type let f a = a in f
+(\a -> a) a
+case 5 of a -> a + b
+[x | x <- [a]]
+(p, q) = (1, 2)
+p = True
+:type p
+fld = 99
+(\(R { fld = v }) -> fld + v) (R 1)
