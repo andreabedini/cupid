@@ -8,7 +8,9 @@ patch_directory = isocline
 # as GHCi does, instead of isocline's numbered menu of nine.
 # isocline-locale.patch: leave the locale's categories other than
 # LC_CTYPE alone, so that a decimal point stays a point.
-diff_files = isocline-completion-list.patch, isocline-locale.patch
+# isocline-filename.patch: complete file names that are not escaped as
+# the shell escapes them, as :load reads them.
+diff_files = isocline-completion-list.patch, isocline-locale.patch, isocline-filename.patch
 
 [provide]
 dependency_names = isocline

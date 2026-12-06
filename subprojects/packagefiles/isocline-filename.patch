@@ -1,0 +1,44 @@
+diff --git a/include/isocline.h b/include/isocline.h
+index 2b3f904..8b24403 100644
+--- a/include/isocline.h
++++ b/include/isocline.h
+@@ -218,6 +218,12 @@ void ic_complete_filename( ic_completion_env_t* cenv, const char* prefix, char d
+ /// @see ic_char_is_separator() etc.
+ typedef bool (ic_is_char_class_fun_t)(const char* s, long len);
+ 
++/// Cupid: complete a file name as `ic_complete_filename` does, but escape
++/// with a backslash only the characters for which `is_filename_char` is
++/// false, and open a quoted name only with one of `quote_chars`.
++void ic_complete_filename_ex( ic_completion_env_t* cenv, const char* prefix, char dir_separator, const char* roots, const char* extensions,
++                              ic_is_char_class_fun_t* is_filename_char, const char* quote_chars );
++
+ 
+ /// Complete a _word_ (i.e. _token_). 
+ /// Calls the user provided function `fun` to complete on the
+diff --git a/src/completers.c b/src/completers.c
+index d66ed57..bf2b96e 100644
+--- a/src/completers.c
++++ b/src/completers.c
+@@ -671,6 +671,15 @@ static void filename_completer( ic_completion_env_t* cenv, const char* prefix )
+ }
+ 
+ ic_public void ic_complete_filename( ic_completion_env_t* cenv, const char* prefix, char dir_sep, const char* roots, const char* extensions ) {
++  ic_complete_filename_ex(cenv, prefix, dir_sep, roots, extensions, &ic_char_is_filename_letter, "'\"");
++}
++
++// Cupid: as ic_complete_filename, for a program whose file names are not
++// written as the shell writes them: is_filename_char says which characters
++// can stand without the escape character, and quote_chars which quotes
++// can open a name.
++ic_public void ic_complete_filename_ex( ic_completion_env_t* cenv, const char* prefix, char dir_sep, const char* roots, const char* extensions,
++                                        ic_is_char_class_fun_t* is_filename_char, const char* quote_chars ) {
+   if (roots == NULL) roots = ".";
+   if (extensions == NULL) extensions = "";
+   if (dir_sep == 0) dir_sep = ic_dirsep();
+@@ -679,5 +688,5 @@ ic_public void ic_complete_filename( ic_completion_env_t* cenv, const char* pref
+   fclosure.roots = roots; 
+   fclosure.extensions = extensions;
+   cenv->arg = &fclosure;
+-  ic_complete_qword_ex( cenv, prefix, &filename_completer, &ic_char_is_filename_letter, '\\', "'\"");  
++  ic_complete_qword_ex( cenv, prefix, &filename_completer, is_filename_char, '\\', quote_chars);
+ }
