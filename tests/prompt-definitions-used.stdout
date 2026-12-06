@@ -1,0 +1,11 @@
+Main> Main> \a -> a :: a -> a
+Main> \x -> case x of {...} :: a -> a
+Main> \x -> let {...} in a :: a -> a
+Main> \xs -> [ a | a<-xs ] :: [a] -> [a]
+Main> let {...} in f :: a -> a
+Main> 1
+Main> 7
+Main> [1]
+Main> Main> Main> p :: Bool
+Main> Main> 100
+Main> [Leaving Cupid]

@@ -106,35 +106,140 @@ static Type typeInputExpr(Module m) {
 
 static int numWrapped = 0; /* lets withPromptDefns() put round inputExpr */
 
-/* Add to vs every variable named anywhere in c, bound or free */
-static List varsIn(Cell c, List vs) {
-    while (isPair(c)) {
-        if (isBoxTag(fst(c))) {
-            if ((fst(c) == VARIDCELL || fst(c) == VAROPCELL) &&
-                isNull(varIsMember(textOf(c), vs)))
-                vs = cons(c, vs);
+/* --------------------------------------------------------------------------
+ * The variables an expression at the prompt uses, read from its syntax as
+ * the parser left it, before scopes are analysed.  This errs only one
+ * way: a form not taken apart below is searched whole, as if every
+ * variable in it were free, which at worst keeps a definition the
+ * expression does not need; a variable taken for bound when it is not
+ * would leave out one that it does need.
+ * ------------------------------------------------------------------------*/
+
+static List freeVarsIn(Cell, List, List);
+
+/* Add v to vs, unless it is in bound or already in vs */
+static List addVar(Cell v, List bound, List vs) {
+    if (isNull(varIsMember(textOf(v), bound)) &&
+        isNull(varIsMember(textOf(v), vs)))
+        vs = cons(v, vs);
+    return vs;
+}
+
+/* Add to vs the variables that the pattern p binds: every variable in it,
+ * except a field name in C {f = p} and what is in the type of p :: t */
+static List patVarsIn(Cell p, List vs) {
+    while (isPair(p)) {
+        switch (whatIs(p)) {
+        case VARIDCELL:
+        case VAROPCELL:
+            return addVar(p, NIL, vs);
+        case ESIGN:
+            p = fst(snd(p));
+            break;
+        case CONFLDS: { /* each field is f = p, or a pun f, which binds f */
+            List fs = snd(snd(p));
+            for (; nonNull(fs); fs = tl(fs))
+                vs = patVarsIn(isVar(hd(fs)) ? hd(fs) : snd(hd(fs)), vs);
             return vs;
         }
-        vs = varsIn(fst(c), vs);
-        c = snd(c);
+        default:
+            if (isBoxTag(fst(p)))
+                return vs;
+            vs = patVarsIn(fst(p), vs);
+            p = snd(p);
+            break;
+        }
     }
     return vs;
 }
 
-/* Does one of the equations ds define a variable in vs? */
-static bool definesOneOf(List ds, List vs) {
+/* Add to bound the variables that the declarations ds define */
+static List definedBy(List ds, List bound) {
     for (; nonNull(ds); ds = tl(ds)) {
         Cell d = hd(ds);
-        List bound = NIL;
-        if (fst(d) == FUNBIND)
-            bound = singleton(getHead(fst(snd(d))));
-        else if (fst(d) == PATBIND)
-            bound = varsIn(fst(snd(d)), NIL);
-        for (; nonNull(bound); bound = tl(bound))
-            if (nonNull(varIsMember(textOf(hd(bound)), vs)))
-                return true;
+        if (fst(d) == FUNBIND) {
+            Cell f = getHead(fst(snd(d)));
+            if (isVar(f))
+                bound = addVar(f, NIL, bound);
+        } else if (fst(d) == PATBIND)
+            bound = patVarsIn(fst(snd(d)), bound);
     }
-    return false;
+    return bound;
+}
+
+/* Add to vs the variables that the declarations ds use and that are not
+ * in bound, which holds those the declarations define */
+static List declsUse(List ds, List bound, List vs) {
+    for (; nonNull(ds); ds = tl(ds)) {
+        Cell d = hd(ds);
+        if (fst(d) == FUNBIND) /* the arguments are bound in the rhs */
+            vs = freeVarsIn(snd(snd(d)), patVarsIn(fst(snd(d)), bound), vs);
+        else if (fst(d) == PATBIND)
+            vs = freeVarsIn(snd(snd(d)), bound, vs);
+        else
+            vs = freeVarsIn(d, bound, vs);
+    }
+    return vs;
+}
+
+/* Add to vs the variables that the qualifiers qs of a list comprehension
+ * or a do, followed by e, use and that are not in bound */
+static List qualsUse(List qs, Cell e, List bound, List vs) {
+    for (; nonNull(qs); qs = tl(qs)) {
+        Cell q = hd(qs);
+        switch (whatIs(q)) {
+        case FROMQUAL: /* p <- e binds p in what follows */
+            vs = freeVarsIn(snd(snd(q)), bound, vs);
+            bound = patVarsIn(fst(snd(q)), bound);
+            break;
+        case QWHERE: /* let ds */
+            bound = definedBy(snd(q), bound);
+            vs = declsUse(snd(q), bound, vs);
+            break;
+        default:
+            vs = freeVarsIn(q, bound, vs);
+            break;
+        }
+    }
+    return freeVarsIn(e, bound, vs);
+}
+
+/* Add to vs the variables free in e that are not in bound */
+static List freeVarsIn(Cell e, List bound, List vs) {
+    while (isPair(e)) {
+        switch (whatIs(e)) {
+        case VARIDCELL:
+        case VAROPCELL:
+            return addVar(e, bound, vs);
+        case LAMBDA: /* \ps -> e, as (ps, (line, e)) */
+            bound = patVarsIn(fst(snd(e)), bound);
+            e = snd(snd(snd(e)));
+            break;
+        case CASE: { /* case e of alts, each alt (p, rhs) */
+            List alts = snd(snd(e));
+            vs = freeVarsIn(fst(snd(e)), bound, vs);
+            for (; nonNull(alts); alts = tl(alts))
+                vs = freeVarsIn(snd(hd(alts)), patVarsIn(fst(hd(alts)), bound),
+                                vs);
+            return vs;
+        }
+        case LETREC: /* let ds in e, or e where ds */
+            bound = definedBy(fst(snd(e)), bound);
+            vs = declsUse(fst(snd(e)), bound, vs);
+            e = snd(snd(e));
+            break;
+        case DOCOMP:
+        case COMP: /* (e, qualifiers) */
+            return qualsUse(snd(snd(e)), fst(snd(e)), bound, vs);
+        default:
+            if (isBoxTag(fst(e)))
+                return vs;
+            vs = freeVarsIn(fst(e), bound, vs);
+            e = snd(e);
+            break;
+        }
+    }
+    return vs;
 }
 
 /* Put inputExpr inside the definitions made at the prompt that it uses,
@@ -144,13 +249,25 @@ static bool definesOneOf(List ds, List vs) {
  * constraints to every expression typed after it. */
 void withPromptDefns(void) {
     List dss = readPromptDefns(); /* newest first */
-    List used = varsIn(inputExpr, NIL);
+    List used = freeVarsIn(inputExpr, NIL, NIL);
     List keep = NIL;
-    for (; nonNull(dss); dss = tl(dss))
-        if (definesOneOf(hd(dss), used)) {
-            used = varsIn(hd(dss), used);
+    for (; nonNull(dss); dss = tl(dss)) {
+        List defined = definedBy(hd(dss), NIL);
+        List us = NIL;
+        bool needed = false;
+        /* What a definition is used for comes from it, not from the older
+         * definitions of its name, which it hides */
+        for (; nonNull(used); used = tl(used))
+            if (nonNull(varIsMember(textOf(hd(used)), defined)))
+                needed = true;
+            else
+                us = cons(hd(used), us);
+        if (needed) {
+            used = declsUse(hd(dss), defined, us);
             keep = cons(hd(dss), keep);
-        }
+        } else
+            used = us;
+    }
     numWrapped = 0;
     for (keep = rev(keep); nonNull(keep); keep = tl(keep)) {
         inputExpr = ap(LETREC, pair(hd(keep), inputExpr));
