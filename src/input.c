@@ -352,6 +352,9 @@ static void startIsocline(void) {
         ic_set_prompt_marker("", ""); /* the prompt has its own "> "    */
         ic_enable_multiline(true);    /* Shift-Tab or Ctrl-J: new line  */
         ic_set_history(NULL, -1);     /* in memory only, as before      */
+        /* isocline closes a brace as it is typed, which made :{ the
+         * command :{} */
+        ic_set_insertion_braces("()[]\"\"''");
         started = true;
     }
 }
