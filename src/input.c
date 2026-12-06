@@ -369,17 +369,19 @@ static char *consoleLine(char *prompt, bool *interrupted) {
 #if USE_ISOCLINE
     if (reading == KEYBOARD) {
         char *edited, *line;
-        /* Ctrl-C while editing is a key, which isocline answers with an
-         * empty line, and Ctrl-D on an empty line gives NULL.  isocline
-         * adds each line to the history itself.                        */
+        /* Ctrl-C while editing is a key, not a signal: isocline clears
+         * the line and returns it empty, and says that it was cancelled.
+         * Ctrl-D on an empty line gives NULL.  isocline adds each line to
+         * the history itself.                                           */
         edited = ic_readline(promptMarkup(prompt));
-        if (broken) { /* Ctrl-C while editing, or a SIGINT from elsewhere */
+        if (broken) { /* a SIGINT from elsewhere */
             broken = false;
             *interrupted = true;
             if (edited)
                 *edited = '\0';
             Printf("{Interrupted!}\n");
-        }
+        } else if (ic_readline_cancelled())
+            *interrupted = true; /* the line is gone: nothing to report */
         line = edited ? strCopy(edited) : 0;
         if (edited)
             ic_free(edited);
