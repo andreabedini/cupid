@@ -910,7 +910,8 @@ static void clearEvalModule(void) {
  * or an interrupt resets the machine, which ends the trace too. */
 static void trace(void) {
     traceEval = true;
-    evaluator(findEvalModule());
+    if (evaluator(findEvalModule()) != 0) /* as for EVAL */
+        commandFailed = true;
     traceEval = false;
 }
 
