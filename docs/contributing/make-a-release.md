@@ -92,3 +92,9 @@ Commits](https://www.conventionalcommits.org/):
 
 Nothing leaves 0.x by itself: 1.0.0 is set by hand in step 2.
 `cliff.toml` holds these rules and the grouping of the changelog.
+
+[Compatibility between releases](../reference/compatibility.md) says
+what a breaking change is.  Mark the commit that makes one with `!`
+after its type, and add a `BREAKING CHANGE:` footer that says what
+users have to change.  The changelog shows only the subject: in step 2,
+add what the footers say to the entries that need it.

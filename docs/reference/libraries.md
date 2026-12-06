@@ -114,6 +114,45 @@ types to Haskell types (`HsType_int`, `HsType_mode_t`, ...), the
 `errno` and signal constants (`const_E2BIG`, `const_SIGINT`, ...), and
 `hostOS` and `hostArch`.  The C-side equivalent is `HsBaseConfig.h`.
 
+## Imports and new releases
+
+A release can add names to any module but the `Prelude`, and instances
+to any class except an instance of a `Prelude` class for a `Prelude`
+type.  [Compatibility between releases](compatibility.md) says why these
+don't count as breaking changes.  But a program that imports a module
+without an import list can still stop loading when one is added:
+
+```haskell
+import Data.List
+
+lookupAll :: Eq k => k -> [(k, v)] -> [v]
+lookupAll k kvs = [v | (k', v) <- kvs, k == k']
+```
+
+If a later `Data.List` exported a `lookupAll` too, every use of
+`lookupAll` in this module would be ambiguous:
+
+```
+ERROR "Main.hs":7 - Ambiguous variable occurrence "lookupAll"
+*** Could refer to: Main.lookupAll Data.List.lookupAll
+```
+
+The same happens when two modules imported this way come to export the
+same name.  Name what you use, or import the module qualified, and a new
+name cannot clash with yours:
+
+```haskell
+import Data.List (sortBy, groupBy)
+import qualified Data.Map as Map
+```
+
+`import M hiding (...)` does not help, since it lets every name you did
+not hide in.
+
+An instance you define of a library class for a library type can clash
+with one that a release adds, and no import avoids that.  Define it for
+a `newtype` of the library type instead.
+
 ## Module list
 
 ### cupid

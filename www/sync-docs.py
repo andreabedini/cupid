@@ -72,6 +72,7 @@ PAGE_ORDER = {
         "haskell-2010.md",
         "libraries.md",
         "differences-from-hugs.md",
+        "compatibility.md",
         "further-reading.md",
     ],
     "inside": [

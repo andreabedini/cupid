@@ -61,6 +61,8 @@ Background:
 
 - [Differences from Hugs 98](reference/differences-from-hugs.md) — the
   programs, options, variables, modules and extensions that changed
+- [Compatibility between releases](reference/compatibility.md) — what a
+  new release keeps working, and what counts as a breaking change
 - [Further reading](reference/further-reading.md) — the Report, the Hugs
   manuals and the papers the implementation follows
 
