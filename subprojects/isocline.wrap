@@ -10,7 +10,9 @@ patch_directory = isocline
 # LC_CTYPE alone, so that a decimal point stays a point.
 # isocline-filename.patch: complete file names that are not escaped as
 # the shell escapes them, as :load reads them.
-diff_files = isocline-completion-list.patch, isocline-locale.patch, isocline-filename.patch
+# isocline-cancel.patch: tell a line cancelled with Ctrl-C from an empty
+# one.
+diff_files = isocline-completion-list.patch, isocline-locale.patch, isocline-filename.patch, isocline-cancel.patch
 
 [provide]
 dependency_names = isocline
