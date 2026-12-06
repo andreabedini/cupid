@@ -597,6 +597,12 @@ static bool isNameChar(const char *s, [[maybe_unused]] long len) {
     return c != '\0' && isIdCont(c);
 }
 
+/* Whether the character at s can be part of a module name, which is
+ * names joined by dots */
+static bool isModuleChar(const char *s, long len) {
+    return (len == 1 && *s == '.') || isNameChar(s, len);
+}
+
 static bool isCommandChar(const char *s, long len) {
     return len == 1 &&
            (*s == ':' || isalpha((unsigned char)*s) || *s == '?' || *s == '!');
@@ -639,7 +645,7 @@ static void completeInput(ic_completion_env_t *cenv, const char *prefix) {
         break;
     case SETMODULE:
     case BROWSE:
-        ic_complete_word(cenv, prefix, completeModule, NULL);
+        ic_complete_word(cenv, prefix, completeModule, isModuleChar);
         break;
     case SHOW:
         ic_complete_word(cenv, prefix, completeShowItem, NULL);
