@@ -96,5 +96,7 @@ Nothing leaves 0.x by itself: 1.0.0 is set by hand in step 2.
 [Compatibility between releases](../reference/compatibility.md) says
 what a breaking change is.  Mark the commit that makes one with `!`
 after its type, and add a `BREAKING CHANGE:` footer that says what
-users have to change.  The changelog shows only the subject: in step 2,
-add what the footers say to the entries that need it.
+users have to change.  CI fails a pull request with a commit that has
+one without the other.  The changelog entry is the subject, followed by
+the footer as a paragraph of its own, so write the footer for users
+reading the release notes.
