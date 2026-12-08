@@ -11,8 +11,7 @@ and versions follow [Semantic Versioning](https://semver.org/), as described in
 # BREAKING CHANGE footer, which says what users have to change, as a
 # paragraph of its own. With CHECK_BREAKING_FOOTER=1, as CI's commits job
 # sets it, the template fails on a commit that has a ! after its type and
-# no such footer, or the footer and no !. The release task leaves it unset:
-# some commits on main had the ! alone before the check.
+# no such footer, or the footer and no !.
 body = """
 {% if version -%}
     ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
@@ -76,10 +75,15 @@ tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
 #   the status of one.
 # - The "Error occurred" header: the wording of a message.
 # - Stubs for API versions 2 to 4: no stub v0.2.0 wrote was one.
+# The ones below were marked breaking without a BREAKING CHANGE footer,
+# and get the footer here in place of the body.
 commit_preprocessors = [
   { pattern = '(?s)^feat!: (report command-line mistakes with exit status 2)\b.*', replace = "feat: $1" },
   { pattern = '(?s)^feat!: (show load errors without the "Error occurred" header)\b.*', replace = "feat: $1" },
   { pattern = '(?s)^feat\(ffi\)!: (load only stubs built for this version)\b.*', replace = "feat(ffi): $1" },
+  { pattern = '(?s)^(build!: make isocline the only line editor, removing readline and libedit)\b.*', replace = "$1\n\nBREAKING CHANGE: meson rejects -Dreadline, -Dstatic-readline and -Dline-editor=readline; drop them to build with isocline, or use -Dline-editor=none to build without line editing." },
+  { pattern = '(?s)^(feat\(ffi\)!: drop the stub table entries no stub calls)\b.*', replace = "$1\n\nBREAKING CHANGE: stubs that cupid --ffi made for an earlier release are refused; run cupid --ffi and compile them again." },
+  { pattern = '(?s)^(perf\(ffi\)!: make the stack pointer a long)\b.*', replace = "$1\n\nBREAKING CHANGE: stubs that cupid --ffi made for an earlier release are refused; run cupid --ffi and compile them again." },
 ]
 # Assign commits to the groups of Keep a Changelog. The comments order the
 # groups in CHANGELOG.md. A breaking change of a type that is otherwise
