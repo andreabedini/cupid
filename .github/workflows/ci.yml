@@ -526,6 +526,8 @@ jobs:
   # the next version and to write CHANGELOG.md. git-cliff checks the PR's
   # commits with cliff.toml, without the filters that drop unconventional and
   # unmatched commits from the changelog, and fails on either kind.
+  # CHECK_BREAKING_FOOTER makes the template fail on a breaking change
+  # whose ! and BREAKING CHANGE footer do not come together.
   commits:
     name: commits
     if: github.event_name == 'pull_request'
@@ -545,6 +547,7 @@ jobs:
           GIT_CLIFF__GIT__FILTER_COMMITS: "false"
           GIT_CLIFF__GIT__REQUIRE_CONVENTIONAL: "true"
           GIT_CLIFF__GIT__FAIL_ON_UNMATCHED_COMMIT: "true"
+          CHECK_BREAKING_FOOTER: "1"
 
   # The one check that the ruleset requires: whatever the matrix becomes, it
   # fails if any job it needs failed or was cancelled. Without always(), a

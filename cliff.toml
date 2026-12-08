@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/), as described in
 [Make a release](docs/contributing/make-a-release.md).\n
 """
+# Each entry is a commit's subject. A breaking change also gets its
+# BREAKING CHANGE footer, which says what users have to change, as a
+# paragraph of its own. With CHECK_BREAKING_FOOTER=1, as CI's commits job
+# sets it, the template fails on a commit that has a ! after its type and
+# no such footer, or the footer and no !. The release task leaves it unset:
+# some commits on main had the ! alone before the check.
 body = """
 {% if version -%}
     ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
@@ -16,7 +22,22 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
     ### {{ group | striptags | trim | upper_first }}
     {% for commit in commits %}
-        - {% if commit.breaking %}**Breaking:** {% endif %}{{ commit.message | split(pat="\n") | first | upper_first | trim }}\
+        {%- set footer = commit.footers | filter(attribute="breaking", value=true) | first | default(value="") -%}
+        {%- set prefix = commit.raw_message | split(pat=":") | first -%}
+        {%- set marked = "!" in prefix -%}
+        {%- if get_env(name="CHECK_BREAKING_FOOTER", default="") == "1" and (marked and not footer or footer and not marked) -%}
+            {%- set problem = "commit " ~ commit.id ~ " has a BREAKING CHANGE footer but no ! after its type" -%}
+            {%- if marked -%}
+                {%- set problem = "commit " ~ commit.id ~ " has a ! after its type but no BREAKING CHANGE footer" -%}
+            {%- endif -%}
+            {{ throw(message=problem) }}
+        {%- endif %}
+        - {% if commit.breaking %}**Breaking:** {% endif %}{{ commit.message | split(pat="\n") | first | upper_first | trim }}
+        {%- if footer -%}
+            {%- set nl = "\n" -%}
+            {%- set note = footer.value | trim | replace_regex(from="\\s+", to=" ") | upper_first -%}
+            {{ nl ~ nl ~ "  " ~ note ~ nl }}
+        {%- endif %}\
     {% endfor %}
 {% endfor %}\n
 """
@@ -50,7 +71,7 @@ tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
 # Commits on main cannot be reworded, so the ones marked breaking that
 # break nothing docs/reference/compatibility.md promises lose the mark
 # here, before they are parsed.  The body goes too, since it can hold a
-# BREAKING CHANGE footer and the changelog shows only the subject.
+# BREAKING CHANGE footer, which the changelog would show.
 # - Status 2 for a mistake on the command line: v0.2.0 did not document
 #   the status of one.
 # - The "Error occurred" header: the wording of a message.
