@@ -88,12 +88,12 @@ When CI publishes a release it records a
 [build attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 for every file in it: a statement, signed through Sigstore with a
 certificate GitHub issues to the workflow run, that the file was
-produced by this repository's `ci.yml` workflow on `main`.  Checking it
-proves the archive is the one CI built, not a substitute.  It needs
-`gh`, signed in to any GitHub account:
+produced by this repository's `release.yml` workflow on `main`.
+Checking it proves the archive is the one CI built, not a substitute.
+It needs `gh`, signed in to any GitHub account:
 
 ```sh
-gh attestation verify cupid-VERSION-TARGET.tar.gz --repo andreabedini/cupid --signer-workflow andreabedini/cupid/.github/workflows/ci.yml
+gh attestation verify cupid-VERSION-TARGET.tar.gz --repo andreabedini/cupid --signer-workflow andreabedini/cupid/.github/workflows/release.yml
 ```
 
 The command fetches the attestation from GitHub, checks the signature
@@ -102,6 +102,10 @@ failure if anything does not match.  The `--signer-workflow` option
 pins the identity to the release workflow; without it, an attestation
 from any workflow in the repository would pass.  The same command
 checks `SHA256SUMS` and the source distribution.
+
+Releases up to 0.3.0 were published by `ci.yml` itself, so for those
+give `--signer-workflow andreabedini/cupid/.github/workflows/ci.yml`
+instead.
 
 ### 3. Unpack it anywhere
 

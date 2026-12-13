@@ -41,8 +41,9 @@ file, and in the commit description, all the same.
 
 When `ci-ok` passes, merge the pull request with a rebase merge.
 
-CI's `release` job sees the release commit at the head of `main`.  It
-publishes a GitHub release, which creates the tag `vVERSION`, with:
+CI's `release` job sees the release commit at the head of `main` and
+runs `.github/workflows/release.yml`, in the same run.  That publishes
+a GitHub release, which creates the tag `vVERSION`, with:
 
 - `cupid-VERSION-TARGET.tar.gz` for `x86_64-linux`, `aarch64-linux`,
   `x86_64-macos` and `aarch64-macos`: the archives that CI built and
@@ -62,15 +63,18 @@ follows `main` rather than the latest release.
 
 ```sh
 gh release verify vVERSION
-gh attestation verify cupid-VERSION-x86_64-linux.tar.gz --repo andreabedini/cupid --signer-workflow andreabedini/cupid/.github/workflows/ci.yml
+gh attestation verify cupid-VERSION-x86_64-linux.tar.gz --repo andreabedini/cupid --signer-workflow andreabedini/cupid/.github/workflows/release.yml
 ```
 
-The second command checks the build attestation that the `release` job
+The second command checks the build attestation that `release.yml`
 records for every file in `dist/` with `actions/attest-build-provenance`.
 It is the check [Install a release](../start/install-a-release.md#2-check-that-ci-built-it)
 gives users, and the one the install scripts run when `gh` is signed
-in, so the signer workflow must stay `ci.yml` on `main` or that page
-and the scripts need updating.
+in.  A reusable workflow signs as itself, not as the workflow that
+calls it, so the signer is `release.yml` on `main`, and it must stay
+that, or that page and the scripts need updating.  Moving the release
+job out of `ci.yml` after 0.3.0 was one such change: the scripts accept
+either workflow, and the page says which releases `ci.yml` signed.
 
 Releases are immutable: a published version cannot change.  If a
 release is wrong, fix it and make a new one.  If the `release` job fails

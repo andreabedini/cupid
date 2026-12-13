@@ -92,13 +92,15 @@ expected=$(grep " $archive\$" "$tmp/SHA256SUMS") || die "SHA256SUMS has no line 
 #
 # CI records a build attestation for every release file.  gh can check it,
 # but only when signed in, so the check is made when it can be and said to
-# be skipped otherwise.
+# be skipped otherwise.  The signer is release.yml on main, or ci.yml for
+# releases up to 0.3.0, which ci.yml published itself.
 
+signer="^https://github\\.com/$repo/\\.github/workflows/(release|ci)\\.yml@refs/heads/main\$"
 attested=no
 if command -v gh >/dev/null 2>&1 && gh auth token >/dev/null 2>&1; then
   say "Checking the build attestation with gh"
   if ! gh attestation verify "$tmp/$archive" --repo "$repo" \
-       --signer-workflow "$repo/.github/workflows/ci.yml" >"$tmp/gh.out" 2>&1; then
+       --cert-identity-regex "$signer" >"$tmp/gh.out" 2>&1; then
     cat "$tmp/gh.out" >&2
     die "$archive has no valid build attestation from $repo's CI"
   fi
