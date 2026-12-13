@@ -2,9 +2,10 @@ name: CI
 
 # The release path: build makes a release build once per target and uploads
 # the installation as an archive; test unpacks it on a separate runner,
-# without a build tree, and runs the regression tests on it; release
-# publishes those same archives when the head of main is a release commit,
-# made by `mise run release-pr`.  Nothing is rebuilt after testing.
+# without a build tree, and runs the regression tests on it; release calls
+# release.yml, which publishes those same archives when the head of main is
+# a release commit, made by `mise run release-pr`.  Nothing is rebuilt after
+# testing.
 # build-windows and test-windows do the same with native Windows programs
 # only.  ci-ok is the one check that the ruleset requires.  changes decides
 # which of the other jobs a run needs: a change confined to www/ builds and
@@ -575,8 +576,7 @@ jobs:
         run: exit 1
 
   # Publishes a release when the head of main is a release commit
-  # ("chore(release): VERSION"). It is idempotent: a rerun continues a draft,
-  # or does nothing if the release is published.
+  # ("chore(release): VERSION"), with release.yml.
   release:
     name: release
     needs: ci-ok
@@ -586,90 +586,12 @@ jobs:
       !cancelled() && needs.ci-ok.result == 'success'
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && startsWith(github.event.head_commit.message, 'chore(release): ')
-    runs-on: ubuntu-latest
-    environment: release
+    # What release.yml's job needs; a called workflow gets no more than this.
     permissions:
       contents: write
       id-token: write
       attestations: write
-    concurrency:
-      group: release
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Plan
-        id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(sed -nE "s/^  version: '([^']*)',\$/\1/p" meson.build)
-          subject=$(git log -1 --format=%s)
-          # A squash merge appends " (#123)" to the subject.
-          if [[ $subject != "chore(release): $version" && $subject != "chore(release): $version (#"*")" ]]; then
-            echo "::error::The release commit \"$subject\" does not match version $version in meson.build"
-            exit 1
-          fi
-          state=$(gh release view "v$version" --json isDraft \
-                    --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)
-          echo "v$version: $state"
-          {
-            echo "version=$version"
-            echo "tag=v$version"
-            echo "state=$state"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Download release archives
-        if: steps.plan.outputs.state != 'published'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: archive-*
-          path: dist
-          merge-multiple: true
-
-      - name: Download the source distribution
-        if: steps.plan.outputs.state != 'published'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sdist
-          path: dist
-
-      - name: Make checksums and release notes
-        if: steps.plan.outputs.state != 'published'
-        env:
-          VERSION: ${{ steps.plan.outputs.version }}
-        run: |
-          (cd dist && sha256sum -- * > SHA256SUMS)
-          cat dist/SHA256SUMS
-          awk -v v="$VERSION" '/^## /{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > NOTES.md
-          if [ ! -s NOTES.md ]; then
-            echo "::error::CHANGELOG.md has no section for $VERSION"
-            exit 1
-          fi
-
-      - name: Attest build provenance
-        if: steps.plan.outputs.state != 'published'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: 'dist/*'
-
-      - name: Create the draft release
-        if: steps.plan.outputs.state == 'none'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.plan.outputs.tag }}
-        run: gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file NOTES.md
-
-      - name: Upload and publish
-        if: steps.plan.outputs.state != 'published'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.plan.outputs.tag }}
-        run: |
-          # The release is a draft here, so --clobber is safe on a rerun.
-          gh release upload "$TAG" dist/* --clobber
-          # Publishing creates the tag and locks the tag and the assets.
-          gh release edit "$TAG" --draft=false --latest
+    uses: ./.github/workflows/release.yml
 
   # Deploys the site that site built in this run to GitHub Pages: after a
   # release, after a push to main that changes the site, and on a manual run

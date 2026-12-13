@@ -57,6 +57,33 @@ Read the script before you run it if you like:
 [install.sh](https://cupid-haskell.org/install.sh),
 [install.ps1](https://cupid-haskell.org/install.ps1).
 
+## With packslip or mise
+
+Releases after 0.3.0 also carry `packslip.sigstore.json`, a
+[packslip](https://packslip.dev): a list of the release's files, with
+each archive's platform, digest and the oldest system it runs on,
+signed by the same workflow that made the build attestations.  A tool
+that reads it picks the archive for your machine, checks that the
+release was signed by this repository's CI and that the download matches
+the list, and refuses it otherwise.  No `gh` is needed for any of that.
+
+With the `packslip` command:
+
+```sh
+packslip install andreabedini/cupid
+```
+
+With [mise](https://mise.jdx.dev) 2026.9.2 or later:
+
+```sh
+mise use -g packslip:github.com/andreabedini/cupid
+```
+
+Either keeps the whole unpacked release and puts only `cupid` on your
+PATH, which is all `cupid` needs to find its libraries; mise also
+installs the man page.  `packslip` itself has no build for Intel Macs,
+but mise checks packslips without it, on every system it runs on.
+
 ## The same by hand
 
 ### 1. Download and check the archive
@@ -88,12 +115,12 @@ When CI publishes a release it records a
 [build attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 for every file in it: a statement, signed through Sigstore with a
 certificate GitHub issues to the workflow run, that the file was
-produced by this repository's `ci.yml` workflow on `main`.  Checking it
-proves the archive is the one CI built, not a substitute.  It needs
-`gh`, signed in to any GitHub account:
+produced by this repository's `release.yml` workflow on `main`.
+Checking it proves the archive is the one CI built, not a substitute.
+It needs `gh`, signed in to any GitHub account:
 
 ```sh
-gh attestation verify cupid-VERSION-TARGET.tar.gz --repo andreabedini/cupid --signer-workflow andreabedini/cupid/.github/workflows/ci.yml
+gh attestation verify cupid-VERSION-TARGET.tar.gz --repo andreabedini/cupid --signer-workflow andreabedini/cupid/.github/workflows/release.yml
 ```
 
 The command fetches the attestation from GitHub, checks the signature
@@ -102,6 +129,10 @@ failure if anything does not match.  The `--signer-workflow` option
 pins the identity to the release workflow; without it, an attestation
 from any workflow in the repository would pass.  The same command
 checks `SHA256SUMS` and the source distribution.
+
+Releases up to 0.3.0 were published by `ci.yml` itself, so for those
+give `--signer-workflow andreabedini/cupid/.github/workflows/ci.yml`
+instead.
 
 ### 3. Unpack it anywhere
 

@@ -62,14 +62,16 @@ try {
     #
     # CI records a build attestation for every release file.  gh can check
     # it, but only when signed in, so the check is made when it can be and
-    # said to be skipped otherwise.
+    # said to be skipped otherwise.  The signer is release.yml on main, or
+    # ci.yml for releases up to 0.3.0, which ci.yml published itself.
 
+    $signer = "^https://github\.com/$repo/\.github/workflows/(release|ci)\.yml@refs/heads/main`$"
     $attested = $false
     if (Get-Command gh -ErrorAction SilentlyContinue) {
         & gh auth token *> $null
         if ($LASTEXITCODE -eq 0) {
             Write-Host "Checking the build attestation with gh"
-            $out = & gh attestation verify (Join-Path $tmp $archive) --repo $repo --signer-workflow "$repo/.github/workflows/ci.yml" 2>&1
+            $out = & gh attestation verify (Join-Path $tmp $archive) --repo $repo --cert-identity-regex $signer 2>&1
             if ($LASTEXITCODE -ne 0) {
                 $out | ForEach-Object { Write-Host $_ }
                 throw "$archive has no valid build attestation from $repo's CI"
