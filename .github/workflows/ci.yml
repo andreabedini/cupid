@@ -496,7 +496,7 @@ jobs:
     name: site
     runs-on: ubuntu-latest
     env:
-      # The same version as in mise.toml.
+      # The same version as in mise.lock.
       ZOLA_VERSION: 0.23.4
       ZOLA_SHA256: 54d1a347781b2f32330914fcc02def81c7e3ddb6111b36d1cc89c06557aed1de
     steps:
@@ -539,7 +539,7 @@ jobs:
       - name: Check Conventional Commits
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
-          # The same version as in mise.toml.
+          # The same version as in mise.lock.
           version: v2.14.2
           args: --verbose origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}
         env:

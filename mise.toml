@@ -1,8 +1,10 @@
 [tools]
-git-cliff = "2.14.2"
-jq = "1.8.2"
-watchexec = "2.8.0"
-zola = "0.23.4"
+actionlint = "latest"
+git-cliff = "latest"
+jq = "latest"
+packslip = "latest"
+watchexec = "latest"
+zola = "latest"
 
 [tasks.sync-docs]
 description = "Mirror docs/ and assets/ into the Zola site"
