@@ -6,8 +6,8 @@ The maintainer makes releases.
 
 ## Prerequisites
 
-- [mise](https://mise.jdx.dev/), which installs the pinned git-cliff and
-  jq from `mise.toml`
+- [mise](https://mise.jdx.dev/), which installs the git-cliff and
+  jq versions locked in `mise.lock`
 - zsh, which the release task is written in, and GNU sed (on macOS,
   install `gnu-sed` and put it first on the path)
 - git and jj, with the repository a jj repository colocated with git

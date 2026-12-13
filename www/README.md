@@ -80,5 +80,5 @@ by hand, run CI on it:
 gh workflow run ci.yml --ref main
 ```
 
-The zola version is pinned in `../mise.toml`; the `site` job pins the
-same one, with the checksum of its Linux archive.  Change them together.
+The zola version is locked in `../mise.lock`, and the `site` job
+installs it from there with mise, so CI builds with the same zola.
