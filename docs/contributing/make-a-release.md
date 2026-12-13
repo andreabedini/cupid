@@ -52,6 +52,11 @@ a GitHub release, which creates the tag `vVERSION`, with:
 - `cupid-VERSION.tar.gz`, the source distribution that `meson dist`
   makes
 - `SHA256SUMS` for all of them
+- `packslip.sigstore.json`, the [packslip](https://packslip.dev) that
+  `packslip install` and mise read: each archive's platform, digest,
+  attestation and the oldest system it runs on, and the source
+  distribution's digest, signed as `release.yml`.  `tools/release-toml`
+  writes what packslip cannot read from the file names
 - the version's section of `CHANGELOG.md` as the release notes
 
 Once the release is published, the `pages` job deploys the website,

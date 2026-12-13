@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Print the release.toml that packslip signs a release's packslip from.
+#
+# usage: tools/release-toml VERSION
+#
+# .github/workflows/release.yml runs this and passes the result to the
+# jdx/packslip action as its manifest.  packslip reads each archive's
+# platform from its file name and finds bin/cupid in it on its own; this
+# adds what it cannot find out:
+#
+# - the oldest system each archive runs on.  glibc 2.35 is Ubuntu 22.04's,
+#   the runner the Linux archives are built on; macOS 13.0 is the build
+#   job's MACOSX_DEPLOYMENT_TARGET; Windows 10 is the first with the UCRT.
+#   docs/start/install-a-release.md gives the same three.
+# - the man page in each archive.  An archive path starts at the archive's
+#   root, which here is the cupid-VERSION-TARGET directory, so each archive
+#   needs an entry of its own.
+# - the source distribution, as a resource of a kind of cupid's own, so that
+#   the packslip signs its digest without offering it to any machine as an
+#   archive to install.
+#
+# Paths are relative to the directory packslip runs in, which holds dist/.
+# The action sets the project, the version and the tag itself.
+
+set -eu
+
+if [ $# -ne 1 ]; then
+    echo "usage: $0 VERSION" >&2
+    exit 2
+fi
+version=$1
+
+printf 'bin = ["cupid"]\n'
+
+# One archive: its requirements, and its man page.
+artifact() {
+    local file="cupid-$version-$1.$2" dir="cupid-$version-$1"
+    printf '\n[[artifact]]\npath = "dist/%s"\nrequires = { %s }\n' "$file" "$3"
+    printf '\n[[resource]]\nkind = "man"\nartifact = "%s"\n' "$file"
+    printf 'archive = "%s/share/man/man1/cupid.1"\n' "$dir"
+}
+
+artifact x86_64-linux   tar.gz 'glibc_min = "2.35"'
+artifact aarch64-linux  tar.gz 'glibc_min = "2.35"'
+artifact x86_64-macos   tar.gz 'os_min = "13.0"'
+artifact aarch64-macos  tar.gz 'os_min = "13.0"'
+artifact x86_64-windows zip    'os_min = "10"'
+
+printf '\n[[resource]]\nkind = "source"\n'
+printf 'asset = "dist/cupid-%s.tar.gz"\n' "$version"

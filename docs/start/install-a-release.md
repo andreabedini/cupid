@@ -57,6 +57,33 @@ Read the script before you run it if you like:
 [install.sh](https://cupid-haskell.org/install.sh),
 [install.ps1](https://cupid-haskell.org/install.ps1).
 
+## With packslip or mise
+
+Releases after 0.3.0 also carry `packslip.sigstore.json`, a
+[packslip](https://packslip.dev): a list of the release's files, with
+each archive's platform, digest and the oldest system it runs on,
+signed by the same workflow that made the build attestations.  A tool
+that reads it picks the archive for your machine, checks that the
+release was signed by this repository's CI and that the download matches
+the list, and refuses it otherwise.  No `gh` is needed for any of that.
+
+With the `packslip` command:
+
+```sh
+packslip install andreabedini/cupid
+```
+
+With [mise](https://mise.jdx.dev) 2026.9.2 or later:
+
+```sh
+mise use -g packslip:github.com/andreabedini/cupid
+```
+
+Either keeps the whole unpacked release and puts only `cupid` on your
+PATH, which is all `cupid` needs to find its libraries; mise also
+installs the man page.  `packslip` itself has no build for Intel Macs,
+but mise checks packslips without it, on every system it runs on.
+
 ## The same by hand
 
 ### 1. Download and check the archive
